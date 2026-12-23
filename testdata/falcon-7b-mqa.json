@@ -1,0 +1,13 @@
+{
+  "architectures": ["FalconForCausalLM"],
+  "model_type": "falcon",
+  "hidden_size": 4544,
+  "intermediate_size": 18176,
+  "num_attention_heads": 71,
+  "num_hidden_layers": 32,
+  "num_key_value_heads": 1,
+  "vocab_size": 65024,
+  "max_position_embeddings": 2048,
+  "tie_word_embeddings": false,
+  "torch_dtype": "bfloat16"
+}

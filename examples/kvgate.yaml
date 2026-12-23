@@ -1,0 +1,21 @@
+# Example kvgate config (runs offline against testdata/llama3-8b.json)
+gpu: h100-80gb
+gpu_count: 1
+
+model_config: ../testdata/llama3-8b.json
+weight_dtype: bf16
+kv_dtype: bf16
+
+max_model_len: 8192
+output_tokens: 1024
+block_size: 16
+concurrency: 16
+
+prompt_file: ../testdata/system-prompt-base.txt
+
+overhead_gb: 2.5
+overhead_pct: 0
+
+max_vram_pct: 90
+min_concurrency: 16
+max_vram_delta_pct: 5

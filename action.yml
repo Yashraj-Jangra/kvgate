@@ -1,0 +1,169 @@
+name: "kvgate VRAM Budget Gate"
+description: "Offline, CPU-only CI gate for LLM VRAM and KV-cache budgets"
+branding:
+  icon: "cpu"
+  color: "blue"
+
+inputs:
+  mode:
+    description: "Subcommand to run: diff or check"
+    required: false
+    default: "diff"
+  config:
+    description: "Path to kvgate.yaml (used for check mode)"
+    required: false
+    default: "kvgate.yaml"
+  model-config:
+    description: "Optional model config.json override (check mode)"
+    required: false
+    default: ""
+  prompt:
+    description: "Optional prompt file override (check mode)"
+    required: false
+    default: ""
+  base-config:
+    description: "Path to base kvgate.yaml (diff mode)"
+    required: false
+    default: ""
+  head-config:
+    description: "Path to head kvgate.yaml (diff mode)"
+    required: false
+    default: ""
+  base-model:
+    description: "Optional base model config.json override (diff mode)"
+    required: false
+    default: ""
+  head-model:
+    description: "Optional head model config.json override (diff mode)"
+    required: false
+    default: ""
+  base-prompt:
+    description: "Optional base prompt file override (diff mode)"
+    required: false
+    default: ""
+  head-prompt:
+    description: "Optional head prompt file override (diff mode)"
+    required: false
+    default: ""
+  format:
+    description: "Output format: table, json, markdown, sarif"
+    required: false
+    default: "markdown"
+  go-version:
+    description: "Go version used to build kvgate from this action"
+    required: false
+    default: "1.27"
+  comment:
+    description: "Post/append the summary as a PR comment when running on pull_request"
+    required: false
+    default: "false"
+
+outputs:
+  exit-code:
+    description: "Exit code returned by kvgate (0 pass, 1 fail, 2 error)"
+    value: ${{ steps.run.outputs.exit-code }}
+  status:
+    description: "Gate status: pass, fail, or error"
+    value: ${{ steps.run.outputs.status }}
+  summary-file:
+    description: "Path to the rendered report file"
+    value: ${{ steps.run.outputs.summary-file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: ${{ inputs.go-version }}
+        cache: false
+
+    - name: Build kvgate
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p "${RUNNER_TEMP}/kvgate"
+        (cd "${{ github.action_path }}" && go build -o "${RUNNER_TEMP}/kvgate/kvgate" ./cmd/kvgate)
+
+    - name: Run kvgate
+      id: run
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        CFG: ${{ inputs.config }}
+        MODEL_CFG: ${{ inputs.model-config }}
+        PROMPT: ${{ inputs.prompt }}
+        BASE_CFG: ${{ inputs.base-config }}
+        HEAD_CFG: ${{ inputs.head-config }}
+        BASE_MODEL: ${{ inputs.base-model }}
+        HEAD_MODEL: ${{ inputs.head-model }}
+        BASE_PROMPT: ${{ inputs.base-prompt }}
+        HEAD_PROMPT: ${{ inputs.head-prompt }}
+        FORMAT: ${{ inputs.format }}
+      run: |
+        set +e
+        BIN="${RUNNER_TEMP}/kvgate/kvgate"
+        OUT="${RUNNER_TEMP}/kvgate/report.${FORMAT}"
+        ARGS=()
+
+        if [[ "${MODE}" == "check" ]]; then
+          ARGS+=(check --config "${CFG}" --format "${FORMAT}")
+          [[ -n "${MODEL_CFG}" ]] && ARGS+=(--model-config "${MODEL_CFG}")
+          [[ -n "${PROMPT}" ]] && ARGS+=(--prompt "${PROMPT}")
+        elif [[ "${MODE}" == "diff" ]]; then
+          ARGS+=(diff --format "${FORMAT}")
+          [[ -n "${BASE_CFG}" ]] && ARGS+=(--base-config "${BASE_CFG}")
+          [[ -n "${HEAD_CFG}" ]] && ARGS+=(--head-config "${HEAD_CFG}")
+          [[ -n "${BASE_MODEL}" ]] && ARGS+=(--base-model "${BASE_MODEL}")
+          [[ -n "${HEAD_MODEL}" ]] && ARGS+=(--head-model "${HEAD_MODEL}")
+          [[ -n "${BASE_PROMPT}" ]] && ARGS+=(--base-prompt "${BASE_PROMPT}")
+          [[ -n "${HEAD_PROMPT}" ]] && ARGS+=(--head-prompt "${HEAD_PROMPT}")
+        else
+          echo "kvgate action: invalid mode '${MODE}' (expected check or diff)" >&2
+          echo "exit-code=2" >> "${GITHUB_OUTPUT}"
+          echo "status=error" >> "${GITHUB_OUTPUT}"
+          exit 2
+        fi
+
+        "${BIN}" "${ARGS[@]}" > "${OUT}"
+        RC=$?
+
+        STATUS="error"
+        if [[ "${RC}" -eq 0 ]]; then
+          STATUS="pass"
+        elif [[ "${RC}" -eq 1 ]]; then
+          STATUS="fail"
+        fi
+
+        {
+          echo "exit-code=${RC}"
+          echo "status=${STATUS}"
+          echo "summary-file=${OUT}"
+        } >> "${GITHUB_OUTPUT}"
+
+        if [[ -f "${OUT}" ]]; then
+          if [[ "${FORMAT}" == "markdown" ]]; then
+            cat "${OUT}" >> "${GITHUB_STEP_SUMMARY}"
+          else
+            {
+              echo "### kvgate (${MODE}): ${STATUS}"
+              echo '```'
+              cat "${OUT}"
+              echo '```'
+            } >> "${GITHUB_STEP_SUMMARY}"
+          fi
+        fi
+
+        exit "${RC}"
+
+    - name: Comment on PR
+      if: ${{ always() && inputs.comment == 'true' && github.event_name == 'pull_request' && inputs.format == 'markdown' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        SUMMARY_FILE: ${{ steps.run.outputs.summary-file }}
+      run: |
+        set -euo pipefail
+        if [[ -f "${SUMMARY_FILE}" ]]; then
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file "${SUMMARY_FILE}"
+        fi

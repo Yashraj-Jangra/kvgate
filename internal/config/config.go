@@ -1,0 +1,216 @@
+package config
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"gopkg.in/yaml.v3"
+)
+
+const (
+	DefaultGPU         = "h100-80gb"
+	DefaultGPUCount    = 1
+	DefaultWeightDtype = "bf16"
+	DefaultKVDtype     = "bf16"
+	DefaultBlockSize   = 16
+	DefaultConcurrency = 1
+	DefaultOverheadGiB = 2.5
+	DefaultOverheadPct = 0.0
+	MaxOverheadPct     = 95.0
+)
+
+// Config represents a kvgate.yaml file.
+type Config struct {
+	GPU             string   `yaml:"gpu"`
+	VRAMGB          *float64 `yaml:"vram_gb"`
+	GPUCount        int      `yaml:"gpu_count"`
+	ModelConfig     string   `yaml:"model_config"`
+	ParamsB         *float64 `yaml:"params_b"`
+	WeightDtype     string   `yaml:"weight_dtype"`
+	KVDtype         string   `yaml:"kv_dtype"`
+	MaxModelLen     int      `yaml:"max_model_len"`
+	OutputTokens    int      `yaml:"output_tokens"`
+	BlockSize       int      `yaml:"block_size"`
+	Concurrency     int      `yaml:"concurrency"`
+	PromptFile      string   `yaml:"prompt_file"`
+	PromptTokens    *int     `yaml:"prompt_tokens"`
+	OverheadGB      *float64 `yaml:"overhead_gb"`
+	OverheadPct     *float64 `yaml:"overhead_pct"`
+	MaxVRAMPct      *float64 `yaml:"max_vram_pct"`
+	MaxPromptTokens *int     `yaml:"max_prompt_tokens"`
+	MinConcurrency  *int     `yaml:"min_concurrency"`
+	MaxVRAMDeltaPct *float64 `yaml:"max_vram_delta_pct"`
+
+	// BaseDir is the directory containing the loaded YAML file, used to resolve
+	// relative model_config and prompt_file paths.
+	BaseDir string `yaml:"-"`
+}
+
+// LoadFile reads, parses, applies defaults, resolves relative paths, and
+// validates a kvgate YAML config file.
+func LoadFile(path string) (*Config, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("read config %q: %w", path, err)
+	}
+	absDir, err := filepath.Abs(filepath.Dir(path))
+	if err != nil {
+		return nil, fmt.Errorf("resolve config directory for %q: %w", path, err)
+	}
+	cfg, err := Parse(data, absDir)
+	if err != nil {
+		return nil, fmt.Errorf("parse config %q: %w", path, err)
+	}
+	return cfg, nil
+}
+
+// Parse parses YAML config bytes, sets defaults, resolves relative paths against
+// baseDir, and validates all fields.
+func Parse(data []byte, baseDir string) (*Config, error) {
+	var cfg Config
+	dec := yaml.NewDecoder(strings.NewReader(string(data)))
+	dec.KnownFields(true)
+	if err := dec.Decode(&cfg); err != nil {
+		return nil, fmt.Errorf("invalid yaml: %w", err)
+	}
+	cfg.BaseDir = baseDir
+	cfg.ApplyDefaults()
+	if err := cfg.Validate(); err != nil {
+		return nil, err
+	}
+	return &cfg, nil
+}
+
+// ApplyDefaults populates zero-valued optional configuration fields.
+func (c *Config) ApplyDefaults() {
+	c.GPU = strings.TrimSpace(c.GPU)
+	c.WeightDtype = strings.TrimSpace(c.WeightDtype)
+	c.KVDtype = strings.TrimSpace(c.KVDtype)
+	c.ModelConfig = strings.TrimSpace(c.ModelConfig)
+	c.PromptFile = strings.TrimSpace(c.PromptFile)
+
+	if c.GPU == "" && c.VRAMGB == nil {
+		c.GPU = DefaultGPU
+	}
+	if c.GPUCount == 0 {
+		c.GPUCount = DefaultGPUCount
+	}
+	if c.WeightDtype == "" {
+		c.WeightDtype = DefaultWeightDtype
+	}
+	if c.KVDtype == "" {
+		c.KVDtype = DefaultKVDtype
+	}
+	if c.BlockSize == 0 {
+		c.BlockSize = DefaultBlockSize
+	}
+	if c.Concurrency == 0 {
+		c.Concurrency = DefaultConcurrency
+	}
+	if c.OverheadGB == nil {
+		v := DefaultOverheadGiB
+		c.OverheadGB = &v
+	}
+	if c.OverheadPct == nil {
+		v := DefaultOverheadPct
+		c.OverheadPct = &v
+	}
+}
+
+// Validate checks bounds and required combinations on a Config.
+func (c *Config) Validate() error {
+	if c.VRAMGB != nil && *c.VRAMGB <= 0 {
+		return fmt.Errorf("vram_gb must be > 0, got %g", *c.VRAMGB)
+	}
+	if c.GPUCount < 1 {
+		return fmt.Errorf("gpu_count must be >= 1, got %d", c.GPUCount)
+	}
+	if c.ParamsB != nil && *c.ParamsB <= 0 {
+		return fmt.Errorf("params_b must be > 0, got %g", *c.ParamsB)
+	}
+	if c.MaxModelLen < 0 {
+		return fmt.Errorf("max_model_len must be >= 0, got %d", c.MaxModelLen)
+	}
+	if c.OutputTokens < 0 {
+		return fmt.Errorf("output_tokens must be >= 0, got %d", c.OutputTokens)
+	}
+	if c.BlockSize < 1 {
+		return fmt.Errorf("block_size must be >= 1, got %d", c.BlockSize)
+	}
+	if c.Concurrency < 1 {
+		return fmt.Errorf("concurrency must be >= 1, got %d", c.Concurrency)
+	}
+	if c.PromptTokens != nil && *c.PromptTokens < 0 {
+		return fmt.Errorf("prompt_tokens must be >= 0, got %d", *c.PromptTokens)
+	}
+	if c.OverheadGB != nil && *c.OverheadGB < 0 {
+		return fmt.Errorf("overhead_gb must be >= 0, got %g", *c.OverheadGB)
+	}
+	if c.OverheadPct != nil && (*c.OverheadPct < 0 || *c.OverheadPct > MaxOverheadPct) {
+		return fmt.Errorf("overhead_pct must be between 0 and %g, got %g", MaxOverheadPct, *c.OverheadPct)
+	}
+	if c.MaxVRAMPct != nil && (*c.MaxVRAMPct <= 0 || *c.MaxVRAMPct > 100) {
+		return fmt.Errorf("max_vram_pct must be in (0, 100], got %g", *c.MaxVRAMPct)
+	}
+	if c.MaxPromptTokens != nil && *c.MaxPromptTokens < 0 {
+		return fmt.Errorf("max_prompt_tokens must be >= 0, got %d", *c.MaxPromptTokens)
+	}
+	if c.MinConcurrency != nil && *c.MinConcurrency < 0 {
+		return fmt.Errorf("min_concurrency must be >= 0, got %d", *c.MinConcurrency)
+	}
+	if c.MaxVRAMDeltaPct != nil && *c.MaxVRAMDeltaPct < 0 {
+		return fmt.Errorf("max_vram_delta_pct must be >= 0, got %g", *c.MaxVRAMDeltaPct)
+	}
+	return nil
+}
+
+// ResolvedModelPath returns model_config resolved relative to BaseDir when relative.
+func (c *Config) ResolvedModelPath() string {
+	return resolvePath(c.BaseDir, c.ModelConfig)
+}
+
+// ResolvedPromptPath returns prompt_file resolved relative to BaseDir when relative.
+func (c *Config) ResolvedPromptPath() string {
+	return resolvePath(c.BaseDir, c.PromptFile)
+}
+
+func resolvePath(baseDir, p string) string {
+	if p == "" || filepath.IsAbs(p) || baseDir == "" {
+		return p
+	}
+	return filepath.Join(baseDir, p)
+}
+
+// StarterYAML returns a commented starter kvgate.yaml template for `kvgate init`.
+func StarterYAML() string {
+	return `# kvgate v0.1 budget config (values in GiB, 1 GiB = 1024^3 bytes)
+gpu: h100-80gb            # presets: h100-80gb, a100-80gb, a100-40gb, l40s-48gb, l4-24gb, rtx4090-24gb
+# vram_gb: 80             # optional custom per-GPU VRAM override (GiB)
+gpu_count: 1              # pooled GPU count
+
+model_config: ./config.json
+# params_b: 8.03          # optional explicit model size in billions (recommended for MoE)
+
+weight_dtype: bf16        # fp32, fp16, bf16, fp8, int8, int4
+kv_dtype: bf16            # fp16, bf16, fp8, int8
+
+max_model_len: 8192       # serving engine max sequence length
+output_tokens: 1024       # expected generation tokens per request
+block_size: 16            # engine KV block size
+concurrency: 16           # target concurrent sequences
+
+# prompt_file: ./system_prompt.txt
+# prompt_tokens: 512      # optional exact override (bypasses offline heuristic)
+
+overhead_gb: 2.5          # explicit CUDA/activation/fragmentation buffer (GiB)
+overhead_pct: 0           # optional extra % of total VRAM reserved (0-95)
+
+# Optional CI thresholds:
+# max_vram_pct: 90
+# max_prompt_tokens: 4096
+# min_concurrency: 8
+# max_vram_delta_pct: 5   # used by kvgate diff
+`
+}

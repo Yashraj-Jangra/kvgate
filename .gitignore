@@ -1,0 +1,19 @@
+# Built binaries
+/kvgate
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+/dist/
+
+# Go test and coverage artifacts
+*.test
+*.out
+coverage.txt
+
+# Local env and OS noise
+.env
+.env.*
+.DS_Store
+Thumbs.db
