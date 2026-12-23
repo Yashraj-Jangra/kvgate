@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest a new GPU preset, model layout, engine profile, or CI output
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / use case
+      description: What CI check or memory bottleneck are you trying to catch?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Share sample config keys, flags, or model config references if you have them.

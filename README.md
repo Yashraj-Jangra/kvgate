@@ -1,6 +1,10 @@
 # kvgate
 
+[![CI](https://github.com/Yashraj-Jangra/kvgate/actions/workflows/ci.yml/badge.svg)](https://github.com/Yashraj-Jangra/kvgate/actions/workflows/ci.yml)
+
 CPU-only, offline-first CI/CD regression gate for LLM VRAM and KV-cache budgets. Runs on standard CI runners in under 2 seconds and fails pull requests before a model swap, quantization change, `max_model_len` bump, or system-prompt expansion exceeds a target GPU budget.
+
+**Docs:** [Architecture & Formulas](docs/architecture.md) | [Roadmap](docs/roadmap.md) | [Project Brief](PROJECT_BRIEF.md) | [Contributing](CONTRIBUTING.md) | [Changelog](CHANGELOG.md) | [Security](SECURITY.md)
 
 ## Quick start
 
@@ -121,7 +125,7 @@ Supported SARIF 2.1.0 rules: `KVG001` (budget overflow), `KVG002` (`max_vram_pct
 ## GitHub Action
 
 ```yaml
-- uses: Yashraj-Jangra/kvgate@v0.1.0
+- uses: Yashraj-Jangra/kvgate@main
   with:
     mode: diff
     base-config: examples/kvgate.yaml
@@ -131,6 +135,8 @@ Supported SARIF 2.1.0 rules: `KVG001` (budget overflow), `KVG002` (`max_vram_pct
     comment: "true"
 ```
 
+*(Pin to a release tag once `v0.1.0` is tagged.)*
+
 ## Notes on accuracy
 
 `kvgate` is intentionally conservative and transparent:
@@ -139,3 +145,7 @@ Supported SARIF 2.1.0 rules: `KVG001` (budget overflow), `KVG002` (`max_vram_pct
 - Token counts from `--prompt` / `prompt_file` use a deterministic offline word/digit/punctuation/UTF-8-byte heuristic and are labeled as estimates unless `prompt_tokens` is provided.
 - `int4` weight sizing uses raw `0.5` bytes/parameter without modeling quantization group scale metadata.
 - Parameter counts estimated from `config.json` assume dense SwiGLU decoders; set `params_b` for MoE models.
+
+## License
+
+Apache-2.0 — see [LICENSE](LICENSE).

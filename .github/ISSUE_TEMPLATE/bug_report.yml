@@ -1,0 +1,22 @@
+name: Bug report
+description: Report incorrect math, config parsing errors, or CLI bugs
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe what broke and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Include the kvgate command and relevant kvgate.yaml / config.json snippet.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: e.g. main (abc1234) or v0.1.0

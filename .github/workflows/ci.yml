@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test -race -count=1 ./...
+
+      - name: Build
+        run: go build -o kvgate ./cmd/kvgate
+
+      - name: Smoke check (pass)
+        run: ./kvgate check --config examples/kvgate.yaml --format table
+
+      - name: Smoke diff (expected gate fail)
+        run: |
+          set +e
+          ./kvgate diff --base-config examples/kvgate.yaml --head-model testdata/llama2-7b-mha.json --format table
+          RC=$?
+          test "$RC" -eq 1
