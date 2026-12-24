@@ -249,6 +249,9 @@ func (s *Session) Analyze(in Scenario, base *Scenario) (*Analysis, error) {
 			continue
 		}
 		row, err := option(w, next)
+		if err == budget.ErrOffload {
+			continue
+		}
 		if err != nil {
 			return nil, err
 		}

@@ -115,6 +115,11 @@ type Finding struct {
 // Result contains the full deterministic VRAM breakdown and gate verdict for a
 // single configuration.
 type Result struct {
+	Devices           []Device        `json:"devices"`
+	Hottest           Device          `json:"hottest_device"`
+	CPUWeightGiB      float64         `json:"cpu_weight_gib"`
+	PeakLowGiB        float64         `json:"peak_low_gib"`
+	PeakHighGiB       float64         `json:"peak_high_gib"`
 	Inputs            []Input         `json:"inputs"`
 	Checkpoint        *model.Payload  `json:"checkpoint,omitempty"`
 	ModelName         string          `json:"model_name"`
@@ -309,7 +314,7 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 			return nil, fmt.Errorf("cannot evenly split or replicate %d KV heads across %d devices", heads, width)
 		}
 		replicas = max(1, width/heads)
-		assumptions = append(assumptions, fmt.Sprintf("One tensor-parallel group of %d devices, KV replication factor %d. Weights are evenly sharded. Reserve collective and replicated weight memory in the overhead buffer.", width, replicas))
+		assumptions = append(assumptions, fmt.Sprintf("One tensor-parallel group of %d devices, KV replication factor %d. Reserve collective and replicated weight memory in the overhead buffer.", width, replicas))
 	}
 	layerBytes := float64(spec.KVElementsPerTokenPerLayer()) * float64(replicas) * kvBPE
 	kvBytesPerTokenFull := float64(spec.NumHiddenLayers) * layerBytes
@@ -348,11 +353,22 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 	overheadFixedGiB := *cfg.OverheadGB
 	overheadPct := *cfg.OverheadPct
 	overheadBytes := overheadFixedGiB*BytesPerGiB + totalVRAMBytes*(overheadPct/100.0)
+	global := overheadBytes / BytesPerGiB
+	for _, buffer := range cfg.DeviceOverheadGB {
+		overheadBytes += buffer * BytesPerGiB
+	}
+	if weightBytes <= 0 {
+		return nil, fmt.Errorf("invalid weight size")
+	}
+	if cfg.CPUOffloadGB*BytesPerGiB > weightBytes {
+		return nil, ErrOffload
+	}
+	weightBytes -= cfg.CPUOffloadGB * BytesPerGiB
 
 	peakBytes := weightBytes + kvTotalBytes + overheadBytes
 	headroomBytes := totalVRAMBytes - peakBytes
 	vramUsedPct := (peakBytes / totalVRAMBytes) * 100.0
-	if !(kvBytesPerSeq > 0 && weightBytes > 0 && totalVRAMBytes > 0) ||
+	if !(kvBytesPerSeq > 0 && weightBytes >= 0 && totalVRAMBytes > 0) ||
 		math.IsInf(totalVRAMBytes, 0) || math.IsInf(peakBytes, 0) || math.IsInf(vramUsedPct, 0) || math.IsNaN(vramUsedPct) {
 		return nil, fmt.Errorf("memory calculation outside supported range")
 	}
@@ -371,7 +387,7 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 	assumptions = append(assumptions, spec.Warnings...)
 	assumptions = append(assumptions,
 		"Units: binary GiB (1 GiB = 1024^3 bytes), matching PyTorch/vLLM reporting.",
-		fmt.Sprintf("Overhead buffer (%.2f GiB fixed + %.1f%% of VRAM = %.2f GiB) is a rough estimate for device context, activations, and allocator fragmentation.",
+		fmt.Sprintf("Overhead buffer (%.2f GiB fixed + %.1f%% of VRAM + per-device buffers = %.2f GiB) is a rough estimate for device context, activations, and allocator fragmentation.",
 			overheadFixedGiB, overheadPct, overheadBytes/BytesPerGiB),
 		fmt.Sprintf("KV cache rounds effective sequence length (%d -> %d) up to engine block_size=%d; prefix caching/eviction is not modeled.",
 			effectiveSeqLen, roundedSeqLen, cfg.BlockSize),
@@ -382,11 +398,12 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 	}
 	if cfg.GPUCount > 1 && !cfg.TensorParallel {
 		assumptions = append(assumptions,
-			fmt.Sprintf("gpu_count=%d pools VRAM across %d GPUs assuming ideal sharding (tensor-parallel comms/replication overhead not modeled).",
+			fmt.Sprintf("gpu_count=%d pools VRAM across %d GPUs assuming evenly divided KV (tensor-parallel comms/replication overhead not modeled).",
 				cfg.GPUCount, cfg.GPUCount))
 	}
 
 	res := &Result{
+		CPUWeightGiB:      cfg.CPUOffloadGB,
 		ModelName:         spec.Name,
 		ModelType:         spec.ModelType,
 		AttentionType:     string(spec.AttentionType),
@@ -433,19 +450,15 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 
 	res.trace(cfg, spec, weightBPP, kvBPE)
 	// Evaluate gate checks.
-	if peakBytes > totalVRAMBytes {
-		res.Findings = append(res.Findings, Finding{
-			RuleID: "KVG001",
-			Message: fmt.Sprintf("peak VRAM %.2f GiB exceeds GPU budget %.2f GiB (over by %.2f GiB)",
-				res.PeakVRAMGiB, res.TotalVRAMGiB, (peakBytes-totalVRAMBytes)/BytesPerGiB),
-		})
+	if err := res.allocate(cfg, global); err != nil {
+		return nil, err
 	}
-	if cfg.MaxVRAMPct != nil && res.VRAMUsedPct > *cfg.MaxVRAMPct {
-		res.Findings = append(res.Findings, Finding{
-			RuleID: "KVG002",
-			Message: fmt.Sprintf("VRAM utilization %.1f%% exceeds max_vram_pct %.1f%%",
-				res.VRAMUsedPct, *cfg.MaxVRAMPct),
-		})
+	device := res.Hottest
+	if device.PeakGiB > device.CapacityGiB || peakBytes > totalVRAMBytes {
+		res.Findings = append(res.Findings, Finding{RuleID: "KVG001", Message: fmt.Sprintf("GPU %d peak VRAM %.4f GiB exceeds GPU budget %.4f GiB (over by %.4f GiB). Reduce concurrency or rebalance weights.", device.Index, device.PeakGiB, device.CapacityGiB, max(0, device.PeakGiB-device.CapacityGiB))})
+	}
+	if cfg.MaxVRAMPct != nil && device.UsedPct > *cfg.MaxVRAMPct {
+		res.Findings = append(res.Findings, Finding{RuleID: "KVG002", Message: fmt.Sprintf("GPU %d VRAM utilization %.3f%% exceeds max_vram_pct %g%%. Reduce allocations or use a larger device.", device.Index, device.UsedPct, *cfg.MaxVRAMPct)})
 	}
 	if promptEstimate.Tokens+cfg.OutputTokens > maxModelLen {
 		res.Findings = append(res.Findings, Finding{

@@ -1,5 +1,27 @@
 # Offline inputs in v0.2
 
+## Per-device limits and host memory
+
+```yaml
+gpu: h100-80gb
+vram_gb: 76
+gpu_count: 2
+tensor_parallel: true
+device_weight_fractions: [0.6, 0.4]
+device_overhead_gb: [1.25, 0.5]
+overhead_uncertainty_gb: 1
+cpu_offload_gb: 4
+cpu_budget_gb: 8
+```
+
+All sizes are GiB (1 GiB = 1024^3 bytes). The preset is nominal. The override supplies usable capacity per GPU. First subtract host-resident weights, then allocate the GPU remainder by fractions summing to one. Only static weight placement is modeled. Budget CPU offload explicitly or leave it at zero. KVG007 flags host overflow. Reserve staging, host runtime and transfer costs separately.
+
+Divide global overhead and KV evenly across identical GPUs. Tensor parallelism requires divisible attention heads and an even split or replication of KV heads. Replicate the compressed latent for MLA on each rank. Other layouts need a separate calculation. Add device buffers in GPU order. The busiest device controls KVG001, KVG002 and physical concurrency. The aggregate headroom can still be positive. Check JSON `devices` for the full breakdown. Uncertainty varies the global overhead up and down, floored at zero. It does not change the central gate. Increase the fixed buffer to gate against a worse case.
+
+### Multimodal follow-up
+
+Keep text-only plans unchanged. A future opt-in input will take measured image or audio token counts per request and an independently measured encoder or projector peak per device. Require the user to specify whether encoding overlaps decoding. Test sequential peaks with a maximum, overlapping peaks with a sum, and reject missing dimensions or duplicate token contributions. Until then include multimodal tokens in the exact prompt and reserve encoder space explicitly.
+
 ## Grouped runtime weights
 
 For INT4 or INT8 set `quant_group_size: 128`, `quant_scale_bytes: 2` and optionally `quant_zero_bytes: 1`. The count rounds to the nearest whole parameter. Each group reserves the full packed width rounded up to a byte plus its metadata. For 129 INT4 parameters this uses two groups of 67 bytes. Omit the fields for raw precision. Real formats can vary by row or layer. Reserve extra space if your runtime pads each tensor independently. Remove group fields when switching to dense weights.

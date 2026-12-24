@@ -25,36 +25,41 @@ const (
 
 // Config represents a kvgate.yaml file.
 type Config struct {
-	QuantGroupSize  int      `yaml:"quant_group_size,omitempty"`
-	QuantScaleBytes int      `yaml:"quant_scale_bytes,omitempty"`
-	QuantZeroBytes  int      `yaml:"quant_zero_bytes,omitempty"`
-	Checkpoint      string   `yaml:"checkpoint,omitempty"`
-	ModelRevision   string   `yaml:"model_revision,omitempty"`
-	GPU             string   `yaml:"gpu,omitempty"`
-	VRAMGB          *float64 `yaml:"vram_gb,omitempty"`
-	GPUCount        int      `yaml:"gpu_count"`
-	TensorParallel  bool     `yaml:"tensor_parallel,omitempty"`
-	FullKVCache     bool     `yaml:"full_kv_cache,omitempty"`
-	ModelConfig     string   `yaml:"model_config"`
-	ParamsB         *float64 `yaml:"params_b,omitempty"`
-	WeightDtype     string   `yaml:"weight_dtype"`
-	KVDtype         string   `yaml:"kv_dtype"`
-	MaxModelLen     int      `yaml:"max_model_len"`
-	OutputTokens    int      `yaml:"output_tokens"`
-	BlockSize       int      `yaml:"block_size"`
-	Concurrency     int      `yaml:"concurrency"`
-	PromptFile      string   `yaml:"prompt_file,omitempty"`
-	PromptFiles     []string `yaml:"prompt_files,omitempty"`
-	ToolSchemas     []string `yaml:"tool_schemas,omitempty"`
-	ChatTemplate    string   `yaml:"chat_template,omitempty"`
-	TokenizerFile   string   `yaml:"tokenizer_file,omitempty"`
-	PromptTokens    *int     `yaml:"prompt_tokens,omitempty"`
-	OverheadGB      *float64 `yaml:"overhead_gb"`
-	OverheadPct     *float64 `yaml:"overhead_pct"`
-	MaxVRAMPct      *float64 `yaml:"max_vram_pct,omitempty"`
-	MaxPromptTokens *int     `yaml:"max_prompt_tokens,omitempty"`
-	MinConcurrency  *int     `yaml:"min_concurrency,omitempty"`
-	MaxVRAMDeltaPct *float64 `yaml:"max_vram_delta_pct,omitempty"`
+	DeviceWeightFractions []float64 `yaml:"device_weight_fractions,omitempty"`
+	DeviceOverheadGB      []float64 `yaml:"device_overhead_gb,omitempty"`
+	OverheadUncertaintyGB float64   `yaml:"overhead_uncertainty_gb,omitempty"`
+	CPUOffloadGB          float64   `yaml:"cpu_offload_gb,omitempty"`
+	CPUBudgetGB           *float64  `yaml:"cpu_budget_gb,omitempty"`
+	QuantGroupSize        int       `yaml:"quant_group_size,omitempty"`
+	QuantScaleBytes       int       `yaml:"quant_scale_bytes,omitempty"`
+	QuantZeroBytes        int       `yaml:"quant_zero_bytes,omitempty"`
+	Checkpoint            string    `yaml:"checkpoint,omitempty"`
+	ModelRevision         string    `yaml:"model_revision,omitempty"`
+	GPU                   string    `yaml:"gpu,omitempty"`
+	VRAMGB                *float64  `yaml:"vram_gb,omitempty"`
+	GPUCount              int       `yaml:"gpu_count"`
+	TensorParallel        bool      `yaml:"tensor_parallel,omitempty"`
+	FullKVCache           bool      `yaml:"full_kv_cache,omitempty"`
+	ModelConfig           string    `yaml:"model_config"`
+	ParamsB               *float64  `yaml:"params_b,omitempty"`
+	WeightDtype           string    `yaml:"weight_dtype"`
+	KVDtype               string    `yaml:"kv_dtype"`
+	MaxModelLen           int       `yaml:"max_model_len"`
+	OutputTokens          int       `yaml:"output_tokens"`
+	BlockSize             int       `yaml:"block_size"`
+	Concurrency           int       `yaml:"concurrency"`
+	PromptFile            string    `yaml:"prompt_file,omitempty"`
+	PromptFiles           []string  `yaml:"prompt_files,omitempty"`
+	ToolSchemas           []string  `yaml:"tool_schemas,omitempty"`
+	ChatTemplate          string    `yaml:"chat_template,omitempty"`
+	TokenizerFile         string    `yaml:"tokenizer_file,omitempty"`
+	PromptTokens          *int      `yaml:"prompt_tokens,omitempty"`
+	OverheadGB            *float64  `yaml:"overhead_gb"`
+	OverheadPct           *float64  `yaml:"overhead_pct"`
+	MaxVRAMPct            *float64  `yaml:"max_vram_pct,omitempty"`
+	MaxPromptTokens       *int      `yaml:"max_prompt_tokens,omitempty"`
+	MinConcurrency        *int      `yaml:"min_concurrency,omitempty"`
+	MaxVRAMDeltaPct       *float64  `yaml:"max_vram_delta_pct,omitempty"`
 
 	// BaseDir is the directory containing the loaded YAML file, used to resolve
 	// relative model_config and prompt_file paths.
@@ -142,6 +147,35 @@ func (c *Config) ApplyDefaults() {
 
 // Validate checks bounds and required combinations on a Config.
 func (c *Config) Validate() error {
+	if c.GPUCount > 4096 {
+		return fmt.Errorf("gpu_count exceeds 4096")
+	}
+	valid := func(f float64) bool { return f >= 0 && !math.IsInf(f, 0) }
+	if !valid(c.CPUOffloadGB) || c.CPUBudgetGB != nil && !valid(*c.CPUBudgetGB) || c.CPUOffloadGB > 0 && c.CPUBudgetGB == nil {
+		return fmt.Errorf("cpu_offload_gb needs a finite nonnegative cpu_budget_gb")
+	}
+	if !valid(c.OverheadUncertaintyGB) {
+		return fmt.Errorf("overhead_uncertainty_gb must be finite and nonnegative")
+	}
+	for _, list := range [][]float64{c.DeviceOverheadGB, c.DeviceWeightFractions} {
+		if len(list) > 0 && len(list) != c.GPUCount {
+			return fmt.Errorf("device lists must match gpu_count")
+		}
+		for _, v := range list {
+			if !valid(v) {
+				return fmt.Errorf("device values must be finite and nonnegative")
+			}
+		}
+	}
+	if len(c.DeviceWeightFractions) > 0 {
+		sum := 0.0
+		for _, v := range c.DeviceWeightFractions {
+			sum += v
+		}
+		if math.Abs(sum-1) > 1e-12 {
+			return fmt.Errorf("device_weight_fractions must sum to one")
+		}
+	}
 	if c.QuantGroupSize != 0 || c.QuantScaleBytes != 0 || c.QuantZeroBytes != 0 {
 		if c.QuantGroupSize < 1 || c.QuantGroupSize > 1<<24 || c.QuantScaleBytes < 1 || c.QuantScaleBytes > 16 || c.QuantZeroBytes < 0 || c.QuantZeroBytes > 16 {
 			return fmt.Errorf("quantization requires quant_group_size 1..16777216, quant_scale_bytes 1..16 and quant_zero_bytes 0..16")
