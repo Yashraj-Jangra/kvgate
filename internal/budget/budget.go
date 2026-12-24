@@ -115,61 +115,63 @@ type Finding struct {
 // Result contains the full deterministic VRAM breakdown and gate verdict for a
 // single configuration.
 type Result struct {
-	Devices           []Device        `json:"devices"`
-	Hottest           Device          `json:"hottest_device"`
-	CPUWeightGiB      float64         `json:"cpu_weight_gib"`
-	PeakLowGiB        float64         `json:"peak_low_gib"`
-	PeakHighGiB       float64         `json:"peak_high_gib"`
-	Inputs            []Input         `json:"inputs"`
-	Checkpoint        *model.Payload  `json:"checkpoint,omitempty"`
-	ModelName         string          `json:"model_name"`
-	ModelType         string          `json:"model_type,omitempty"`
-	AttentionType     string          `json:"attention_type"`
-	NumLayers         int             `json:"num_layers"`
-	NumKVHeads        int             `json:"num_kv_heads"`
-	HeadDim           int             `json:"head_dim"`
-	SlidingWindow     int             `json:"sliding_window,omitempty"`
-	FullLayers        int             `json:"full_layers"`
-	SlidingLayers     int             `json:"sliding_layers"`
-	TensorParallel    bool            `json:"tensor_parallel"`
-	KVReplication     int             `json:"kv_replication"`
-	ExpertCount       int             `json:"expert_count,omitempty"`
-	ExpertLayers      int             `json:"expert_layers,omitempty"`
-	GPULabel          string          `json:"gpu_label"`
-	GPUCount          int             `json:"gpu_count"`
-	TotalVRAMGiB      float64         `json:"total_vram_gib"`
-	ParamsB           float64         `json:"params_b"`
-	ParamsEstimated   bool            `json:"params_estimated"`
-	WeightDtype       string          `json:"weight_dtype"`
-	KVDtype           string          `json:"kv_dtype"`
-	WeightGiB         float64         `json:"weight_gib"`
-	KVPerTokenKiB     float64         `json:"kv_per_token_kib"`
-	KVPerSeqMiB       float64         `json:"kv_per_seq_mib"`
-	KVPerSeqGiB       float64         `json:"kv_per_seq_gib"`
-	KVTotalGiB        float64         `json:"kv_total_gib"`
-	PromptKVPerSeqMiB float64         `json:"prompt_kv_per_seq_mib,omitempty"`
-	OverheadGiB       float64         `json:"overhead_gib"`
-	OverheadFixedGiB  float64         `json:"overhead_fixed_gib"`
-	OverheadPct       float64         `json:"overhead_pct"`
-	PeakVRAMGiB       float64         `json:"peak_vram_gib"`
-	HeadroomGiB       float64         `json:"headroom_gib"`
-	VRAMUsedPct       float64         `json:"vram_used_pct"`
-	MaxModelLen       int             `json:"max_model_len"`
-	OutputTokens      int             `json:"output_tokens,omitempty"`
-	EffectiveSeqLen   int             `json:"effective_seq_len"`
-	RoundedSeqLen     int             `json:"rounded_seq_len"`
-	BlockSize         int             `json:"block_size"`
-	Concurrency       int             `json:"concurrency"`
-	MaxSafeConcurr    int             `json:"max_safe_concurrency"`
-	Prompt            tokens.Estimate `json:"prompt"`
-	RemainingTokens   int             `json:"remaining_user_tokens"`
-	Passed            bool            `json:"passed"`
-	Findings          []Finding       `json:"findings,omitempty"`
-	Assumptions       []string        `json:"assumptions"`
+	ConfiguredDeltaPct *float64        `json:"configured_delta_pct,omitempty"`
+	Devices            []Device        `json:"devices"`
+	Hottest            Device          `json:"hottest_device"`
+	CPUWeightGiB       float64         `json:"cpu_weight_gib"`
+	PeakLowGiB         float64         `json:"peak_low_gib"`
+	PeakHighGiB        float64         `json:"peak_high_gib"`
+	Inputs             []Input         `json:"inputs"`
+	Checkpoint         *model.Payload  `json:"checkpoint,omitempty"`
+	ModelName          string          `json:"model_name"`
+	ModelType          string          `json:"model_type,omitempty"`
+	AttentionType      string          `json:"attention_type"`
+	NumLayers          int             `json:"num_layers"`
+	NumKVHeads         int             `json:"num_kv_heads"`
+	HeadDim            int             `json:"head_dim"`
+	SlidingWindow      int             `json:"sliding_window,omitempty"`
+	FullLayers         int             `json:"full_layers"`
+	SlidingLayers      int             `json:"sliding_layers"`
+	TensorParallel     bool            `json:"tensor_parallel"`
+	KVReplication      int             `json:"kv_replication"`
+	ExpertCount        int             `json:"expert_count,omitempty"`
+	ExpertLayers       int             `json:"expert_layers,omitempty"`
+	GPULabel           string          `json:"gpu_label"`
+	GPUCount           int             `json:"gpu_count"`
+	TotalVRAMGiB       float64         `json:"total_vram_gib"`
+	ParamsB            float64         `json:"params_b"`
+	ParamsEstimated    bool            `json:"params_estimated"`
+	WeightDtype        string          `json:"weight_dtype"`
+	KVDtype            string          `json:"kv_dtype"`
+	WeightGiB          float64         `json:"weight_gib"`
+	KVPerTokenKiB      float64         `json:"kv_per_token_kib"`
+	KVPerSeqMiB        float64         `json:"kv_per_seq_mib"`
+	KVPerSeqGiB        float64         `json:"kv_per_seq_gib"`
+	KVTotalGiB         float64         `json:"kv_total_gib"`
+	PromptKVPerSeqMiB  float64         `json:"prompt_kv_per_seq_mib,omitempty"`
+	OverheadGiB        float64         `json:"overhead_gib"`
+	OverheadFixedGiB   float64         `json:"overhead_fixed_gib"`
+	OverheadPct        float64         `json:"overhead_pct"`
+	PeakVRAMGiB        float64         `json:"peak_vram_gib"`
+	HeadroomGiB        float64         `json:"headroom_gib"`
+	VRAMUsedPct        float64         `json:"vram_used_pct"`
+	MaxModelLen        int             `json:"max_model_len"`
+	OutputTokens       int             `json:"output_tokens"`
+	EffectiveSeqLen    int             `json:"effective_seq_len"`
+	RoundedSeqLen      int             `json:"rounded_seq_len"`
+	BlockSize          int             `json:"block_size"`
+	Concurrency        int             `json:"concurrency"`
+	MaxSafeConcurr     int             `json:"max_safe_concurrency"`
+	Prompt             tokens.Estimate `json:"prompt"`
+	RemainingTokens    int             `json:"remaining_user_tokens"`
+	Passed             bool            `json:"passed"`
+	Findings           []Finding       `json:"findings,omitempty"`
+	Assumptions        []string        `json:"assumptions"`
 }
 
 // DiffResult compares a base budget evaluation against a head evaluation.
 type DiffResult struct {
+	ThresholdSource     string    `json:"threshold_source"`
 	Base                Result    `json:"base"`
 	Head                Result    `json:"head"`
 	DeltaPeakGiB        float64   `json:"delta_peak_gib"`
@@ -194,7 +196,11 @@ func BlockRound(tokenCount, blockSize int) int {
 	if blockSize <= 1 {
 		return tokenCount
 	}
-	return ((tokenCount + blockSize - 1) / blockSize) * blockSize
+	padding := (blockSize - tokenCount%blockSize) % blockSize
+	if tokenCount > math.MaxInt-padding {
+		return 0
+	}
+	return tokenCount + padding
 }
 
 // Evaluate computes the deterministic VRAM and KV-cache budget for cfg, spec,
@@ -324,10 +330,10 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 	if requestedPromptPlusOutput > effectiveSeqLen {
 		effectiveSeqLen = requestedPromptPlusOutput
 	}
-	if effectiveSeqLen > math.MaxInt-(cfg.BlockSize-1) {
+	roundedSeqLen := BlockRound(effectiveSeqLen, cfg.BlockSize)
+	if roundedSeqLen == 0 {
 		return nil, fmt.Errorf("sequence length too large for block rounding")
 	}
-	roundedSeqLen := BlockRound(effectiveSeqLen, cfg.BlockSize)
 
 	fullLayers, slidingLayers := spec.FullAndSlidingLayers()
 	if cfg.FullKVCache && slidingLayers > 0 {
@@ -403,49 +409,50 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 	}
 
 	res := &Result{
-		CPUWeightGiB:      cfg.CPUOffloadGB,
-		ModelName:         spec.Name,
-		ModelType:         spec.ModelType,
-		AttentionType:     string(spec.AttentionType),
-		NumLayers:         spec.NumHiddenLayers,
-		NumKVHeads:        spec.NumKeyValueHeads,
-		HeadDim:           spec.HeadDim,
-		SlidingWindow:     spec.SlidingWindow,
-		FullLayers:        fullLayers,
-		SlidingLayers:     slidingLayers,
-		TensorParallel:    cfg.TensorParallel,
-		KVReplication:     replicas,
-		ExpertCount:       spec.ExpertCount,
-		ExpertLayers:      spec.ExpertLayers,
-		GPULabel:          gpuLabel,
-		GPUCount:          cfg.GPUCount,
-		TotalVRAMGiB:      totalVRAMGiB,
-		ParamsB:           paramsB,
-		ParamsEstimated:   paramsEstimated,
-		WeightDtype:       weightDtype,
-		KVDtype:           kvDtype,
-		WeightGiB:         weightBytes / BytesPerGiB,
-		KVPerTokenKiB:     kvBytesPerTokenFull / 1024.0,
-		KVPerSeqMiB:       kvBytesPerSeq / BytesPerMiB,
-		KVPerSeqGiB:       kvBytesPerSeq / BytesPerGiB,
-		KVTotalGiB:        kvTotalBytes / BytesPerGiB,
-		PromptKVPerSeqMiB: promptKVPerSeqMiB,
-		OverheadGiB:       overheadBytes / BytesPerGiB,
-		OverheadFixedGiB:  overheadFixedGiB,
-		OverheadPct:       overheadPct,
-		PeakVRAMGiB:       peakBytes / BytesPerGiB,
-		HeadroomGiB:       headroomBytes / BytesPerGiB,
-		VRAMUsedPct:       vramUsedPct,
-		MaxModelLen:       maxModelLen,
-		OutputTokens:      cfg.OutputTokens,
-		EffectiveSeqLen:   effectiveSeqLen,
-		RoundedSeqLen:     roundedSeqLen,
-		BlockSize:         cfg.BlockSize,
-		Concurrency:       cfg.Concurrency,
-		MaxSafeConcurr:    maxSafeConcurr,
-		Prompt:            promptEstimate,
-		RemainingTokens:   remainingTokens,
-		Assumptions:       assumptions,
+		ConfiguredDeltaPct: cfg.MaxVRAMDeltaPct,
+		CPUWeightGiB:       cfg.CPUOffloadGB,
+		ModelName:          spec.Name,
+		ModelType:          spec.ModelType,
+		AttentionType:      string(spec.AttentionType),
+		NumLayers:          spec.NumHiddenLayers,
+		NumKVHeads:         spec.NumKeyValueHeads,
+		HeadDim:            spec.HeadDim,
+		SlidingWindow:      spec.SlidingWindow,
+		FullLayers:         fullLayers,
+		SlidingLayers:      slidingLayers,
+		TensorParallel:     cfg.TensorParallel,
+		KVReplication:      replicas,
+		ExpertCount:        spec.ExpertCount,
+		ExpertLayers:       spec.ExpertLayers,
+		GPULabel:           gpuLabel,
+		GPUCount:           cfg.GPUCount,
+		TotalVRAMGiB:       totalVRAMGiB,
+		ParamsB:            paramsB,
+		ParamsEstimated:    paramsEstimated,
+		WeightDtype:        weightDtype,
+		KVDtype:            kvDtype,
+		WeightGiB:          weightBytes / BytesPerGiB,
+		KVPerTokenKiB:      kvBytesPerTokenFull / 1024.0,
+		KVPerSeqMiB:        kvBytesPerSeq / BytesPerMiB,
+		KVPerSeqGiB:        kvBytesPerSeq / BytesPerGiB,
+		KVTotalGiB:         kvTotalBytes / BytesPerGiB,
+		PromptKVPerSeqMiB:  promptKVPerSeqMiB,
+		OverheadGiB:        overheadBytes / BytesPerGiB,
+		OverheadFixedGiB:   overheadFixedGiB,
+		OverheadPct:        overheadPct,
+		PeakVRAMGiB:        peakBytes / BytesPerGiB,
+		HeadroomGiB:        headroomBytes / BytesPerGiB,
+		VRAMUsedPct:        vramUsedPct,
+		MaxModelLen:        maxModelLen,
+		OutputTokens:       cfg.OutputTokens,
+		EffectiveSeqLen:    effectiveSeqLen,
+		RoundedSeqLen:      roundedSeqLen,
+		BlockSize:          cfg.BlockSize,
+		Concurrency:        cfg.Concurrency,
+		MaxSafeConcurr:     maxSafeConcurr,
+		Prompt:             promptEstimate,
+		RemainingTokens:    remainingTokens,
+		Assumptions:        assumptions,
 	}
 
 	res.trace(cfg, spec, weightBPP, kvBPE)
@@ -463,21 +470,21 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 	if promptEstimate.Tokens+cfg.OutputTokens > maxModelLen {
 		res.Findings = append(res.Findings, Finding{
 			RuleID: "KVG003",
-			Message: fmt.Sprintf("prompt (%d) + output (%d) = %d tokens exceeds max_model_len (%d)",
+			Message: fmt.Sprintf("prompt (%d) + output (%d) = %d tokens exceeds max_model_len (%d). Shorten the prompt or output reserve.",
 				promptEstimate.Tokens, cfg.OutputTokens, promptEstimate.Tokens+cfg.OutputTokens, maxModelLen),
 		})
 	}
 	if cfg.MaxPromptTokens != nil && promptEstimate.Tokens > *cfg.MaxPromptTokens {
 		res.Findings = append(res.Findings, Finding{
 			RuleID: "KVG004",
-			Message: fmt.Sprintf("prompt tokens (%d) exceed max_prompt_tokens (%d)",
+			Message: fmt.Sprintf("prompt tokens (%d) exceed max_prompt_tokens (%d). Trim the prompt or tool schemas.",
 				promptEstimate.Tokens, *cfg.MaxPromptTokens),
 		})
 	}
 	if cfg.MinConcurrency != nil && res.MaxSafeConcurr < *cfg.MinConcurrency {
 		res.Findings = append(res.Findings, Finding{
 			RuleID: "KVG005",
-			Message: fmt.Sprintf("max safe concurrency (%d) is below min_concurrency (%d)",
+			Message: fmt.Sprintf("max safe concurrency (%d) is below min_concurrency (%d). Reduce the context reservation or use more memory.",
 				res.MaxSafeConcurr, *cfg.MinConcurrency),
 		})
 	}
@@ -499,6 +506,12 @@ func Diff(base, head *Result, maxVRAMDeltaPct *float64) (*DiffResult, error) {
 		deltaPeakPct = (deltaPeakGiB / base.PeakVRAMGiB) * 100.0
 	}
 
+	if maxVRAMDeltaPct != nil && (!(*maxVRAMDeltaPct >= 0) || math.IsInf(*maxVRAMDeltaPct, 0)) {
+		return nil, fmt.Errorf("max_vram_delta_pct must be finite and nonnegative")
+	}
+	if math.IsInf(deltaPeakPct, 0) || math.IsNaN(deltaPeakPct) || math.IsInf(deltaPeakGiB, 0) || math.IsNaN(deltaPeakGiB) {
+		return nil, fmt.Errorf("peak delta outside supported range")
+	}
 	diff := &DiffResult{
 		Base:                *base,
 		Head:                *head,
@@ -511,14 +524,38 @@ func Diff(base, head *Result, maxVRAMDeltaPct *float64) (*DiffResult, error) {
 		DeltaMaxConcurrency: head.MaxSafeConcurr - base.MaxSafeConcurr,
 		DeltaPromptTokens:   head.Prompt.Tokens - base.Prompt.Tokens,
 		MaxVRAMDeltaPct:     maxVRAMDeltaPct,
-		Assumptions:         dedupeStrings(append(append([]string{}, base.Assumptions...), head.Assumptions...)),
+		ThresholdSource:     "unset",
+	}
+	for _, note := range base.Assumptions {
+		diff.Assumptions = append(diff.Assumptions, "Base: "+note)
+	}
+	for _, note := range head.Assumptions {
+		diff.Assumptions = append(diff.Assumptions, "Head: "+note)
+	}
+	for _, f := range base.Findings {
+		diff.Assumptions = append(diff.Assumptions, fmt.Sprintf("Baseline only [%s] %s", f.RuleID, f.Message))
+	}
+	if maxVRAMDeltaPct != nil {
+		diff.ThresholdSource = "argument"
+		if head.ConfiguredDeltaPct != nil && *head.ConfiguredDeltaPct == *maxVRAMDeltaPct {
+			diff.ThresholdSource = "head"
+		} else if base.ConfiguredDeltaPct != nil && *base.ConfiguredDeltaPct == *maxVRAMDeltaPct {
+			diff.ThresholdSource = "base"
+		}
+		diff.Assumptions = append(diff.Assumptions, fmt.Sprintf("Applied max_vram_delta_pct %g%% from %s.", *maxVRAMDeltaPct, diff.ThresholdSource))
+		if base.ConfiguredDeltaPct != nil && head.ConfiguredDeltaPct != nil && *base.ConfiguredDeltaPct != *head.ConfiguredDeltaPct {
+			diff.Assumptions = append(diff.Assumptions, fmt.Sprintf("Regression threshold changed from %g%% to %g%%.", *base.ConfiguredDeltaPct, *head.ConfiguredDeltaPct))
+		}
+	}
+	if diff.DeltaPromptTokens != 0 && deltaPeakGiB == 0 {
+		diff.Assumptions = append(diff.Assumptions, "Prompt tokens changed with no peak change. KV reserves at least max_model_len.")
 	}
 
 	diff.Findings = append(diff.Findings, head.Findings...)
 	if maxVRAMDeltaPct != nil && diff.DeltaPeakPct > *maxVRAMDeltaPct {
 		diff.Findings = append(diff.Findings, Finding{
 			RuleID: "KVG006",
-			Message: fmt.Sprintf("peak VRAM increased by %+.2f%% (%+.2f GiB), exceeding max_vram_delta_pct %.2f%%",
+			Message: fmt.Sprintf("peak VRAM increased by %+.2f%% (%+.2f GiB), exceeding max_vram_delta_pct %g%%. Compare weights and KV reservations with the baseline.",
 				diff.DeltaPeakPct, diff.DeltaPeakGiB, *maxVRAMDeltaPct),
 		})
 	}
@@ -533,17 +570,4 @@ func presetNames() []string {
 		names = append(names, p.Name)
 	}
 	return names
-}
-
-func dedupeStrings(items []string) []string {
-	seen := make(map[string]struct{}, len(items))
-	out := make([]string, 0, len(items))
-	for _, item := range items {
-		if _, ok := seen[item]; ok {
-			continue
-		}
-		seen[item] = struct{}{}
-		out = append(out, item)
-	}
-	return out
 }

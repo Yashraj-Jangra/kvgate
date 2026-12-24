@@ -1,5 +1,9 @@
 # Offline inputs in v0.2
 
+## Reading a comparison
+
+Only head findings and the peak regression affect the verdict. A repaired baseline can pass. The head `max_vram_delta_pct` takes priority over the base setting. JSON reports `threshold_source` and includes zero `output_tokens` and `remaining_user_tokens`. Remaining input equals the context minus both prompt and output reserve, floored at zero. Prompt growth inside the same context can change prompt KV without changing peak allocation. KVG005 uses physical capacity at 100% usage. The utilization policy is checked separately by KVG002.
+
 ## Input migration
 
 Omit `gpu_count`, `block_size` and `concurrency` to use defaults. Explicit zero or null is invalid. An explicit zero prompt, overhead or regression limit is valid. Model optional integer fields set to null behave as omitted. Zero context or vocabulary metadata means unavailable. Zero KV rank disables MLA and zero sliding window disables windowing unless explicitly enabled. Supply positive head dimensions and consistent aliases. An active window layer count cannot exceed the layer count. Duplicate decoder keys, split QK dimensions without a positive MLA rank, and unsupported attention types in `layer_types` are errors. Unrelated metadata is ignored.
