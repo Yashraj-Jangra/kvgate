@@ -11,10 +11,21 @@ docker run --rm "${flags[@]}" --network none \
 # Exercise the default command through an actual published port. Use the
 # browser-facing Host header to simulate a proxy terminating HTTPS.
 cid=$(docker run -d "${flags[@]}" -e KVGATE_ORIGIN=https://planner.example \
-  -p 127.0.0.1::8787 "$image")
+  --health-interval=2s --health-start-period=20s -p 127.0.0.1::8787 "$image")
 trap 'docker rm -f "$cid" >/dev/null' EXIT
+# Docker can forward the port before the emulated server is ready.
+for ((i=0; i<60; i++)); do
+  status=$(docker inspect --format '{{.State.Health.Status}}' "$cid")
+  if [[ "$status" != starting ]]; then break; fi
+  sleep 1
+done
+if [[ "$status" != healthy ]]; then
+  docker logs "$cid"
+  docker inspect --format '{{json .State.Health}}' "$cid"
+  exit 1
+fi
 base="http://$(docker port "$cid" 8787/tcp)"
-curl --fail --silent --show-error --retry 5 --retry-connrefused "$base/healthz"
+curl -fsS "$base/healthz"
 docker exec "$cid" /kvgate web --healthcheck
 headers=(-H 'Host: planner.example' -H 'Origin: https://planner.example')
 curl -fsS "${headers[@]}" "$base/" | grep -q 'Memory planner'
