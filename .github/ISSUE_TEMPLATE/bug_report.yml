@@ -12,7 +12,7 @@ body:
     id: repro
     attributes:
       label: Minimal reproduction
-      description: Include the kvgate command and relevant kvgate.yaml / config.json snippet.
+      description: Provide a command, platform and synthetic example. Remove secrets, private prompts and identifying paths. Report security concerns through SECURITY.md.
     validations:
       required: true
   - type: input

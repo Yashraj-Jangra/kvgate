@@ -2,10 +2,12 @@
 
 Thanks for taking a look at `kvgate`. Early contributions, real Hugging Face `config.json` edge cases, and calibration numbers from production serving stacks are especially welcome.
 
+Read the [community guidelines](CODE_OF_CONDUCT.md) and [active plan](PLAN.md). Pick one open item and describe a small reproducible change. Good first contributions include a focused fixture, clearer error guidance or a keyboard accessibility fix. Report security concerns [privately](SECURITY.md).
+
 ## Development setup
 
 - Go `1.25+` (only external dependency: `gopkg.in/yaml.v3`)
-- No GPU, Docker, or network access required to run tests.
+- Run `go mod download` once if the Go module cache is empty. Tests then run offline without a GPU or Docker.
 
 ```bash
 go vet ./...
@@ -30,3 +32,12 @@ go build -o kvgate ./cmd/kvgate
 - Keep PRs narrowly scoped with tests covering the changed behavior.
 - Run `go vet ./...` and `go test -count=1 ./...` before opening.
 - Describe any new assumption or formula change in `docs/architecture.md`.
+- Commit one verified step at a time. Include a short before/after example and the commands you ran. Record user-visible changes in the Unreleased section of [CHANGELOG.md](CHANGELOG.md).
+- For web changes, check narrow and wide layouts in both themes. Include the slow, empty and invalid cases when relevant. For terminal changes, include a plain transcript. Redact local paths from attachments.
+- Share only examples, artwork and data you have permission to contribute under the project's [Apache 2.0 license](LICENSE). Include attribution, license and revision for third-party material.
+
+## Versioning
+
+The version in [internal/version/version.go](internal/version/version.go) follows [Semantic Versioning](https://semver.org/). Keep the development suffix until preparing a release. Group compatible features into a minor version and fixes into a patch. Document API or config changes with migration examples, including during pre-1.0 development.
+
+Release maintainers check existing tags, run the [verification checklist](PLAN.md#verification-and-releases), replace the development version and date the changelog. The Git tag must match the binary's version including its leading `v`. After publication, confirm the GitHub Actions result and verify anonymous pulls before announcing a public image.

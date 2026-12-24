@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-`kvgate` is currently in pre-1.0 development (`main` / `0.1.x`). Fixes land on `main`.
+This is a pre-1.0 project. Fixes land on `main`. Check the [changelog](CHANGELOG.md) before reporting an issue with an older build.
 
 ## Reporting a vulnerability
 
@@ -13,5 +13,5 @@ https://github.com/Yashraj-Jangra/kvgate/security/advisories/new
 
 Include:
 - Affected commit or version
-- Minimal reproduction steps or sample input (`kvgate.yaml`, `config.json`, or prompt file)
+- Minimal reproduction steps or a synthetic sample input. Redact keys, prompts, user names, internal paths and customer data.
 - Expected vs. actual behavior and potential impact
