@@ -36,6 +36,14 @@ go build -o kvgate ./cmd/kvgate
 - For web changes, check narrow and wide layouts in both themes. Include the slow, empty and invalid cases when relevant. For terminal changes, include a plain transcript. Redact local paths from attachments.
 - Share only examples, artwork and data you have permission to contribute under the project's [Apache 2.0 license](LICENSE). Include attribution, license and revision for third-party material.
 
+## Planner interaction checks
+
+Run `go run ./cmd/kvgate web` and open the printed URL. Use browser network throttling to observe Byte on slow starts and the compact status on recalculation. Restore normal speed and confirm there is no artificial pause.
+
+1. Use the bundled example. Confirm 33.46 GiB at 16 requests. Change requests to 55 and then 20 quickly. The final total should be 37.46 GiB even when responses arrive out of order.
+2. Set requests to zero. Verify the error, then reset. Block `/api/session` in browser developer tools and reload. Unblock it and use **Try again** to recover.
+3. Repeat in light and dark modes with reduced motion and a narrow viewport. The status remains readable without animation. Navigate the controls by keyboard.
+
 ## Versioning
 
 The version in [internal/version/version.go](internal/version/version.go) follows [Semantic Versioning](https://semver.org/). Keep the development suffix until preparing a release. Group compatible features into a minor version and fixes into a patch. Document API or config changes with migration examples, including during pre-1.0 development.

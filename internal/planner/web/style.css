@@ -236,3 +236,37 @@ code{background:var(--bg);color:var(--blue);padding:2px}
  .actions{gap:2px}
  .switch button{padding:8px}
 }
+
+/* Real work only. The same Byte illustration collapses to an update notice. */
+.starting :is(.layout,.intro,nav,.actions){display:none}
+.starting .online{margin-left:auto}
+@media(max-width:960px){.starting .bar{justify-content:space-between}}
+@media(max-width:740px){
+ .starting .bar{padding-bottom:12px}
+ .starting .appearance{grid-row:1}
+}
+.starting .online i{background:currentColor}
+.starting #activity,#startupError{margin:clamp(64px,20vh,240px) auto 0;text-align:center}
+#startupError{max-width:410px;padding:30px;overflow-wrap:anywhere}
+#startupError h2{justify-content:center}
+#retry{margin:18px auto 0}
+#activity{display:flex;align-items:center;flex-direction:column;gap:16px}
+#activity strong{font-size:16px;font-weight:600}
+.byte-scene{width:min(288px,85vw);position:relative;color:var(--blue)}
+.byte-scene svg{display:block;width:100%}
+.byte-scene img{position:absolute;left:39%;width:22%;height:auto;top:6%}
+body:not(.starting) #activity{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:5;flex-direction:row;gap:10px;padding:10px 16px 10px 10px;border-radius:12px;border:1px solid var(--edge);box-shadow:0 8px 26px #040b2226;background:var(--panel);pointer-events:none}
+body:not(.starting) #activity strong{font-size:13px;white-space:nowrap}
+body:not(.starting) .byte-scene{width:28px}
+body:not(.starting) .byte-scene svg{display:none}
+body:not(.starting) .byte-scene img{position:static;width:100%;display:block}
+@media(prefers-reduced-motion:no-preference){
+ .byte-scene img{animation:float-byte 1.25s ease-in-out 4}
+ .pulse{animation:signal 1s ease-in-out 5}
+ #dashboard,#tables,dialog[open],.baseline{animation:reveal .16s ease-out}
+ .border,select,.appearance button{transition:background-color .16s,border-color .16s,color .16s}
+}
+@keyframes float-byte{50%{transform:translateY(-7%)}}
+@keyframes signal{50%{opacity:.22}}
+@keyframes reveal{from{opacity:.55;transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}

@@ -10,11 +10,11 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script src="/app.js" defer></script>
 </head>
-<body>
+<body class="starting">
 <header><div class="wrap bar">
  <img class="brand" src="/kvgate-dark.svg" width="125" height="31" alt="kvgate">
  <nav><button id="plan" class="active" data-icon="grid">Planner</button><button id="compare" data-icon="compare">Compare</button></nav>
- <span class="online"><i></i><span id="sessionLabel">Planner online</span></span>
+ <span class="online"><i></i><span id="sessionLabel">Connecting</span></span>
  <div class="appearance" role="group" aria-label="Color theme">
   <button value="light" aria-label="Light theme" title="Light theme" data-icon="sun"></button>
   <button value="dark" aria-label="Dark theme" title="Dark theme" data-icon="moon"></button>
@@ -23,6 +23,27 @@
  <div class="actions"><button id="help" aria-label="How it works" title="How it works" data-icon="help"></button><button class="primary" id="export" data-icon="download">Export<span> plan</span></button></div>
 </div></header>
 <main class="wrap">
+ <div id="activity" role="status" aria-live="polite" aria-atomic="true" hidden>
+  <div class="byte-scene" aria-hidden="true">
+   <svg viewBox="0 0 288 116" fill="none">
+    <path d="M4 64h54l16 16h140l16-16h54M26 49h39l17 17h124l17-17h39M12 79h37l16 16h158l16-16h37" stroke="currentColor" opacity=".42"/>
+    <g fill="currentColor"><path d="M23 46h6v6h-6zm236 0h6v6h-6zM9 76h6v6H9zm264 0h6v6h-6z"/>
+     <path class="pulse" d="M50 60h8v8h-8zm180 0h8v8h-8zM87 22h5v5h-5zm109 0h5v5h-5z"/>
+    </g>
+    <path fill="#1339ef" d="M96 78h96v17h-7v7h-82v-7h-7z"/>
+    <path fill="#5d83ff" d="M96 78h96v7H96z"/>
+    <path fill="#bbfd54" d="M110 90h5v5h-5zm9 0h5v5h-5zm9 0h5v5h-5z"/>
+    <path fill="#0d1c62" d="M158 90h20v5h-20z"/>
+   </svg>
+   <img src="/favicon.svg" alt="" width="64" height="64">
+  </div>
+  <strong id="activityLabel"></strong>
+ </div>
+ <noscript>Enable JavaScript for the interactive planner, or run <code>kvgate tui</code> in a terminal.</noscript>
+ <div id="startupError" class="card" role="alert" hidden>
+  <h2>Couldn’t load the planner</h2>
+  <p id="startupDetail"></p><button class="primary" id="retry">Try again</button>
+ </div>
  <div class="intro"><div><h1 id="title">Memory planner</h1><p id="subtitle">Estimate GPU memory for your model and workload.</p></div>
  <div class="tools"><button id="reset" data-icon="reset">Reset</button><button id="pin" class="border" data-icon="pin">Pin baseline</button></div></div>
  <div id="error" role="alert" hidden></div>

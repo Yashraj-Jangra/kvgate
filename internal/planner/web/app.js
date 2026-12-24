@@ -31,6 +31,24 @@ const gpuName = row => row.Label.replace(/^NVIDIA /,'')+' · '+fmt(row.Capacity/
 const fields = [...$('config').querySelectorAll('input[type=number], select:not(#model)')];
 let session, state, baseline, result, analysis, pending = 0;
 
+// Avoid flicker on fast local requests. Overlapping edits share one indicator
+// until the latest analysis settles.
+let activityTimer;
+function beginActivity(label) {
+  if (activityTimer !== undefined) return;
+  activityTimer = setTimeout(() => {
+    $('activityLabel').textContent = label;
+    $('activity').hidden = false;
+  }, 180);
+}
+
+function endActivity() {
+  clearTimeout(activityTimer);
+  activityTimer = undefined;
+  $('activity').hidden = true;
+  $('activityLabel').textContent = '';
+}
+
 function setControls() {
   $('model').value = state.Model;
   for (const field of fields) field.value = state.Config[field.id] ?? '';
@@ -94,6 +112,7 @@ async function post(path) {
 
 async function update() {
   const rev = ++pending;
+  beginActivity('Updating estimates…');
   $('export').disabled = $('pin').disabled = true;
   $('results').setAttribute('aria-busy','true');
   try {
@@ -114,7 +133,10 @@ async function update() {
       message(e.message);
     }
   } finally {
-    if (rev === pending) $('results').removeAttribute('aria-busy');
+    if (rev === pending) {
+      $('results').removeAttribute('aria-busy');
+      endActivity();
+    }
   }
 }
 
@@ -265,8 +287,10 @@ function view(compare) {
 }
 
 async function init() {
-  if (['localhost','127.0.0.1','[::1]'].includes(location.hostname)) $('sessionLabel').textContent = 'Local session';
-  session = await (await fetch('/api/session')).json();
+  beginActivity('Loading the memory planner…');
+  const response = await fetch('/api/session');
+  if (!response.ok) throw Error('Check your server address and connection (HTTP '+response.status+').');
+  session = await response.json();
   state = structuredClone(session.Initial);
   const initial = await (await post('analyze')).json();
   result = initial.Result;
@@ -314,6 +338,14 @@ async function init() {
   };
   new ResizeObserver(() => chart()).observe($('graph'));
   analysis = initial;
+  document.body.classList.remove('starting');
+  $('sessionLabel').textContent = ['localhost','127.0.0.1','[::1]'].includes(location.hostname) ? 'Local session' : 'Planner online';
   render(initial);
 }
-init().catch(e => message(e.message));
+init().catch(e => {
+  document.body.classList.add('starting');
+  $('sessionLabel').textContent = 'Unavailable';
+  $('startupDetail').textContent = e.message;
+  $('startupError').hidden = false;
+  $('retry').onclick = () => location.reload();
+}).finally(endActivity);
