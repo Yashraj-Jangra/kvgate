@@ -25,6 +25,8 @@ const (
 
 // Config represents a kvgate.yaml file.
 type Config struct {
+	Checkpoint      string   `yaml:"checkpoint,omitempty"`
+	ModelRevision   string   `yaml:"model_revision,omitempty"`
 	GPU             string   `yaml:"gpu,omitempty"`
 	VRAMGB          *float64 `yaml:"vram_gb,omitempty"`
 	GPUCount        int      `yaml:"gpu_count"`
@@ -202,6 +204,8 @@ func (c *Config) ResolvedModelPath() string {
 func (c *Config) ResolvedPromptPath() string {
 	return resolvePath(c.BaseDir, c.PromptFile)
 }
+
+func (c *Config) ResolvedCheckpoint() string { return resolvePath(c.BaseDir, c.Checkpoint) }
 
 func resolvePath(baseDir, p string) string {
 	if p == "" || filepath.IsAbs(p) || baseDir == "" {

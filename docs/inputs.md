@@ -1,5 +1,11 @@
 # Offline inputs in v0.2
 
+## Trace a budget
+
+Add `model_revision: release-2026-01` and `checkpoint: model.safetensors.index.json` to the YAML. Revision is a label supplied by the operator. The optional checkpoint is measured during startup. A different CLI model override or bundled planner model drops this evidence. Check that the files actually belong together. The tool does not compare model identities.
+
+The JSON `inputs` array and SARIF properties record the value, source, unit and whether it was declared, measured, calculated, estimated or assumed. Text reports summarize the formulas and sources. Runtime weights always use `params_b` or the architecture estimate and the selected runtime precision. Disk bytes alone cannot make a failed budget pass.
+
 ## Prompt assembly
 
 ```yaml

@@ -215,6 +215,9 @@ func (s *Session) draw(out io.Writer, state Scenario, a *Analysis, page, notice 
 		method = "heuristic"
 	} else if r.Prompt.Source != "" {
 		method = "exact"
+		if r.Prompt.Method == "local-wordlevel" {
+			method = "WordLevel"
+		}
 	}
 	print("W %.2f GiB %s (%.2fB %s)   K %.2f GiB %s   O %.2f GiB\n", r.WeightGiB, r.WeightDtype, r.ParamsB, source, r.KVTotalGiB, r.KVDtype, r.OverheadGiB)
 	print("1 GiB = 1024^3 bytes   Overhead buffer %.2f GiB + %.1f%% of capacity\n", r.OverheadFixedGiB, r.OverheadPct)

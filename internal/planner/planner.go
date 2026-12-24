@@ -66,7 +66,7 @@ func newSession(loaded *config.Config) (*Session, error) {
 		if c.ModelConfig == "" {
 			return nil, fmt.Errorf("model_config is required")
 		}
-		spec, err := model.LoadFile(c.ResolvedModelPath())
+		spec, err := model.LoadInputs(c.ResolvedModelPath(), c.ResolvedCheckpoint(), c.ModelRevision)
 		if err != nil {
 			return nil, err
 		}
@@ -262,6 +262,10 @@ func (s *Session) YAML(in Scenario) ([]byte, error) {
 	}
 	c := in.Config
 	c.ModelConfig = s.Models[in.Model].File
+	c.Checkpoint, c.ModelRevision = "", ""
+	if in.Model == 0 {
+		c.Checkpoint, c.ModelRevision = s.Initial.Config.Checkpoint, s.Initial.Config.ModelRevision
+	}
 	initial := s.Initial.Config
 	c.PromptFile, c.PromptFiles, c.ToolSchemas = initial.PromptFile, initial.PromptFiles, initial.ToolSchemas
 	c.ChatTemplate, c.TokenizerFile = initial.ChatTemplate, initial.TokenizerFile

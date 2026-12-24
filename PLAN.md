@@ -20,7 +20,7 @@ Work in order within a dependency chain. Independent design and documentation wo
 - [x] P04 · Give contributors a conduct policy, private reporting guidance and a reproducible PR checklist.
 - [x] A01 · Inspect a local sharded safetensors index without opening any shards. Report declared bytes, distinct shards and tensor count. Reject malformed metadata.
 - [x] A02 · Measure local tensor payloads from bounded shard headers. Compare totals with A01. Explain missing, shared and quantized tensors.
-- [ ] A03 · Surface the weight source in every report. Keep on-disk bytes distinct from live memory, including runtime conversions, padding and offload.
+- [x] A03 · Surface the weight source in every report. Keep on-disk bytes distinct from live memory, including runtime conversions, padding and offload.
 - [x] V01 · Make slow web requests visible with Byte artwork, honest pending states, keyboard feedback and reduced motion.
 - [x] V02 · Give the terminal a recognizable Byte header and a delayed indicator for real loading. Preserve plain pipes, SSH and quiet terminals.
 - [ ] V03 · Build a reusable illustration set and a keyboard-accessible component preview covering success, error, loading and empty states.
@@ -51,7 +51,7 @@ Keep Byte's white pixel guardian, cobalt blue and lime antenna. Use dark navy su
 
 ### v0.2 · Trustworthy inputs and estimates
 
-- [ ] Finish A01–A03. Support GGUF metadata and quantization blocks with bounded reads and version checks. Test truncated files, duplicate keys, malformed offsets, overflow and mixed tensor types. Keep model parsing independent of inference runtimes.
+- [x] Finish A01–A03. Support GGUF metadata and quantization blocks with bounded reads and version checks. Test truncated files, duplicate keys, malformed offsets, overflow and mixed tensor types. Keep model parsing independent of inference runtimes.
 - [x] Add optional local tokenizer and chat-template support. Include multiple prompt files and tool schemas. Retain exact overrides and clearly labeled offline heuristics.
 - [ ] Track each input as declared, measured, calculated, estimated or assumed, with units, model revision and source. Show nominal versus usable capacity and the effect of uncertain overhead.
 - [ ] Add quantization scales, group padding, device-specific buffers, replicated KV heads, uneven per-device sharding and CPU offload budgets. Keep assumptions explicit for unsupported layouts. Plan multimodal token and encoder sizing as a separate opt-in path.

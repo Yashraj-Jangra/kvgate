@@ -67,32 +67,34 @@ type RawConfig struct {
 // Spec holds validated, normalized architecture dimensions derived from a
 // Hugging Face config.json file.
 type Spec struct {
-	Nested                bool
-	ExpertLayers          int
-	ExpertWidth           int
-	Name                  string
-	ModelType             string
-	AttentionType         AttentionType
-	NumHiddenLayers       int
-	HiddenSize            int
-	NumAttentionHeads     int
-	NumKeyValueHeads      int
-	HeadDim               int
-	VHeadDim              int
-	QKNopeHeadDim         int
-	QKRopeHeadDim         int
-	KVLoraRank            int
-	SlidingWindow         int
-	MaxWindowLayers       int
-	HasMaxWindowLayers    bool
-	IntermediateSize      int
-	VocabSize             int
-	TieWordEmbeddings     bool
-	MaxPositionEmbeddings int
-	TorchDtype            string
-	IsMoE                 bool
-	ExpertCount           int
-	Warnings              []string
+	Source, Revision, Checkpoint string
+	Payload                      *Payload
+	Nested                       bool
+	ExpertLayers                 int
+	ExpertWidth                  int
+	Name                         string
+	ModelType                    string
+	AttentionType                AttentionType
+	NumHiddenLayers              int
+	HiddenSize                   int
+	NumAttentionHeads            int
+	NumKeyValueHeads             int
+	HeadDim                      int
+	VHeadDim                     int
+	QKNopeHeadDim                int
+	QKRopeHeadDim                int
+	KVLoraRank                   int
+	SlidingWindow                int
+	MaxWindowLayers              int
+	HasMaxWindowLayers           bool
+	IntermediateSize             int
+	VocabSize                    int
+	TieWordEmbeddings            bool
+	MaxPositionEmbeddings        int
+	TorchDtype                   string
+	IsMoE                        bool
+	ExpertCount                  int
+	Warnings                     []string
 }
 
 // LoadFile reads and parses a Hugging Face config.json file from disk.
@@ -105,7 +107,24 @@ func LoadFile(path string) (*Spec, error) {
 	if err != nil {
 		return nil, fmt.Errorf("parse model config %q: %w", path, err)
 	}
+	spec.Source = path
 	return spec, nil
+}
+
+// LoadInputs reads file evidence only at startup, never from web requests.
+func LoadInputs(path, checkpoint, revision string) (*Spec, error) {
+	s, err := LoadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	s.Revision, s.Checkpoint = revision, checkpoint
+	if checkpoint != "" {
+		s.Payload, err = MeasureCheckpoint(checkpoint)
+		if err != nil {
+			return nil, fmt.Errorf("checkpoint %q: %w", checkpoint, err)
+		}
+	}
+	return s, nil
 }
 
 // Parse validates raw Hugging Face config.json bytes into a normalized Spec.

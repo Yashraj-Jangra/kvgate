@@ -115,6 +115,8 @@ type Finding struct {
 // Result contains the full deterministic VRAM breakdown and gate verdict for a
 // single configuration.
 type Result struct {
+	Inputs            []Input         `json:"inputs"`
+	Checkpoint        *model.Payload  `json:"checkpoint,omitempty"`
 	ModelName         string          `json:"model_name"`
 	ModelType         string          `json:"model_type,omitempty"`
 	AttentionType     string          `json:"attention_type"`
@@ -369,9 +371,6 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 			fmt.Sprintf("gpu_count=%d pools VRAM across %d GPUs assuming ideal sharding (tensor-parallel comms/replication overhead not modeled).",
 				cfg.GPUCount, cfg.GPUCount))
 	}
-	if promptEstimate.Source != "" && promptEstimate.Estimated {
-		assumptions = append(assumptions, fmt.Sprintf("Prompt tokens (%d): %s.", promptEstimate.Tokens, promptEstimate.Label))
-	}
 
 	res := &Result{
 		ModelName:         spec.Name,
@@ -418,6 +417,7 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 		Assumptions:       assumptions,
 	}
 
+	res.trace(cfg, spec, weightBPP, kvBPE)
 	// Evaluate gate checks.
 	if peakBytes > totalVRAMBytes {
 		res.Findings = append(res.Findings, Finding{

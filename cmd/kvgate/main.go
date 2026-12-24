@@ -237,7 +237,11 @@ func evaluateTarget(cfg *config.Config, modelOverride, promptOverride string) (*
 	if modelPath == "" {
 		return nil, fmt.Errorf("model_config is required (set in YAML or pass --model-config)")
 	}
-	spec, err := model.LoadFile(modelPath)
+	checkpoint, revision := cfg.ResolvedCheckpoint(), cfg.ModelRevision
+	if modelOverride != "" && modelPath != cfg.ResolvedModelPath() {
+		checkpoint, revision = "", ""
+	}
+	spec, err := model.LoadInputs(modelPath, checkpoint, revision)
 	if err != nil {
 		return nil, err
 	}

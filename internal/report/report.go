@@ -52,6 +52,7 @@ func WriteCheck(w io.Writer, res *budget.Result, format string) error {
 		return err
 	case FormatSARIF:
 		return writeSARIF(w, "check", res.Findings, map[string]any{
+			"inputs":       res.Inputs,
 			"passed":       res.Passed,
 			"peakVramGib":  res.PeakVRAMGiB,
 			"totalVramGib": res.TotalVRAMGiB,
@@ -80,6 +81,7 @@ func WriteDiff(w io.Writer, diff *budget.DiffResult, format string) error {
 		return err
 	case FormatSARIF:
 		return writeSARIF(w, "diff", diff.Findings, map[string]any{
+			"baseInputs": diff.Base.Inputs, "headInputs": diff.Head.Inputs,
 			"passed":              diff.Passed,
 			"deltaPeakGib":        diff.DeltaPeakGiB,
 			"deltaPeakPct":        diff.DeltaPeakPct,
@@ -121,6 +123,9 @@ func renderCheckTable(r *budget.Result) string {
 		r.EffectiveSeqLen, r.RoundedSeqLen, r.MaxModelLen, r.BlockSize)
 	if r.Prompt.Tokens > 0 || r.Prompt.Source != "" {
 		tag := "exact"
+		if r.Prompt.Method == "local-wordlevel" {
+			tag = "WordLevel"
+		}
 		if r.Prompt.Estimated {
 			tag = "est."
 		}
@@ -198,6 +203,9 @@ func renderCheckMarkdown(r *budget.Result) string {
 	fmt.Fprintf(&b, "| Max safe concurrency | %d |\n", r.MaxSafeConcurr)
 	if r.Prompt.Tokens > 0 || r.Prompt.Source != "" {
 		tag := "exact"
+		if r.Prompt.Method == "local-wordlevel" {
+			tag = "WordLevel"
+		}
 		if r.Prompt.Estimated {
 			tag = "estimated"
 		}

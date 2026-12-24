@@ -199,7 +199,7 @@ function render({Result:r, Diff:d, Fit}) {
     li.textContent = text;
     return li;
   }));
-  const prompt = r.prompt.estimated ? 'heuristic' : r.prompt.method ? 'exact' : 'none';
+  const prompt = r.prompt.estimated ? 'heuristic' : r.prompt.method === 'local-wordlevel' ? 'WordLevel' : r.prompt.method ? 'exact' : 'none';
   $('foot').textContent = `1 GiB = 1024^3 bytes · Buffer ${fmt(r.overhead_fixed_gib)} GiB + ${r.overhead_pct}% · Prompt ${fmt(r.prompt.tokens)} tokens (${prompt}) · Output reserve ${fmt(r.output_tokens || 0)} · Maximum at physical capacity`;
   showOptions();
   chart();
