@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Made `init` create new files exclusively unless forced. Clarified CLI help, diff errors and parameter overrides.
+
 - Added optional grouped INT4 and INT8 runtime sizing including scales, zero points and padding.
 
 - Added bounded GGUF and safetensors inspection, including optional local index verification.

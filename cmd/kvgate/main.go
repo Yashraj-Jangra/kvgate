@@ -47,6 +47,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "web", "tui":
 		return runPlanner(args[0], args[1:], os.Stdin, stdout, stderr)
 	case "version", "--version", "-v":
+		if len(args) != 1 {
+			fmt.Fprintln(stderr, "usage: kvgate version")
+			return exitError
+		}
 		fmt.Fprintf(stdout, "kvgate %s\n", cliVersion)
 		return exitPass
 	case "help", "--help", "-h":
@@ -63,7 +67,7 @@ func printUsage(w io.Writer) {
 	fmt.Fprintf(w, `kvgate %s - offline LLM VRAM and KV-cache budget gate
 
 Usage:
-  kvgate inspect [--format table|json] model.safetensors.index.json
+  kvgate inspect [--verify] [--format table|json] model.safetensors.index.json|model.safetensors|model.gguf
   kvgate list   [--format table|json]
   kvgate web    [--config kvgate.yaml | --model-config path [--params-b n]] [--port 8787]
                 [--bind 127.0.0.1] [--origin https://planner.example.com]
@@ -87,19 +91,31 @@ func runInit(args []string, stdout, stderr io.Writer) int {
 	outPath := fs.String("output", "kvgate.yaml", "path to write starter config")
 	force := fs.Bool("force", false, "overwrite existing config file")
 	if err := fs.Parse(args); err != nil {
+		if err == flag.ErrHelp {
+			return exitPass
+		}
 		return exitError
 	}
 	if fs.NArg() > 0 {
 		fmt.Fprintf(stderr, "kvgate init: unexpected arguments: %s\n", strings.Join(fs.Args(), " "))
 		return exitError
 	}
-	if !*force {
-		if _, err := os.Stat(*outPath); err == nil {
-			fmt.Fprintf(stderr, "kvgate init: %q already exists (pass --force to overwrite)\n", *outPath)
-			return exitError
+	flags := os.O_WRONLY | os.O_CREATE | os.O_EXCL
+	if *force {
+		flags = os.O_WRONLY | os.O_CREATE | os.O_TRUNC
+	}
+	file, err := os.OpenFile(*outPath, flags, 0644)
+	if os.IsExist(err) {
+		fmt.Fprintf(stderr, "kvgate init: %q already exists (pass --force to overwrite)\n", *outPath)
+		return exitError
+	}
+	if err == nil {
+		_, err = file.WriteString(config.StarterYAML())
+		if closeErr := file.Close(); err == nil {
+			err = closeErr
 		}
 	}
-	if err := os.WriteFile(*outPath, []byte(config.StarterYAML()), 0o644); err != nil {
+	if err != nil {
 		fmt.Fprintf(stderr, "kvgate init: %v\n", err)
 		return exitError
 	}
@@ -115,6 +131,9 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	promptOverride := fs.String("prompt", "", "override prompt or tool-schema file path")
 	format := fs.String("format", report.FormatTable, "output format: table, json, markdown, sarif")
 	if err := fs.Parse(args); err != nil {
+		if err == flag.ErrHelp {
+			return exitPass
+		}
 		return exitError
 	}
 	if fs.NArg() > 0 {
@@ -161,6 +180,9 @@ func runDiff(args []string, stdout, stderr io.Writer) int {
 	headPromptOverride := fs.String("head-prompt", "", "override head prompt or tool-schema file path")
 	format := fs.String("format", report.FormatTable, "output format: table, json, markdown, sarif")
 	if err := fs.Parse(args); err != nil {
+		if err == flag.ErrHelp {
+			return exitPass
+		}
 		return exitError
 	}
 	if fs.NArg() > 0 {
@@ -200,12 +222,12 @@ func runDiff(args []string, stdout, stderr io.Writer) int {
 
 	baseRes, err := evaluateTarget(baseCfg, *baseModelOverride, *basePromptOverride)
 	if err != nil {
-		fmt.Fprintf(stderr, "kvgate diff: base: %v\n", err)
+		fmt.Fprintf(stderr, "kvgate diff: base: %v\n", strings.ReplaceAll(err.Error(), "--model-config", "--base-model"))
 		return exitError
 	}
 	headRes, err := evaluateTarget(headCfg, *headModelOverride, *headPromptOverride)
 	if err != nil {
-		fmt.Fprintf(stderr, "kvgate diff: head: %v\n", err)
+		fmt.Fprintf(stderr, "kvgate diff: head: %v\n", strings.ReplaceAll(err.Error(), "--model-config", "--head-model"))
 		return exitError
 	}
 
@@ -246,6 +268,9 @@ func evaluateTarget(cfg *config.Config, modelOverride, promptOverride string) (*
 		return nil, err
 	}
 
+	if modelOverride != "" && modelOverride != cfg.ResolvedModelPath() && cfg.ParamsB != nil {
+		spec.Warnings = append(spec.Warnings, "Replacement model retains params_b from YAML. Verify the parameter count for this model.")
+	}
 	promptEst, err := tokens.FromConfig(cfg, promptOverride)
 	if err != nil {
 		return nil, err
