@@ -14,7 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # Keep native macOS tests independent of ARM runner availability.
+        os: [ubuntu-latest, windows-latest, macos-26-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -26,6 +27,9 @@ jobs:
       - run: ./kvgate.exe list --format json
       - run: ./kvgate.exe check --config examples/kvgate.yaml
       - run: echo q | ./kvgate.exe tui
+      - name: Cross-build for Apple Silicon
+        if: runner.os == 'macOS'
+        run: CGO_ENABLED=0 GOARCH=arm64 go build -o "$RUNNER_TEMP/kvgate-arm64" ./cmd/kvgate
 
   test:
     runs-on: ubuntu-latest
