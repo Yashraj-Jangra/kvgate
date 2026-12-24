@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Tightened model and configuration validation. See [input migration](docs/inputs.md#input-migration) for null counts, duplicate fields and unsupported layouts.
+
 - Made `init` create new files exclusively unless forced. Clarified CLI help, diff errors and parameter overrides.
 
 - Added optional grouped INT4 and INT8 runtime sizing including scales, zero points and padding.

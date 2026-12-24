@@ -1,5 +1,9 @@
 # Offline inputs in v0.2
 
+## Input migration
+
+Omit `gpu_count`, `block_size` and `concurrency` to use defaults. Explicit zero or null is invalid. An explicit zero prompt, overhead or regression limit is valid. Model optional integer fields set to null behave as omitted. Zero context or vocabulary metadata means unavailable. Zero KV rank disables MLA and zero sliding window disables windowing unless explicitly enabled. Supply positive head dimensions and consistent aliases. An active window layer count cannot exceed the layer count. Duplicate decoder keys, split QK dimensions without a positive MLA rank, and unsupported attention types in `layer_types` are errors. Unrelated metadata is ignored.
+
 ## Per-device limits and host memory
 
 ```yaml

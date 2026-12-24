@@ -7,6 +7,15 @@ import (
 
 // Normalize only documented aliases. Do not guess dimensions from a model name.
 func (r *RawConfig) normalize() error {
+	if r.NumKVHeads != nil && r.NumKeyValueHeads != nil && *r.NumKVHeads != *r.NumKeyValueHeads {
+		return fmt.Errorf("conflicting num_kv_heads and num_key_value_heads")
+	}
+	if derefInt(r.MaxPositionEmbeddings) < 0 || derefInt(r.VocabSize) < 0 || derefInt(r.IntermediateSize) < 0 || r.MoEIntermediateSize < 0 || r.SharedExperts < 0 {
+		return fmt.Errorf("negative model dimension or expert count")
+	}
+	if derefInt(r.KVLoraRank) == 0 && (derefInt(r.QKNopeHeadDim) != 0 || derefInt(r.QKRopeHeadDim) != 0) {
+		return fmt.Errorf("split QK dimensions require a supported MLA layout with positive kv_lora_rank")
+	}
 	if r.IsEncoderDecoder || r.TextConfig != nil {
 		return fmt.Errorf("expected a single decoder text_config")
 	}
@@ -114,6 +123,9 @@ func (s *Spec) populateExperts(r *RawConfig) error {
 func populateSlidingWindow(s *Spec, r *RawConfig) error {
 	window := derefInt(r.SlidingWindow)
 	disabled := r.UseSlidingWindow != nil && !*r.UseSlidingWindow
+	if window < 0 || derefInt(r.MaxWindowLayers) < 0 || !disabled && window > 0 && derefInt(r.MaxWindowLayers) > s.NumHiddenLayers {
+		return fmt.Errorf("sliding_window or max_window_layers outside supported range")
+	}
 	if r.LayerTypes != nil {
 		if len(r.LayerTypes) != s.NumHiddenLayers {
 			return fmt.Errorf("layer_types length must equal num_hidden_layers")
@@ -140,9 +152,6 @@ func populateSlidingWindow(s *Spec, r *RawConfig) error {
 	if disabled {
 		return nil
 	}
-	if window < 0 {
-		return fmt.Errorf("negative sliding_window")
-	}
 	if window == 0 {
 		if r.WindowPattern != nil || (r.UseSlidingWindow != nil && *r.UseSlidingWindow) {
 			return fmt.Errorf("sliding_window must be positive when enabled")
@@ -163,10 +172,7 @@ func populateSlidingWindow(s *Spec, r *RawConfig) error {
 	case r.ModelType == "gemma2":
 		s.MaxWindowLayers, s.HasMaxWindowLayers = s.NumHiddenLayers/2, true
 	case r.MaxWindowLayers != nil:
-		if *r.MaxWindowLayers < 0 {
-			return fmt.Errorf("negative max_window_layers")
-		}
-		s.MaxWindowLayers, s.HasMaxWindowLayers = min(*r.MaxWindowLayers, s.NumHiddenLayers), true
+		s.MaxWindowLayers, s.HasMaxWindowLayers = *r.MaxWindowLayers, true
 	}
 	return nil
 }

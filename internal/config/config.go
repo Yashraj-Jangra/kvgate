@@ -87,6 +87,22 @@ func LoadFile(path string) (*Config, error) {
 // Parse parses YAML config bytes, sets defaults, resolves relative paths against
 // baseDir, and validates all fields.
 func Parse(data []byte, baseDir string) (*Config, error) {
+	var doc yaml.Node
+	if err := yaml.Unmarshal(data, &doc); err != nil {
+		return nil, fmt.Errorf("invalid yaml: %w", err)
+	}
+	if len(doc.Content) != 1 || doc.Content[0].Kind != yaml.MappingNode {
+		return nil, fmt.Errorf("expected a YAML mapping")
+	}
+	fields := doc.Content[0].Content
+	for i := 0; i < len(fields); i += 2 {
+		switch fields[i].Value {
+		case "gpu_count", "concurrency", "block_size":
+			if fields[i+1].ShortTag() == "!!null" {
+				return nil, fmt.Errorf("%s cannot be null", fields[i].Value)
+			}
+		}
+	}
 	var cfg Config
 	// Default omitted counts before decoding so explicit zero is validated.
 	cfg.GPUCount, cfg.BlockSize, cfg.Concurrency = DefaultGPUCount, DefaultBlockSize, DefaultConcurrency

@@ -6,6 +6,7 @@ import (
 	"math"
 	"os"
 	"strings"
+	"unicode/utf8"
 )
 
 // AttentionType identifies the KV cache layout used by a transformer model.
@@ -129,6 +130,18 @@ func LoadInputs(path, checkpoint, revision string) (*Spec, error) {
 
 // Parse validates raw Hugging Face config.json bytes into a normalized Spec.
 func Parse(data []byte) (*Spec, error) {
+	if !utf8.Valid(data) {
+		return nil, fmt.Errorf("model config must be UTF-8")
+	}
+	fields, err := indexFields(data)
+	if err != nil {
+		return nil, fmt.Errorf("invalid json: %w", err)
+	}
+	if text := fields["text_config"]; text != nil && string(text) != "null" {
+		if _, err := indexFields(text); err != nil {
+			return nil, fmt.Errorf("invalid text_config: %w", err)
+		}
+	}
 	var raw RawConfig
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return nil, fmt.Errorf("invalid json: %w", err)
