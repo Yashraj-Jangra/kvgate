@@ -39,6 +39,10 @@ type Config struct {
 	BlockSize       int      `yaml:"block_size"`
 	Concurrency     int      `yaml:"concurrency"`
 	PromptFile      string   `yaml:"prompt_file,omitempty"`
+	PromptFiles     []string `yaml:"prompt_files,omitempty"`
+	ToolSchemas     []string `yaml:"tool_schemas,omitempty"`
+	ChatTemplate    string   `yaml:"chat_template,omitempty"`
+	TokenizerFile   string   `yaml:"tokenizer_file,omitempty"`
 	PromptTokens    *int     `yaml:"prompt_tokens,omitempty"`
 	OverheadGB      *float64 `yaml:"overhead_gb"`
 	OverheadPct     *float64 `yaml:"overhead_pct"`

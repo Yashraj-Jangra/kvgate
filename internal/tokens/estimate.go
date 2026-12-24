@@ -54,6 +54,9 @@ func EstimateFile(path string) (Estimate, error) {
 	if err != nil {
 		return Estimate{}, fmt.Errorf("read prompt file %q: %w", path, err)
 	}
+	if !utf8.Valid(data) {
+		return Estimate{}, fmt.Errorf("prompt %q must be UTF-8", path)
+	}
 	est := EstimateString(string(data))
 	est.Source = path
 	return est, nil

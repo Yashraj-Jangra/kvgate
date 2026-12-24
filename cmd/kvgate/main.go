@@ -242,15 +242,7 @@ func evaluateTarget(cfg *config.Config, modelOverride, promptOverride string) (*
 		return nil, err
 	}
 
-	var promptEst tokens.Estimate
-	switch {
-	case promptOverride != "":
-		promptEst, err = tokens.EstimateFile(promptOverride)
-	case cfg.PromptTokens != nil:
-		promptEst, err = tokens.FromExact(*cfg.PromptTokens)
-	case cfg.PromptFile != "":
-		promptEst, err = tokens.EstimateFile(cfg.ResolvedPromptPath())
-	}
+	promptEst, err := tokens.FromConfig(cfg, promptOverride)
 	if err != nil {
 		return nil, err
 	}

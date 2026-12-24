@@ -1,5 +1,21 @@
 # Offline inputs in v0.2
 
+## Prompt assembly
+
+```yaml
+prompt_files: [system.txt, user.txt]
+tool_schemas: [tools.json]
+chat_template: |-
+  user {{prompt}}
+  tools {{tools}}
+  assistant
+tokenizer_file: tokenizer.json
+```
+
+All four fields are optional. Resolve paths relative to YAML. The original `prompt_file` goes first, then the listed files, then JSON tool objects or arrays. Each list preserves order, whitespace and file contents, with a newline between files. The optional literal template replaces each marker once. Include `{{tools}}` when supplying tools. There is no Jinja interpreter. Combined files are limited to 32 MiB of UTF-8.
+
+Local counting supports a Hugging Face [WordLevel](https://huggingface.co/docs/tokenizers/api/models) tokenizer with an unknown token and WhitespaceSplit. Each word maps to one ID. Normalization, special-token insertion, BPE, padding, truncation and other unsupported pipelines return exit 2. For these models, supply the final count from the serving tokenizer as `prompt_tokens`. This skips all files. A CLI prompt override replaces the whole input. Omitting the tokenizer uses the labeled heuristic.
+
 ## GGUF
 
 Run `kvgate inspect --format json model.gguf` on a single little-endian [GGUF](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md) v2 or v3 file. The reader scans at most 64 MiB of metadata and tensor descriptors. It accounts for the actual [block sizes](https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-common.h) of F32, F16, BF16, F64, signed integers, Q4_0/1, Q5_0/1, Q8_0 and Q2_K through Q6_K. A Q4_K row of 256 elements uses 144 bytes including scales. Alignment gaps are excluded. Unknown block types, nested metadata arrays and incomplete row blocks return exit 2. Inspect split files individually.

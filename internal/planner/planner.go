@@ -70,16 +70,13 @@ func newSession(loaded *config.Config) (*Session, error) {
 		if err != nil {
 			return nil, err
 		}
-		// An exact count bypasses file access, just as in check. Clearing it
-		// later must not export a file that was never measured.
 		if c.PromptTokens != nil {
-			c.PromptFile = ""
-		} else if c.PromptFile != "" {
-			s.prompt, err = tokens.EstimateFile(c.ResolvedPromptPath())
+			clearInputs(&c)
+		} else {
+			s.prompt, err = tokens.FromConfig(&c, "")
 			if err != nil {
 				return nil, err
 			}
-			s.prompt.Source = c.PromptFile
 		}
 		c.BaseDir = ""
 		s.Models = append(s.Models, Model{spec.Name + " (local)", c.ModelConfig, c.ParamsB, c.MaxModelLen, spec})
@@ -265,9 +262,16 @@ func (s *Session) YAML(in Scenario) ([]byte, error) {
 	}
 	c := in.Config
 	c.ModelConfig = s.Models[in.Model].File
-	c.PromptFile = s.Initial.Config.PromptFile
+	initial := s.Initial.Config
+	c.PromptFile, c.PromptFiles, c.ToolSchemas = initial.PromptFile, initial.PromptFiles, initial.ToolSchemas
+	c.ChatTemplate, c.TokenizerFile = initial.ChatTemplate, initial.TokenizerFile
 	if c.PromptTokens != nil {
-		c.PromptFile = ""
+		clearInputs(&c)
 	}
 	return yaml.Marshal(c)
+}
+
+func clearInputs(c *config.Config) {
+	c.PromptFile, c.PromptFiles, c.ToolSchemas = "", nil, nil
+	c.ChatTemplate, c.TokenizerFile = "", ""
 }
