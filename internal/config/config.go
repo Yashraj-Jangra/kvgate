@@ -274,7 +274,7 @@ func resolvePath(baseDir, p string) string {
 
 // StarterYAML returns a commented starter kvgate.yaml template for `kvgate init`.
 func StarterYAML() string {
-	return `# kvgate v0.1 budget config (values in GiB, 1 GiB = 1024^3 bytes)
+	return `# kvgate budget config (values in GiB, 1 GiB = 1024^3 bytes)
 gpu: h100-80gb            # run kvgate list to see all hardware presets
 # vram_gb: 80             # optional custom per-GPU VRAM override (GiB)
 gpu_count: 1              # pooled GPU count

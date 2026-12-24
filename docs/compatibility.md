@@ -49,7 +49,7 @@ Preset numbers are **nominal planning budgets**. The project treats a product la
 - **Tensor parallelism.** Enable `tensor_parallel` for a single group spanning `gpu_count` devices. The KV replication rule follows [vLLM's head allocation](https://github.com/vllm-project/vllm/blob/main/vllm/config/model.py). Eight ranks sharing four KV heads store two aggregate copies. Compressed MLA uses one logical head. Physical memory, weights and overhead are reported for the whole group.
 - **Window allocation.** Enable `full_kv_cache` if the engine retains full-length buffers. With GPT-OSS, 8,192 tokens, BF16 KV and 16-token blocks, one sequence uses 195 MiB with windows or 384 MiB with full allocation. Both numbers exclude weights and overhead.
 - **Thresholds.** `max_vram_pct` rejects plans above a utilization threshold. It does not configure the engine. Check actual [vLLM cache and memory settings](https://docs.vllm.ai/en/stable/configuration/engine_args/) before selecting a budget.
-- **Calibration.** The default overhead is 2.5 GiB fixed plus 0% across the entire group. Adjust for device contexts, activations, fragmentation, communication and replicated weights. The planner cannot validate live allocations, uneven sharding, CPU offload, expert parallelism, or serving throughput.
+- **Calibration.** The default overhead is 2.5 GiB fixed plus 0% across the entire group. Adjust for device contexts, activations, fragmentation, communication and replicated weights. The [placement options](inputs.md) model uneven weight sharding and static CPU offload. Live allocations, expert parallelism and throughput require runtime measurements.
 
 ## Checking a model revision
 

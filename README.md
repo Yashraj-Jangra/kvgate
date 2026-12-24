@@ -86,7 +86,11 @@ go build -o kvgate.exe ./cmd/kvgate
 .\kvgate.exe diff --base-config examples/kvgate.yaml --base-prompt testdata/system-prompt-base.txt --head-prompt testdata/system-prompt-head.txt --format markdown
 ```
 
+Try [the two-device example](examples/placement.yaml) with `kvgate check --config examples/placement.yaml` or `kvgate web --config examples/placement.yaml`. It caps the prompt at 256 tokens. Compare it with a longer prompt using `kvgate diff --base-config examples/placement.yaml --head-prompt testdata/system-prompt-head.txt`. Inside the context reservation a prompt can violate its cap while peak memory stays flat.
+
 ## Sample output
+
+These excerpts omit some evidence and assumptions.
 
 `kvgate check --config examples/kvgate.yaml` (exit `0`):
 
@@ -138,6 +142,7 @@ Violations:
 - `kvgate list [--format table|json]` — lists device IDs and example models.
 - `kvgate web [--config path | --model-config path [--params-b n]] [--port 8787] [--bind 127.0.0.1] [--origin URL]` starts the web planner. See [hosting](docs/docker.md) for container and proxy settings.
 - `kvgate tui [--config path | --model-config path [--params-b n]]` — opens the terminal dashboard.
+- `kvgate inspect [--verify] [--format table|json] PATH` measures a local checkpoint or summarizes its index.
 - `kvgate init [--output kvgate.yaml] [--force]` — writes a starter config file.
 - `kvgate check [--config kvgate.yaml] [--model-config path] [--prompt path] [--format table|json|markdown|sarif]`
 - `kvgate diff [--base-config path] [--head-config path] [--base-model path] [--head-model path] [--base-prompt path] [--head-prompt path] [--format table|json|markdown|sarif]`
@@ -146,13 +151,13 @@ Violations:
 
 ## Config reference (`kvgate.yaml`)
 
-Relative `model_config` and `prompt_file` paths resolve relative to the directory containing the YAML file.
+See [v0.2 inputs and migration](docs/inputs.md) for local tokenizers, prompt lists, tools, chat templates, checkpoint measurements, per-device placement, offload, uncertainty and quantization groups. Resolve local input paths relative to the YAML file.
 
 | Key | Default | Description |
 | --- | --- | --- |
 | `gpu` | `h100-80gb` | Use a preset ID from `kvgate list` |
 | `vram_gb` | unset | Optional per-GPU VRAM override in binary GiB (`1024^3` bytes) |
-| `gpu_count` | `1` | Pooled GPU count (ideal sharding assumed) |
+| `gpu_count` | `1` | Device count, equal weight shares by default |
 | `tensor_parallel` | `false` | Treat all devices as one tensor-parallel group and include replicated KV heads |
 | `full_kv_cache` | `false` | Reserve full context on every layer even if sliding attention is enabled |
 | `model_config` | `""` | Path to Hugging Face `config.json` (required via YAML or CLI override) |
@@ -177,10 +182,10 @@ Relative `model_config` and `prompt_file` paths resolve relative to the director
 | Exit code | Meaning |
 | --- | --- |
 | `0` | Pass (within budget and thresholds) |
-| `1` | Gate failure (`KVG001`–`KVG006`) |
+| `1` | Gate failure (`KVG001`–`KVG007`) |
 | `2` | Usage, IO, YAML/JSON parse, or config validation error |
 
-Supported SARIF 2.1.0 rules: `KVG001` (budget overflow), `KVG002` (`max_vram_pct`), `KVG003` (`prompt + output > max_model_len`), `KVG004` (`max_prompt_tokens`), `KVG005` (`min_concurrency`), `KVG006` (`max_vram_delta_pct`).
+Supported SARIF 2.1.0 rules: `KVG001` (budget overflow), `KVG002` (`max_vram_pct`), `KVG003` (`prompt + output > max_model_len`), `KVG004` (`max_prompt_tokens`), `KVG005` (`min_concurrency`), `KVG006` (`max_vram_delta_pct`), `KVG007` (`cpu_budget_gb`).
 
 ## Supported attention layouts
 
@@ -190,14 +195,14 @@ Supported SARIF 2.1.0 rules: `KVG001` (budget overflow), `KVG002` (`max_vram_pct
 - **MLA** (`kv_lora_rank > 0`, caches `kv_lora_rank + qk_rope_head_dim` per token per layer)
 - **Sliding window** (`sliding_window` + optional `max_window_layers`, respecting `use_sliding_window: false`)
 
-## Inspect a local checkpoint index
+## Inspect local checkpoints
 
 ```sh
 kvgate inspect examples/model.safetensors.index.json
 kvgate inspect --format json examples/model.safetensors.index.json
 ```
 
-The synthetic example declares 1.500 GiB across three tensors in two shards. Replace it with a local [Hugging Face checkpoint index](https://huggingface.co/docs/transformers/main/en/big_models). The command reads only the index (up to 16 MiB) and never opens or downloads the shards. It reports the declared byte count in `metadata.total_size` and counts names in `weight_map`. It cannot verify the weights or determine runtime VRAM. Use `check` for a budget verdict. Inspection exits 0 on success and 2 on invalid input.
+The synthetic example declares 1.500 GiB across three tensors in two shards. Replace it with a local [Hugging Face checkpoint index](https://huggingface.co/docs/transformers/main/en/big_models). By default the command reads only the index (up to 16 MiB) and never opens or downloads the shards. It reports the declared byte count in `metadata.total_size` and counts names in `weight_map`. Run `kvgate inspect --verify path/to/model.safetensors.index.json` when the actual shards are present. Inspect a standalone file with `kvgate inspect model.gguf` or `kvgate inspect model.safetensors`. These measure payload size independently of runtime memory. Use `check` for a budget verdict. Inspection exits 0 on success and 2 on invalid input.
 
 ## GitHub Action
 
@@ -219,8 +224,8 @@ For reproducible workflows, replace `@main` with a reviewed commit SHA or a publ
 `kvgate` is intentionally conservative and transparent:
 - All VRAM figures use binary GiB (`1024^3` bytes).
 - Overhead buffers are rough configurable estimates, not runtime CUDA measurements.
-- Token counts from `--prompt` / `prompt_file` use a deterministic offline word/digit/punctuation/UTF-8-byte heuristic and are labeled as estimates unless `prompt_tokens` is provided.
-- `int4` weight sizing uses raw `0.5` bytes/parameter without modeling quantization group scale metadata.
+- CLI prompt overrides use the labeled offline heuristic. YAML supports an exact count, a local WordLevel tokenizer or the heuristic.
+- INT4 defaults to 0.5 bytes per parameter. Supply `quant_group_size` and `quant_scale_bytes` to include group padding and metadata.
 - Weight estimates include model-specific GPT-2, Falcon, Qwen3 and Mixtral calculations. Supply `params_b` for nested text configs and other MoE layouts.
 
 ## License

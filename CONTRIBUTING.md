@@ -20,7 +20,7 @@ go build -o kvgate ./cmd/kvgate
 1. **CPU-only and offline-first.** `check` and `diff` must run deterministically without GPU probing or network calls.
 2. **No false precision.** Keep formulas explicit in [docs/architecture.md](docs/architecture.md) and always surface assumptions and overhead buffers in output.
 3. **Minimal dependencies.** Prefer the Go standard library unless a dependency clearly pays for itself.
-4. **Strict exit codes.** `0` pass, `1` gate failure (`KVG001`-`KVG006`), `2` usage/IO/parse/validation error.
+4. **Strict exit codes.** `0` pass, `1` gate failure (`KVG001`-`KVG007`), `2` usage/IO/parse/validation error.
 
 ## Adding model layouts or GPU presets
 

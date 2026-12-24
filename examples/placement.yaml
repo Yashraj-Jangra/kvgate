@@ -1,0 +1,27 @@
+# Example assumptions for two equal-capacity GPUs. All memory sizes are GiB.
+model_config: ../testdata/llama3-8b.json
+model_revision: bundled-llama3-example
+gpu: rtx4090-24gb
+vram_gb: 22
+gpu_count: 2
+tensor_parallel: true
+device_weight_fractions: [0.6, 0.4]
+device_overhead_gb: [1, 0.5]
+weight_dtype: int4
+quant_group_size: 128
+quant_scale_bytes: 2
+cpu_offload_gb: 1
+cpu_budget_gb: 2
+kv_dtype: bf16
+max_model_len: 8192
+output_tokens: 1024
+prompt_files: [../testdata/system-prompt-base.txt]
+chat_template: |-
+  System
+  {{prompt}}
+  Assistant
+concurrency: 16
+overhead_gb: 2.5
+overhead_uncertainty_gb: 1
+max_vram_pct: 90
+max_prompt_tokens: 256
