@@ -17,7 +17,7 @@ func runInspect(args []string, out, stderr io.Writer) int {
 	format := fs.String("format", "table", "table or json")
 	verify := fs.Bool("verify", false, "open and verify all local shards")
 	fs.Usage = func() {
-		fmt.Fprintln(stderr, "usage: kvgate inspect [--format table|json] [--verify] model.safetensors.index.json|model.safetensors")
+		fmt.Fprintln(stderr, "usage: kvgate inspect [--format table|json] [--verify] model.safetensors.index.json|model.safetensors|model.gguf")
 	}
 	if err := fs.Parse(args); err != nil {
 		if err == flag.ErrHelp {
@@ -30,7 +30,7 @@ func runInspect(args []string, out, stderr io.Writer) int {
 		return exitError
 	}
 	fail := func(err error) int { fmt.Fprintln(stderr, "kvgate inspect:", err); return exitError }
-	if *verify || strings.HasSuffix(fs.Arg(0), ".safetensors") {
+	if *verify || strings.HasSuffix(fs.Arg(0), ".safetensors") || strings.HasSuffix(fs.Arg(0), ".gguf") {
 		p, err := model.MeasureCheckpoint(fs.Arg(0))
 		if err != nil {
 			return fail(err)

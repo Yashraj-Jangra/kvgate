@@ -68,6 +68,9 @@ func MeasureCheckpoint(path string) (*Payload, error) {
 		return nil, err
 	}
 	p := &Payload{Format: "safetensors", Shards: 1, ByType: map[string]uint64{}}
+	if strings.HasSuffix(path, ".gguf") {
+		return readGGUF(f, size)
+	}
 	if strings.HasSuffix(path, ".safetensors") {
 		if err := p.readSafe(f, size, nil); err != nil {
 			return nil, err

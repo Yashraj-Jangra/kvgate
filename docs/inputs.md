@@ -1,5 +1,9 @@
 # Offline inputs in v0.2
 
+## GGUF
+
+Run `kvgate inspect --format json model.gguf` on a single little-endian [GGUF](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md) v2 or v3 file. The reader scans at most 64 MiB of metadata and tensor descriptors. It accounts for the actual [block sizes](https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-common.h) of F32, F16, BF16, F64, signed integers, Q4_0/1, Q5_0/1, Q8_0 and Q2_K through Q6_K. A Q4_K row of 256 elements uses 144 bytes including scales. Alignment gaps are excluded. Unknown block types, nested metadata arrays and incomplete row blocks return exit 2. Inspect split files individually.
+
 ## Checkpoints
 
 ```sh
