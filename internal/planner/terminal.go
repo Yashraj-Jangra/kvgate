@@ -202,6 +202,9 @@ func (s *Session) draw(out io.Writer, state Scenario, a *Analysis, page, notice 
 	}
 	print("%s    %s    %s   /   %d x %s\n", paint("96;1", "KVGATE"), status(r.Passed), plain(s.Models[state.Model].Name), r.GPUCount, plain(r.GPULabel))
 	print("Peak %.2f / %.2f GiB   %.1f%% used   Headroom %+.2f GiB   Max %d requests\n", r.PeakVRAMGiB, r.TotalVRAMGiB, r.VRAMUsedPct, r.HeadroomGiB, r.MaxSafeConcurr)
+	if r.GPUCount > 1 || r.CPUWeightGiB > 0 {
+		print("Busiest GPU #%d  %.2f / %.2f GiB   CPU weights %.2f GiB\n", r.Hottest.Index, r.Hottest.PeakGiB, r.Hottest.CapacityGiB, r.CPUWeightGiB)
+	}
 	scale := max(r.TotalVRAMGiB, r.PeakVRAMGiB)
 	cells := func(v float64) int { return int(math.Round(60 * v / scale)) }
 	w, k, total := cells(r.WeightGiB), cells(r.WeightGiB+r.KVTotalGiB), cells(r.PeakVRAMGiB)

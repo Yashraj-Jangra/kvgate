@@ -3,6 +3,7 @@ package report
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"strings"
 	"testing"
 
@@ -113,8 +114,46 @@ func TestWriteDiffFormats(t *testing.T) {
 		if err := WriteDiff(&buf, diff, format); err != nil {
 			t.Fatalf("WriteDiff(%s) error: %v", format, err)
 		}
-		if buf.Len() == 0 {
-			t.Errorf("WriteDiff(%s) produced empty output", format)
+		switch format {
+		case FormatTable:
+			if !strings.HasPrefix(buf.String(), "kvgate diff: FAIL\n") || !strings.Contains(buf.String(), "  - [KVG001] peak VRAM exceeds GPU budget\n") {
+				t.Error(buf.String())
+			}
+		case FormatMarkdown:
+			if !strings.Contains(buf.String(), "| Prompt tokens | 42 | 42 | +0 |\n| Prompt KV / seq | 0.0 MiB | 0.0 MiB | +0.0 MiB |\n") {
+				t.Error(buf.String())
+			}
+		case FormatJSON:
+			var got budget.DiffResult
+			if err := json.Unmarshal(buf.Bytes(), &got); err != nil || got.Passed || len(got.Findings) != 2 || got.Findings[1].RuleID != "KVG006" {
+				t.Error(got, err)
+			}
+		case FormatSARIF:
+			var got sarifLog
+			if err := json.Unmarshal(buf.Bytes(), &got); err != nil || len(got.Runs) != 1 || len(got.Runs[0].Results) != 2 || got.Runs[0].Results[0].RuleID != "KVG001" {
+				t.Error(got, err)
+			}
 		}
+		if WriteDiff(failingWriter{}, diff, format) == nil || WriteCheck(failingWriter{}, head, format) == nil {
+			t.Error("writer error lost", format)
+		}
+	}
+}
+
+type failingWriter struct{}
+
+func (failingWriter) Write([]byte) (int, error) { return 0, io.ErrClosedPipe }
+
+func TestReportLabels(t *testing.T) {
+	r := sampleResult(true)
+	r.ModelName = "名|`\n<script>\x1b"
+	r.GPULabel = r.ModelName
+	r.Assumptions = append(r.Assumptions, r.ModelName)
+	s := renderCheckMarkdown(r)
+	if strings.Contains(s, "<script>") || strings.Contains(s, "名|") || strings.Contains(s, "\x1b") {
+		t.Error(s)
+	}
+	if truncate("名名名名名名", 5) != "名名..." {
+		t.Error("invalid truncation")
 	}
 }
