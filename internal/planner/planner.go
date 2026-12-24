@@ -245,6 +245,9 @@ func (s *Session) Analyze(in Scenario, base *Scenario) (*Analysis, error) {
 	for _, w := range []string{"fp32", "bf16", "fp16", "fp8", "int8", "int4"} {
 		next := in
 		next.Config.WeightDtype = w
+		if next.Config.QuantGroupSize > 0 && w != "int4" && w != "int8" {
+			continue
+		}
 		row, err := option(w, next)
 		if err != nil {
 			return nil, err

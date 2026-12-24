@@ -191,7 +191,7 @@ func Parse(data []byte) (*Spec, error) {
 		spec.Warnings = append(spec.Warnings, "Using text_config for the decoder cache. Supply total model parameters and include any image or audio tokens in prompt_tokens. Encoder and projector working memory is excluded.")
 	}
 	if quantized || (len(raw.Quantization) > 0 && string(raw.Quantization) != "null") {
-		spec.Warnings = append(spec.Warnings, "Checkpoint includes quantization_config. Weight estimates use the selected uniform weight_dtype and exclude mixed precision and quantization metadata.")
+		spec.Warnings = append(spec.Warnings, "Checkpoint includes quantization_config. Weight estimates use the selected uniform weight_dtype and only explicitly configured group metadata. Mixed precision is excluded.")
 	}
 	if err := spec.populateExperts(&raw); err != nil {
 		return nil, err

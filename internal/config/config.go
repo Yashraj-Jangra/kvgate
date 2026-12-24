@@ -25,6 +25,9 @@ const (
 
 // Config represents a kvgate.yaml file.
 type Config struct {
+	QuantGroupSize  int      `yaml:"quant_group_size,omitempty"`
+	QuantScaleBytes int      `yaml:"quant_scale_bytes,omitempty"`
+	QuantZeroBytes  int      `yaml:"quant_zero_bytes,omitempty"`
 	Checkpoint      string   `yaml:"checkpoint,omitempty"`
 	ModelRevision   string   `yaml:"model_revision,omitempty"`
 	GPU             string   `yaml:"gpu,omitempty"`
@@ -139,6 +142,11 @@ func (c *Config) ApplyDefaults() {
 
 // Validate checks bounds and required combinations on a Config.
 func (c *Config) Validate() error {
+	if c.QuantGroupSize != 0 || c.QuantScaleBytes != 0 || c.QuantZeroBytes != 0 {
+		if c.QuantGroupSize < 1 || c.QuantGroupSize > 1<<24 || c.QuantScaleBytes < 1 || c.QuantScaleBytes > 16 || c.QuantZeroBytes < 0 || c.QuantZeroBytes > 16 {
+			return fmt.Errorf("quantization requires quant_group_size 1..16777216, quant_scale_bytes 1..16 and quant_zero_bytes 0..16")
+		}
+	}
 	for _, field := range []struct {
 		name  string
 		value *float64

@@ -281,6 +281,20 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 	totalVRAMBytes := totalVRAMGiB * BytesPerGiB
 
 	weightBytes := paramsB * 1e9 * weightBPP
+	if cfg.QuantGroupSize != 0 {
+		if weightDtype != "int4" && weightDtype != "int8" {
+			return nil, fmt.Errorf("quant_group_size requires int4 or int8 weights")
+		}
+		count := math.Round(paramsB * 1e9)
+		if count < 1 || count > 1<<53 {
+			return nil, fmt.Errorf("parameter count outside supported quantization range")
+		}
+		group := float64(cfg.QuantGroupSize)
+		groups := math.Ceil(count / group)
+		packed := math.Ceil(group * weightBPP)
+		weightBytes = groups * (packed + float64(cfg.QuantScaleBytes+cfg.QuantZeroBytes))
+		assumptions = append(assumptions, fmt.Sprintf("Assumed flat packing of %.0f parameters in %.0f groups of %d, each %.0f packed bytes + %d scale bytes + %d zero-point bytes. Last group padded. Per-tensor padding and mixed layers excluded.", count, groups, cfg.QuantGroupSize, packed, cfg.QuantScaleBytes, cfg.QuantZeroBytes))
+	}
 	replicas := 1
 	if cfg.TensorParallel {
 		width := cfg.GPUCount
@@ -362,7 +376,7 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 		fmt.Sprintf("KV cache rounds effective sequence length (%d -> %d) up to engine block_size=%d; prefix caching/eviction is not modeled.",
 			effectiveSeqLen, roundedSeqLen, cfg.BlockSize),
 	)
-	if weightDtype == "int4" {
+	if weightDtype == "int4" && cfg.QuantGroupSize == 0 {
 		assumptions = append(assumptions,
 			"int4 weights use raw 0.5 bytes/param. The estimate excludes scales, zero points and unquantized layers.")
 	}

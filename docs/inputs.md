@@ -1,5 +1,9 @@
 # Offline inputs in v0.2
 
+## Grouped runtime weights
+
+For INT4 or INT8 set `quant_group_size: 128`, `quant_scale_bytes: 2` and optionally `quant_zero_bytes: 1`. The count rounds to the nearest whole parameter. Each group reserves the full packed width rounded up to a byte plus its metadata. For 129 INT4 parameters this uses two groups of 67 bytes. Omit the fields for raw precision. Real formats can vary by row or layer. Reserve extra space if your runtime pads each tensor independently. Remove group fields when switching to dense weights.
+
 ## Trace a budget
 
 Add `model_revision: release-2026-01` and `checkpoint: model.safetensors.index.json` to the YAML. Revision is a label supplied by the operator. The optional checkpoint is measured during startup. A different CLI model override or bundled planner model drops this evidence. Check that the files actually belong together. The tool does not compare model identities.
