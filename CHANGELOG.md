@@ -6,30 +6,34 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
+### Added
+
+- Local checkpoint evidence and model revision labels in table, JSON, Markdown and SARIF reports. Disk size never overrides the runtime estimate.
+- Multiple prompt files, JSON tool schemas, literal chat templates and optional local WordLevel counting. Exact counts still bypass prompt files.
+- Per-device weight placement, additional buffers, static CPU offload with KVG007, overhead uncertainty and busiest-device gates.
+- CLI and SARIF share a version. CI checks release tags and validates both passing and failing SARIF against the pinned 2.1.0 schema.
 - Added per-side evidence, prompt KV and remaining input to diffs. Reports identify the busiest GPU and distinguish physical capacity from utilization policy.
-
-- Tightened model and configuration validation. See [input migration](docs/inputs.md#input-migration) for null counts, duplicate fields and unsupported layouts.
-
-- Made `init` create new files exclusively unless forced. Clarified CLI help, diff errors and parameter overrides.
-
 - Added optional grouped INT4 and INT8 runtime sizing including scales, zero points and padding.
-
 - Added bounded GGUF and safetensors inspection, including optional local index verification.
-
 - Added a delayed terminal loading indicator for slow input files, a static mode and plain output when input or output is redirected.
 - Added Byte loading feedback, reduced-motion support and startup retry for the web planner. Quick calculations skip the loading animation.
-- Added offline `kvgate inspect` for sharded safetensors index metadata with table and JSON output.
-- Started the 0.2.0 development cycle. CLI and SARIF report the same development version. Tagged Docker builds check that version before publishing.
-
 - Added a non-root Docker image, Compose deployment and GitHub Actions builds for Linux AMD64, ARM64 and ARMv7. The web planner supports a fixed external origin behind a reverse proxy and a health endpoint.
 - Added a catalog of model fixtures and hardware budgets via `kvgate list --format json`, vendor and pass filters, and direct model input in both planners.
 - Added mixed attention and nested text decoder parsing, GPT-2 and Falcon sizing, Qwen3 MoE and Mixtral weight estimates, optional tensor-parallel KV replication and full-context KV reservation.
 - Added Windows, Linux and macOS CI coverage and lowered the minimum Go version to 1.25.
-
 - Added local web and terminal planners with GPU and weight comparisons, pinned baselines, and a concurrency adjustment that respects gate thresholds.
 - Added a browser forecast and downloadable YAML, fixture inputs and reports.
+
+### Changed
+
+- Tightened model and configuration validation. See [input migration](docs/inputs.md#input-migration) for null counts, duplicate fields and unsupported layouts.
+- Made `init` create new files exclusively unless forced. Clarified CLI help, diff errors and parameter overrides.
 - Rejected non-finite configuration values, extra YAML documents, invalid zero counts and sequence arithmetic overflow.
 - Corrected `remaining_user_tokens` to reserve output tokens and include zero in JSON.
+- JSON includes zero output reserves and new input and device fields. The aggregate utilization metric remains available. KVG002 uses the highest per-device utilization and KVG005 uses physical capacity.
+- See the [v0.2 input guide](docs/inputs.md) for examples, supported file formats and limitations.
 
 ## [0.1.0] - 2026-12-24
 
