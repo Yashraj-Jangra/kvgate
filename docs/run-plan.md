@@ -1,5 +1,7 @@
 # kvgate engineering and release plan
 
+> Historical audit of `e04f717`. Findings and checkboxes below describe that revision. See the [active plan](../PLAN.md) for current work.
+
 **First priority — stop false passes.** The example workloads produce the expected verdicts, but invalid numeric inputs can report success. Fix validation and arithmetic before adding more model types. Keep the CLI offline, CPU-only and deterministic, with the Go standard library and `yaml.v3` as the default dependency set.
 
 [Findings](#reproduced-findings) · [Delivery order](#delivery-order) · [Future features](#after-the-reliability-work) · [Local run](#repeatable-local-run)

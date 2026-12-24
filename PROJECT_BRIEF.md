@@ -20,9 +20,8 @@
 - No claims of exact runtime peak VRAM matching; overhead buffers and parameter/token estimates are always labeled explicitly.
 
 ## Roadmap
-- **v0.2:** Optional local `tokenizer.json` exact token counting, multi-file prompt/tool-schema glob inputs, MoE parameter sizing (`n_routed_experts`, `n_shared_experts`, `first_k_dense_replace`), and Hugging Face safetensors index header sizing (exact weights without downloading shards).
-- **v0.3:** Engine-specific profiles (vLLM, SGLang, TensorRT-LLM, llama.cpp), prefix-cache share scenarios, TP/PP replication & NCCL buffer estimates, and baseline calibration files from real `nvidia-smi` / Prometheus snapshots.
-- **v0.4:** Org-wide policy bundles, historical budget drift reports, Slack/PR sticky comment updates, and SARIF code-scanning policy integration.
+
+The [product and engineering plan](PLAN.md) tracks milestones, design, dependencies and release checks beyond this original MVP brief.
 
 ## Commercial Angle
 The CLI and GitHub Action stay open-source and fast for individual teams and OSS repos. A future hosted/team tier can monetize around calibrated fleet profiles (reconciling estimates against real vLLM/Prometheus telemetry), multi-repo budget governance, historical VRAM cost-per-token tracking across releases, and SSO/audit policy enforcement for inference platform teams.
