@@ -15,7 +15,7 @@ This file is the live backlog. Checked boxes mean implemented and verified local
 Work in order within a dependency chain. Independent design and documentation work can ship alongside the engine.
 
 - [x] P01 · Establish this plan and link the existing guides.
-- [ ] P02 · Record contribution, small-commit, release and design rules in the repository.
+- [x] P02 · Record contribution, small-commit, release and design rules in the repository.
 - [ ] P03 · Use one development version for CLI and SARIF. Test for drift and reject release tags that disagree.
 - [ ] P04 · Give contributors a conduct policy, private reporting guidance and a reproducible PR checklist.
 - [ ] A01 · Inspect a local sharded safetensors index without opening any shards. Report declared bytes, distinct shards and tensor count. Reject malformed metadata.
