@@ -22,7 +22,7 @@ Work in order within a dependency chain. Independent design and documentation wo
 - [ ] A02 · Measure local tensor payloads from bounded shard headers. Compare totals with A01. Explain missing, shared and quantized tensors.
 - [ ] A03 · Surface the weight source in every report. Keep on-disk bytes distinct from live memory, including runtime conversions, padding and offload.
 - [x] V01 · Make slow web requests visible with Byte artwork, honest pending states, keyboard feedback and reduced motion.
-- [ ] V02 · Give the terminal a recognizable Byte header and a delayed indicator for real loading. Preserve plain pipes, SSH and quiet terminals.
+- [x] V02 · Give the terminal a recognizable Byte header and a delayed indicator for real loading. Preserve plain pipes, SSH and quiet terminals.
 - [ ] V03 · Build a reusable illustration set and a keyboard-accessible component preview covering success, error, loading and empty states.
 
 ## Visual direction

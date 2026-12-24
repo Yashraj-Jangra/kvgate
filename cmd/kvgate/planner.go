@@ -133,33 +133,35 @@ func runPlanner(mode string, args []string, stdin io.Reader, out, stderr io.Writ
 	if *path != "" && *modelPath != "" {
 		return fail(fmt.Errorf("choose either --config or --model-config"))
 	}
+	var params *float64
+	if *total != "" {
+		if *modelPath == "" {
+			return fail(fmt.Errorf("--params-b requires --model-config"))
+		}
+		n, err := strconv.ParseFloat(*total, 64)
+		if err != nil {
+			return fail(fmt.Errorf("invalid --params-b: %w", err))
+		}
+		params = &n
+	}
+	color := mode == "tui" && terminalDevice(stdin) && terminalDevice(out) &&
+		os.Getenv("NO_COLOR") == "" && os.Getenv("TERM") != "dumb"
+	stop := func() {}
+	if color {
+		stop = startLoading(out, os.Getenv("KVGATE_REDUCED_MOTION") != "1")
+	}
 	var s *planner.Session
 	var err error
 	if *modelPath != "" {
-		var params *float64
-		if *total != "" {
-			n, e := strconv.ParseFloat(*total, 64)
-			if e != nil {
-				return fail(fmt.Errorf("invalid --params-b: %w", e))
-			}
-			params = &n
-		}
 		s, err = planner.FromModel(*modelPath, params)
 	} else {
-		if *total != "" {
-			return fail(fmt.Errorf("--params-b requires --model-config"))
-		}
 		s, err = planner.New(*path)
 	}
+	stop()
 	if err != nil {
 		return fail(err)
 	}
 	if mode == "tui" {
-		color := false
-		if f, ok := out.(*os.File); ok {
-			info, err := f.Stat()
-			color = err == nil && info.Mode()&os.ModeCharDevice != 0 && os.Getenv("NO_COLOR") == "" && os.Getenv("TERM") != "dumb"
-		}
 		passed, err := s.Terminal(stdin, out, color)
 		if err != nil {
 			return fail(err)

@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Added a delayed terminal loading indicator for slow input files, a static mode and plain output when input or output is redirected.
 - Added Byte loading feedback, reduced-motion support and startup retry for the web planner. Quick calculations skip the loading animation.
 - Added offline `kvgate inspect` for sharded safetensors index metadata with table and JSON output.
 - Started the 0.2.0 development cycle. CLI and SARIF report the same development version. Tagged Docker builds check that version before publishing.

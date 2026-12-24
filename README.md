@@ -56,6 +56,8 @@ For a local Hugging Face model, skip the YAML setup and start with `kvgate web -
 
 Type one command per line and press Enter. Try `pin`, `gpu l4-24gb`, `fit`, then `restore`. The dashboard redraws after each change.
 
+Byte appears on interactive terminals. A slow input load shows an activity indicator after 180 ms. Set `KVGATE_REDUCED_MOTION=1` for a static message. Set `NO_COLOR=1` for plain output. Pipes and dumb terminals automatically use plain text.
+
 | Task | Commands |
 | --- | --- |
 | Compare options | `models`, `gpus`, `precision` |

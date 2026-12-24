@@ -197,7 +197,10 @@ func (s *Session) draw(out io.Writer, state Scenario, a *Analysis, page, notice 
 		}
 		return paint("31;1", "FAIL")
 	}
-	print("%s    %s    %s   /   %d x %s\n", paint("35;1", "KVGATE"), status(r.Passed), plain(s.Models[state.Model].Name), r.GPUCount, plain(r.GPULabel))
+	if color {
+		print("%s ", paint("92;1", "[o.o]"))
+	}
+	print("%s    %s    %s   /   %d x %s\n", paint("96;1", "KVGATE"), status(r.Passed), plain(s.Models[state.Model].Name), r.GPUCount, plain(r.GPULabel))
 	print("Peak %.2f / %.2f GiB   %.1f%% used   Headroom %+.2f GiB   Max %d requests\n", r.PeakVRAMGiB, r.TotalVRAMGiB, r.VRAMUsedPct, r.HeadroomGiB, r.MaxSafeConcurr)
 	scale := max(r.TotalVRAMGiB, r.PeakVRAMGiB)
 	cells := func(v float64) int { return int(math.Round(60 * v / scale)) }
