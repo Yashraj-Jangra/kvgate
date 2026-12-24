@@ -16,7 +16,7 @@ Work in order within a dependency chain. Independent design and documentation wo
 
 - [x] P01 · Establish this plan and link the existing guides.
 - [x] P02 · Record contribution, small-commit, release and design rules in the repository.
-- [ ] P03 · Use one development version for CLI and SARIF. Test for drift and reject release tags that disagree.
+- [x] P03 · Use one development version for CLI and SARIF. Test for drift and reject release tags that disagree.
 - [ ] P04 · Give contributors a conduct policy, private reporting guidance and a reproducible PR checklist.
 - [ ] A01 · Inspect a local sharded safetensors index without opening any shards. Report declared bytes, distinct shards and tensor count. Reject malformed metadata.
 - [ ] A02 · Measure local tensor payloads from bounded shard headers. Compare totals with A01. Explain missing, shared and quantized tensors.

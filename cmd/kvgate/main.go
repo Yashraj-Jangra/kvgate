@@ -12,6 +12,7 @@ import (
 	"github.com/Yashraj-Jangra/kvgate/internal/model"
 	"github.com/Yashraj-Jangra/kvgate/internal/report"
 	"github.com/Yashraj-Jangra/kvgate/internal/tokens"
+	"github.com/Yashraj-Jangra/kvgate/internal/version"
 )
 
 const (
@@ -19,7 +20,7 @@ const (
 	exitFail  = 1
 	exitError = 2
 
-	cliVersion = "v0.1.0"
+	cliVersion = "v" + version.Current
 )
 
 func main() {

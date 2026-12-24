@@ -201,7 +201,7 @@ Supported SARIF 2.1.0 rules: `KVG001` (budget overflow), `KVG002` (`max_vram_pct
     comment: "true"
 ```
 
-*(Pin to a release tag once `v0.1.0` is tagged.)*
+For reproducible workflows, replace `@main` with a reviewed commit SHA or a published version tag.
 
 ## Notes on accuracy
 

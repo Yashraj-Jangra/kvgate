@@ -7,7 +7,28 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/Yashraj-Jangra/kvgate/internal/version"
 )
+
+func TestVersionMatchesSARIF(t *testing.T) {
+	var out bytes.Buffer
+	if run([]string{"version"}, &out, &out) != 0 || out.String() != "kvgate v"+version.Current+"\n" {
+		t.Fatalf("unexpected version %q", out.String())
+	}
+	out.Reset()
+	if run([]string{"check", "--config", "../../examples/kvgate.yaml", "--format", "sarif"}, &out, &out) != 0 {
+		t.Fatal(out.String())
+	}
+	var log struct {
+		Runs []struct {
+			Tool struct{ Driver struct{ Version string } }
+		}
+	}
+	if err := json.Unmarshal(out.Bytes(), &log); err != nil || len(log.Runs) != 1 || log.Runs[0].Tool.Driver.Version != version.Current {
+		t.Fatalf("expected SARIF driver version %s, got %s", version.Current, out.String())
+	}
+}
 
 func TestWebOrigins(t *testing.T) {
 	for raw, want := range map[string]string{

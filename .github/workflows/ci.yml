@@ -49,6 +49,15 @@ jobs:
       - name: Build
         run: go build -o kvgate ./cmd/kvgate
 
+      - name: Check release tag against the binary
+        if: github.ref_type == 'tag'
+        run: |
+          actual="$(./kvgate version)"
+          if [[ "$actual" != "kvgate $GITHUB_REF_NAME" || "$actual" == *-dev ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not identify a releasable build of $actual"
+            exit 1
+          fi
+
       - name: Smoke check (pass)
         run: ./kvgate check --config examples/kvgate.yaml --format table
 

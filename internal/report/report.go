@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/Yashraj-Jangra/kvgate/internal/budget"
+	"github.com/Yashraj-Jangra/kvgate/internal/version"
 )
 
 const (
@@ -18,7 +19,6 @@ const (
 	sarifSchema = "https://json.schemastore.org/sarif-2.1.0.json"
 	sarifVer    = "2.1.0"
 	toolName    = "kvgate"
-	toolVersion = "0.1.0"
 )
 
 // ValidateFormat checks that format is one of table, json, markdown, or sarif.
@@ -52,11 +52,11 @@ func WriteCheck(w io.Writer, res *budget.Result, format string) error {
 		return err
 	case FormatSARIF:
 		return writeSARIF(w, "check", res.Findings, map[string]any{
-			"passed":      res.Passed,
-			"peakVramGib": res.PeakVRAMGiB,
+			"passed":       res.Passed,
+			"peakVramGib":  res.PeakVRAMGiB,
 			"totalVramGib": res.TotalVRAMGiB,
-			"vramUsedPct": res.VRAMUsedPct,
-			"assumptions": res.Assumptions,
+			"vramUsedPct":  res.VRAMUsedPct,
+			"assumptions":  res.Assumptions,
 		})
 	default:
 		return fmt.Errorf("unsupported format %q", format)
@@ -316,7 +316,7 @@ func writeSARIF(w io.Writer, mode string, findings []budget.Finding, props map[s
 				Tool: sarifTool{
 					Driver: sarifDriver{
 						Name:           toolName,
-						Version:        toolVersion,
+						Version:        version.Current,
 						InformationURI: "https://github.com/Yashraj-Jangra/kvgate",
 						Rules:          knownRules(),
 					},
