@@ -188,6 +188,15 @@ Supported SARIF 2.1.0 rules: `KVG001` (budget overflow), `KVG002` (`max_vram_pct
 - **MLA** (`kv_lora_rank > 0`, caches `kv_lora_rank + qk_rope_head_dim` per token per layer)
 - **Sliding window** (`sliding_window` + optional `max_window_layers`, respecting `use_sliding_window: false`)
 
+## Inspect a local checkpoint index
+
+```sh
+kvgate inspect examples/model.safetensors.index.json
+kvgate inspect --format json examples/model.safetensors.index.json
+```
+
+The synthetic example declares 1.500 GiB across three tensors in two shards. Replace it with a local [Hugging Face checkpoint index](https://huggingface.co/docs/transformers/main/en/big_models). The command reads only the index (up to 16 MiB) and never opens or downloads the shards. It reports the declared byte count in `metadata.total_size` and counts names in `weight_map`. It cannot verify the weights or determine runtime VRAM. Use `check` for a budget verdict. Inspection exits 0 on success and 2 on invalid input.
+
 ## GitHub Action
 
 ```yaml

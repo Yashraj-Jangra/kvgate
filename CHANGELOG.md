@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Added offline `kvgate inspect` for sharded safetensors index metadata with table and JSON output.
 - Started the 0.2.0 development cycle. CLI and SARIF report the same development version. Tagged Docker builds check that version before publishing.
 
 - Added a non-root Docker image, Compose deployment and GitHub Actions builds for Linux AMD64, ARM64 and ARMv7. The web planner supports a fixed external origin behind a reverse proxy and a health endpoint.

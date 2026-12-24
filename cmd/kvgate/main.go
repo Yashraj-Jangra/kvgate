@@ -34,6 +34,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 
 	switch args[0] {
+	case "inspect":
+		return runInspect(args[1:], stdout, stderr)
 	case "list":
 		return runList(args[1:], stdout, stderr)
 	case "init":
@@ -61,6 +63,7 @@ func printUsage(w io.Writer) {
 	fmt.Fprintf(w, `kvgate %s - offline LLM VRAM and KV-cache budget gate
 
 Usage:
+  kvgate inspect [--format table|json] model.safetensors.index.json
   kvgate list   [--format table|json]
   kvgate web    [--config kvgate.yaml | --model-config path [--params-b n]] [--port 8787]
                 [--bind 127.0.0.1] [--origin https://planner.example.com]
