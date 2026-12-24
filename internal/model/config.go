@@ -3,6 +3,7 @@ package model
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"strings"
 )
@@ -20,32 +21,55 @@ const (
 // RawConfig captures the subset of Hugging Face config.json fields needed for
 // deterministic weight and KV-cache sizing.
 type RawConfig struct {
-	Architectures         []string `json:"architectures"`
-	ModelType             string   `json:"model_type"`
-	NumHiddenLayers       int      `json:"num_hidden_layers"`
-	HiddenSize            int      `json:"hidden_size"`
-	NumAttentionHeads     int      `json:"num_attention_heads"`
-	NumKeyValueHeads      *int     `json:"num_key_value_heads"`
-	HeadDim               *int     `json:"head_dim"`
-	VHeadDim              *int     `json:"v_head_dim"`
-	QKNopeHeadDim         *int     `json:"qk_nope_head_dim"`
-	QKRopeHeadDim         *int     `json:"qk_rope_head_dim"`
-	KVLoraRank            *int     `json:"kv_lora_rank"`
-	SlidingWindow         *int     `json:"sliding_window"`
-	UseSlidingWindow      *bool    `json:"use_sliding_window"`
-	MaxWindowLayers       *int     `json:"max_window_layers"`
-	IntermediateSize      *int     `json:"intermediate_size"`
-	VocabSize             *int     `json:"vocab_size"`
-	TieWordEmbeddings     *bool    `json:"tie_word_embeddings"`
-	MaxPositionEmbeddings *int     `json:"max_position_embeddings"`
-	TorchDtype            string   `json:"torch_dtype"`
-	NumLocalExperts       *int     `json:"num_local_experts"`
-	NumRoutedExperts      *int     `json:"n_routed_experts"`
+	Quantization          json.RawMessage `json:"quantization_config"`
+	TextConfig            *RawConfig      `json:"text_config"`
+	IsEncoderDecoder      bool            `json:"is_encoder_decoder"`
+	NLayer                *int            `json:"n_layer"`
+	NHead                 *int            `json:"n_head"`
+	NEmbd                 *int            `json:"n_embd"`
+	NPositions            *int            `json:"n_positions"`
+	NInner                *int            `json:"n_inner"`
+	FFNHiddenSize         *int            `json:"ffn_hidden_size"`
+	NumKVHeads            *int            `json:"num_kv_heads"`
+	MultiQuery            *bool           `json:"multi_query"`
+	NewDecoder            bool            `json:"new_decoder_architecture"`
+	LayerTypes            []string        `json:"layer_types"`
+	WindowPattern         *int            `json:"sliding_window_pattern"`
+	NumExperts            *int            `json:"num_experts"`
+	MoEIntermediateSize   int             `json:"moe_intermediate_size"`
+	DecoderSparseStep     *int            `json:"decoder_sparse_step"`
+	MLPOnlyLayers         []int           `json:"mlp_only_layers"`
+	SharedExperts         int             `json:"n_shared_experts"`
+	Dtype                 string          `json:"dtype"`
+	Architectures         []string        `json:"architectures"`
+	ModelType             string          `json:"model_type"`
+	NumHiddenLayers       int             `json:"num_hidden_layers"`
+	HiddenSize            int             `json:"hidden_size"`
+	NumAttentionHeads     int             `json:"num_attention_heads"`
+	NumKeyValueHeads      *int            `json:"num_key_value_heads"`
+	HeadDim               *int            `json:"head_dim"`
+	VHeadDim              *int            `json:"v_head_dim"`
+	QKNopeHeadDim         *int            `json:"qk_nope_head_dim"`
+	QKRopeHeadDim         *int            `json:"qk_rope_head_dim"`
+	KVLoraRank            *int            `json:"kv_lora_rank"`
+	SlidingWindow         *int            `json:"sliding_window"`
+	UseSlidingWindow      *bool           `json:"use_sliding_window"`
+	MaxWindowLayers       *int            `json:"max_window_layers"`
+	IntermediateSize      *int            `json:"intermediate_size"`
+	VocabSize             *int            `json:"vocab_size"`
+	TieWordEmbeddings     *bool           `json:"tie_word_embeddings"`
+	MaxPositionEmbeddings *int            `json:"max_position_embeddings"`
+	TorchDtype            string          `json:"torch_dtype"`
+	NumLocalExperts       *int            `json:"num_local_experts"`
+	NumRoutedExperts      *int            `json:"n_routed_experts"`
 }
 
 // Spec holds validated, normalized architecture dimensions derived from a
 // Hugging Face config.json file.
 type Spec struct {
+	Nested                bool
+	ExpertLayers          int
+	ExpertWidth           int
 	Name                  string
 	ModelType             string
 	AttentionType         AttentionType
@@ -90,6 +114,24 @@ func Parse(data []byte) (*Spec, error) {
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return nil, fmt.Errorf("invalid json: %w", err)
 	}
+	quantized := len(raw.Quantization) > 0 && string(raw.Quantization) != "null"
+	nested := raw.TextConfig != nil
+	if raw.IsEncoderDecoder {
+		return nil, fmt.Errorf("encoder-decoder caches are unsupported")
+	}
+	if nested {
+		outer := raw
+		raw = *raw.TextConfig
+		if len(outer.Architectures) > 0 {
+			raw.Architectures = outer.Architectures
+		}
+		if raw.TieWordEmbeddings == nil {
+			raw.TieWordEmbeddings = outer.TieWordEmbeddings
+		}
+	}
+	if err := raw.normalize(); err != nil {
+		return nil, err
+	}
 
 	if raw.NumHiddenLayers <= 0 {
 		return nil, fmt.Errorf("missing or invalid num_hidden_layers: %d", raw.NumHiddenLayers)
@@ -110,6 +152,7 @@ func Parse(data []byte) (*Spec, error) {
 	}
 
 	spec := &Spec{
+		Nested:                nested,
 		Name:                  name,
 		ModelType:             strings.TrimSpace(raw.ModelType),
 		NumHiddenLayers:       raw.NumHiddenLayers,
@@ -125,12 +168,14 @@ func Parse(data []byte) (*Spec, error) {
 		spec.TieWordEmbeddings = *raw.TieWordEmbeddings
 	}
 
-	if raw.NumLocalExperts != nil && *raw.NumLocalExperts > 1 {
-		spec.IsMoE = true
-		spec.ExpertCount = *raw.NumLocalExperts
-	} else if raw.NumRoutedExperts != nil && *raw.NumRoutedExperts > 1 {
-		spec.IsMoE = true
-		spec.ExpertCount = *raw.NumRoutedExperts
+	if nested {
+		spec.Warnings = append(spec.Warnings, "Using text_config for the decoder cache. Supply total model parameters and include any image or audio tokens in prompt_tokens. Encoder and projector working memory is excluded.")
+	}
+	if quantized || (len(raw.Quantization) > 0 && string(raw.Quantization) != "null") {
+		spec.Warnings = append(spec.Warnings, "Checkpoint includes quantization_config. Weight estimates use the selected uniform weight_dtype and exclude mixed precision and quantization metadata.")
+	}
+	if err := spec.populateExperts(&raw); err != nil {
+		return nil, err
 	}
 
 	if raw.KVLoraRank != nil && *raw.KVLoraRank > 0 {
@@ -143,7 +188,18 @@ func Parse(data []byte) (*Spec, error) {
 		}
 	}
 
-	populateSlidingWindow(spec, &raw)
+	if err := populateSlidingWindow(spec, &raw); err != nil {
+		return nil, err
+	}
+	// Prove the public integer KV products fit before callers use them.
+	if spec.AttentionType != AttentionMLA {
+		if spec.HeadDim > math.MaxInt-spec.VHeadDim || int64(spec.HeadDim+spec.VHeadDim) > math.MaxInt64/int64(spec.NumKeyValueHeads) {
+			return nil, fmt.Errorf("KV dimensions overflow")
+		}
+	}
+	if spec.KVElementsPerTokenPerLayer() > math.MaxInt64/int64(spec.NumHiddenLayers) {
+		return nil, fmt.Errorf("KV layer count overflows")
+	}
 
 	return spec, nil
 }
@@ -158,6 +214,9 @@ func populateMLA(spec *Spec, raw *RawConfig) error {
 	}
 	if raw.VHeadDim != nil && *raw.VHeadDim <= 0 {
 		return fmt.Errorf("invalid v_head_dim: %d", *raw.VHeadDim)
+	}
+	if max(kvLoraRank, derefInt(raw.QKNopeHeadDim)) > math.MaxInt-*raw.QKRopeHeadDim {
+		return fmt.Errorf("MLA dimensions overflow")
 	}
 
 	spec.AttentionType = AttentionMLA
@@ -234,24 +293,6 @@ func populateStandardAttention(spec *Spec, raw *RawConfig) error {
 	return nil
 }
 
-func populateSlidingWindow(spec *Spec, raw *RawConfig) {
-	if raw.UseSlidingWindow != nil && !*raw.UseSlidingWindow {
-		return
-	}
-	if raw.SlidingWindow == nil || *raw.SlidingWindow <= 0 {
-		return
-	}
-	spec.SlidingWindow = *raw.SlidingWindow
-	if raw.MaxWindowLayers != nil && *raw.MaxWindowLayers >= 0 {
-		maxLayers := *raw.MaxWindowLayers
-		if maxLayers > spec.NumHiddenLayers {
-			maxLayers = spec.NumHiddenLayers
-		}
-		spec.MaxWindowLayers = maxLayers
-		spec.HasMaxWindowLayers = true
-	}
-}
-
 // KVElementsPerTokenPerLayer returns the number of scalar elements stored in KV
 // cache per token per transformer layer.
 func (s *Spec) KVElementsPerTokenPerLayer() int64 {
@@ -279,49 +320,68 @@ func (s *Spec) FullAndSlidingLayers() (fullLayers int, slidingLayers int) {
 	return 0, s.NumHiddenLayers
 }
 
-// EstimateParamsBillions produces a coarse dense-transformer parameter estimate
-// in billions when params_b is not explicitly supplied. It returns ok=false when
-// key dimensions (vocab_size or intermediate_size) are missing.
+// EstimateParamsBillions counts resident parameters. In particular, sparse
+// routing reduces work per token, but does not unload the other experts.
 func (s *Spec) EstimateParamsBillions() (float64, bool, string) {
-	if s.IsMoE {
-		return 0, false, fmt.Sprintf("MoE config (%d experts); set params_b explicitly for accurate weight sizing", s.ExpertCount)
+	if s.Nested {
+		return 0, false, "nested text_config needs params_b for the entire model"
 	}
-	if s.VocabSize <= 0 || s.IntermediateSize <= 0 {
+	if s.IsMoE && (s.ExpertLayers == 0 || s.ExpertWidth <= 0) {
+		return 0, false, fmt.Sprintf("MoE config (%d experts) needs params_b for the entire model", s.ExpertCount)
+	}
+	if s.VocabSize <= 0 || (s.IntermediateSize <= 0 && s.ExpertLayers < s.NumHiddenLayers) {
 		return 0, false, "vocab_size or intermediate_size missing; set params_b explicitly"
 	}
-
-	h := int64(s.HiddenSize)
-	inter := int64(s.IntermediateSize)
-	layers := int64(s.NumHiddenLayers)
-
-	embedParams := int64(s.VocabSize) * h
+	// Convert before multiplying to avoid wrapping large integer products.
+	h, layers, inter := float64(s.HiddenSize), float64(s.NumHiddenLayers), float64(s.IntermediateSize)
+	heads, kv := float64(s.NumAttentionHeads), float64(s.NumKeyValueHeads)
+	d, v := float64(s.HeadDim), float64(s.VHeadDim)
+	embed := float64(s.VocabSize) * h
 	if !s.TieWordEmbeddings {
-		embedParams *= 2
+		embed *= 2
 	}
-
-	var attnPerLayer int64
+	attn := h * (heads + kv) * (d + v)
+	dense := 3 * h * inter
+	norm := (2*layers + 1) * h
+	note := "estimated from dense SwiGLU architecture dimensions"
 	if s.AttentionType == AttentionMLA {
-		qDim := int64(s.NumAttentionHeads) * int64(s.QKNopeHeadDim+s.QKRopeHeadDim)
-		vOutDim := int64(s.NumAttentionHeads) * int64(s.VHeadDim)
-		if vOutDim == 0 {
-			vOutDim = h
+		rank, rope, nope := float64(s.KVLoraRank), float64(s.QKRopeHeadDim), float64(s.QKNopeHeadDim)
+		out := heads * v
+		if out == 0 {
+			out = h
 		}
-		// Rough latent projection estimate for MLA without LoRA-Q metadata.
-		attnPerLayer = h*qDim + h*int64(s.KVLoraRank+s.QKRopeHeadDim) + int64(s.KVLoraRank)*int64(s.NumAttentionHeads*(s.QKNopeHeadDim+s.VHeadDim)) + vOutDim*h
-	} else {
-		qDim := int64(s.NumAttentionHeads) * int64(s.HeadDim)
-		kDim := int64(s.NumKeyValueHeads) * int64(s.HeadDim)
-		vDim := int64(s.NumKeyValueHeads) * int64(s.VHeadDim)
-		oDim := int64(s.NumAttentionHeads) * int64(s.VHeadDim)
-		attnPerLayer = h*qDim + h*kDim + h*vDim + oDim*h
+		attn = h*heads*(nope+rope) + h*(rank+rope) + rank*heads*(nope+v) + out*h
+		note = "estimated dense MLA projections without query compression"
 	}
-
-	// SwiGLU MLP (gate + up + down) used by Llama/Qwen-family decoders.
-	mlpPerLayer := 3 * h * inter
-	normParams := layers*2*h + h
-
-	total := float64(embedParams + layers*(attnPerLayer+mlpPerLayer) + normParams)
-	return total / 1e9, true, "estimated from dense SwiGLU architecture dimensions; set params_b for exact weights"
+	switch s.ModelType {
+	case "gpt2":
+		if s.MaxPositionEmbeddings <= 0 {
+			return 0, false, "GPT-2 needs n_positions or explicit params_b"
+		}
+		embed += h * float64(s.MaxPositionEmbeddings)
+		// QKV and output biases, two affine layer norms and two MLP biases.
+		attn += 4 * h
+		dense = 2*h*inter + inter + h
+		norm = (4*layers + 2) * h
+		note = "estimated GPT-2 embeddings, positions, projections, biases and layer norms"
+	case "falcon":
+		dense = 2 * h * inter
+		norm = (layers + 1) * 2 * h
+		note = "estimated Falcon two-projection MLP with one affine norm per block"
+	case "qwen3", "qwen3_moe":
+		norm += layers * 2 * d
+	}
+	expertLayers := float64(s.ExpertLayers)
+	mlp := (layers - expertLayers) * dense
+	if s.IsMoE {
+		mlp += expertLayers * float64(s.ExpertCount) * h * (3*float64(s.ExpertWidth) + 1)
+		note = fmt.Sprintf("estimated all %d resident experts and router in each of %d MoE layers", s.ExpertCount, s.ExpertLayers)
+	}
+	total := embed + layers*attn + norm + mlp
+	if total <= 0 || total >= float64(math.MaxInt64) {
+		return 0, false, "parameter estimate outside supported range"
+	}
+	return total / 1e9, true, note
 }
 
 func derefInt(p *int) int {

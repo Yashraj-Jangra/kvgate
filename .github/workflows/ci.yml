@@ -3,12 +3,30 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
 
 permissions:
   contents: read
 
 jobs:
+  compatibility:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: go test -count=1 ./...
+      - run: go build -o kvgate.exe ./cmd/kvgate
+      - run: ./kvgate.exe list --format json
+      - run: ./kvgate.exe check --config examples/kvgate.yaml
+      - run: echo q | ./kvgate.exe tui
+
   test:
     runs-on: ubuntu-latest
     steps:
@@ -36,3 +54,65 @@ jobs:
           ./kvgate diff --base-config examples/kvgate.yaml --head-model testdata/llama2-7b-mha.json --format table
           RC=$?
           test "$RC" -eq 1
+
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm64,arm
+      - uses: docker/setup-buildx-action@v4
+      - name: Validate Compose and test each Linux image
+        run: |
+          docker compose config -q
+          for platform in linux/amd64 linux/arm64 linux/arm/v7; do
+            docker buildx build --platform "$platform" --load -t kvgate:ci .
+            bash .github/scripts/test-image.sh kvgate:ci "$platform"
+          done
+
+  publish:
+    needs: [test, compatibility, containers]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/metadata-action@v6
+        id: meta
+        with:
+          images: ghcr.io/${{ github.repository }}
+          flavor: latest=false
+          tags: |
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=ref,event=tag
+            type=sha,format=long
+      - uses: docker/build-push-action@v7
+        id: image
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64,linux/arm/v7
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+      - name: Verify registry pulls by published digest
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}@$DIGEST"
+          for platform in linux/amd64 linux/arm64 linux/arm/v7; do
+            docker pull --platform "$platform" "$image"
+          done
+          echo "Verified \`$image\` for AMD64, ARM64 and ARMv7" >> "$GITHUB_STEP_SUMMARY"

@@ -5,12 +5,13 @@
 ## Package layout
 
 ```text
-cmd/kvgate/        CLI entrypoint (init, check, diff, version) and exit codes
+cmd/kvgate/        CLI entrypoint (init, check, diff, list, web, tui, version) and exit codes
 internal/config/   Strict YAML parsing (KnownFields), defaults, bounds checks
 internal/model/    HF config.json parsing (MHA, GQA, MQA, MLA, sliding window)
 internal/tokens/   Offline prompt/tool-schema token heuristic + exact override
 internal/budget/   GPU presets, memory math, KVG001-KVG006 rules, diff engine
 internal/report/   table, json, markdown, and SARIF 2.1.0 formatters
+internal/planner/  Interactive scenarios, comparisons, terminal dashboard and embedded web UI
 ```
 
 ## Memory sizing formulas
@@ -28,9 +29,9 @@ weight_bytes = params_b * 1e9 * bytes_per_weight_param
 | `fp32` | `4.0` |
 | `fp16`, `bf16` | `2.0` |
 | `fp8`, `int8` | `1.0` |
-| `int4` | `0.5` (raw; group scale/zero-point metadata adds ~5-15% in practice) |
+| `int4` | `0.5` (raw, excluding group scales, zero points and unquantized layers) |
 
-If `params_b` is omitted, `internal/model` estimates dense SwiGLU decoder parameter count from `vocab_size`, `hidden_size`, `intermediate_size`, `num_hidden_layers`, attention dims, and `tie_word_embeddings`. MoE configs (`num_local_experts > 1` or `n_routed_experts > 1`) require explicit `params_b` in v0.1.
+If `params_b` is omitted, `internal/model` uses a dense gated decoder approximation with family-specific handling for GPT-2, Falcon, Qwen3 and Mixtral. For each routed layer the expert and router term is `expert_count * hidden_size * (3 * expert_width + 1)`. All resident experts count. Other MoE layouts and nested text decoders require a total parameter override. See the [compatibility matrix](compatibility.md).
 
 ### 2. KV cache per token & sequence
 
@@ -41,14 +42,17 @@ Elements stored per token per layer depend on the attention layout:
 
 ```text
 effective_seq_len = max(max_model_len, prompt_tokens + output_tokens)
+remaining_user_tokens = max(0, max_model_len - prompt_tokens - output_tokens)
 rounded_seq_len   = ceil(effective_seq_len / block_size) * block_size
 kv_bytes_per_seq  = (full_layers * rounded_seq_len + sliding_layers * rounded_window)
                     * kv_elements_per_token_per_layer
-                    * bytes_per_kv_elem
+                    * bytes_per_kv_elem * kv_replication
 kv_total_bytes    = kv_bytes_per_seq * concurrency
 ```
 
-When `sliding_window` is active (`use_sliding_window` not `false`), `max_window_layers` keeps that many layers at full sequence length and caps the remaining layers at `sliding_window` (rounded up to `block_size`).
+For sliding layers, round `min(effective_seq_len, sliding_window)` up to a block. Explicit `layer_types` take priority over window patterns and `max_window_layers`. The latter is treated as a count of full layers. Set `full_kv_cache: true` to reserve the full sequence across all layers.
+
+With `tensor_parallel: true`, all devices form one group. Attention heads must split evenly across devices. KV heads must divide evenly or replicate evenly. Use `kv_replication = max(1, gpu_count / kv_heads)` with integer division and one logical KV head for compressed MLA. The default multiplier is one. All KV figures are aggregate sizes across devices.
 
 ### 3. Overhead buffer & peak VRAM
 
@@ -64,6 +68,14 @@ max_safe_conc  = floor((total_vram_bytes - weight_bytes - overhead_bytes) / kv_b
 ### 4. Prompt token estimation
 
 When `prompt_tokens` is omitted, `internal/tokens` runs a deterministic offline heuristic based on words, digits, punctuation, newlines, and UTF-8 bytes. Output always marks heuristic counts as estimated.
+
+## Interactive planning
+
+The `web` and `tui` commands load inputs once at startup. They use the same `budget.Evaluate` and `budget.Diff` functions as the CLI. Without a config, the demo uses the bundled Llama 3 fixture, 8,192 tokens, a 1,024-token output reserve and 16 requests on one H100. The DeepSeek example supplies 671 billion parameters. Switching models resets the parameter override and context to the selected example's settings.
+
+The forecast varies only concurrency. Its slope is the evaluated KV memory per request, and the intercept is weight memory plus overhead. A prompt that stays inside the reserved context can reduce available input without changing peak VRAM.
+
+The fit suggestion searches for the greatest lower positive concurrency that passes all active gates. For fixed inputs, each rule is constant or becomes stricter as concurrency increases, so binary search suffices. A pinned baseline also applies the delta threshold. A failed prompt cap, for example, cannot be corrected by reducing concurrency.
 
 ## Gate rules & exit codes
 
@@ -81,6 +93,6 @@ Exit codes: `0` pass, `1` gate violation (`KVG001`-`KVG006`), `2` CLI/IO/parse/v
 ## Known v0.1 limitations
 
 - Prefix caching, eviction policies, and dynamic batching queues are not modeled yet.
-- Multi-GPU `gpu_count > 1` assumes ideal VRAM pooling without tensor-parallel communication buffers or replicated norms/embeddings.
+- Multi-GPU estimates assume evenly distributed weights. Include communication buffers and replicated weight memory in the aggregate overhead.
 - Quantization group-scale metadata for `int4` is noted as a warning rather than added automatically.
 - `model_config` and `prompt_file` must be local files (no network fetches).

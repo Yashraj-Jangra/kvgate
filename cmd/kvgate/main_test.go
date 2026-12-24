@@ -9,6 +9,55 @@ import (
 	"testing"
 )
 
+func TestWebOrigins(t *testing.T) {
+	for raw, want := range map[string]string{
+		"https://Planner.Example:443/": "https://planner.example",
+		"http://127.0.0.1:9000":        "http://127.0.0.1:9000",
+		"http://[::1]:80/":             "http://[::1]",
+	} {
+		got, err := webOrigin(raw)
+		if err != nil || got.String() != want {
+			t.Errorf("origin %q: got %v, %v", raw, got, err)
+		}
+	}
+	for _, raw := range []string{"*", "https://*.example", "ftp://example", "example:80", "https://user@example", "https://example/a", "https://example?query", "https://example/#fragment", "http://example:65536", "http://example:0"} {
+		if _, err := webOrigin(raw); err == nil {
+			t.Errorf("accepted invalid origin %q", raw)
+		}
+	}
+	t.Setenv("KVGATE_ORIGIN", "https://bad.example/path")
+	for _, args := range [][]string{{"web"}, {"web", "--bind", "bad"}, {"web", "--port", "-1"}, {"tui", "--origin", "https://example"}} {
+		var output bytes.Buffer
+		if code := run(args, &output, &output); code != exitError {
+			t.Errorf("%v: exit %d, %s", args, code, output.String())
+		}
+	}
+}
+
+func TestPlannerInputs(t *testing.T) {
+	model := filepath.Join("..", "..", "testdata", "gemma3-4b.json")
+	for _, tc := range []struct {
+		args []string
+		code int
+		want string
+	}{
+		{[]string{"--model-config", model}, 2, "params_b"},
+		{[]string{"--model-config", model, "--params-b", "4.3"}, 0, "Windowed 29"},
+		{[]string{"--model-config", model, "--config", "sample.yaml"}, 2, "either"},
+		{[]string{"--params-b", "3"}, 2, "requires"},
+	} {
+		var output bytes.Buffer
+		code := runPlanner("tui", tc.args, strings.NewReader("q\n"), &output, &output)
+		if code != tc.code || !strings.Contains(output.String(), tc.want) {
+			t.Errorf("%v: exit %d, %s", tc.args, code, output.String())
+		}
+	}
+	var out bytes.Buffer
+	if code := run([]string{"list", "--format", "json"}, &out, &out); code != 0 || !json.Valid(out.Bytes()) || !strings.Contains(out.String(), "mi300x-192gb") {
+		t.Errorf("list: %s", out.String())
+	}
+}
+
 func TestInitAndCheckExitCodes(t *testing.T) {
 	dir := t.TempDir()
 	cfgPath := filepath.Join(dir, "kvgate.yaml")

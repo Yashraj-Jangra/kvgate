@@ -1,15 +1,76 @@
-# kvgate
+<h1><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="internal/planner/web/kvgate-dark.svg">
+  <img src="internal/planner/web/kvgate.svg" alt="kvgate" width="255" height="64">
+</picture></h1>
 
 [![CI](https://github.com/Yashraj-Jangra/kvgate/actions/workflows/ci.yml/badge.svg)](https://github.com/Yashraj-Jangra/kvgate/actions/workflows/ci.yml)
 
-CPU-only, offline-first CI/CD regression gate for LLM VRAM and KV-cache budgets. Runs on standard CI runners in under 2 seconds and fails pull requests before a model swap, quantization change, `max_model_len` bump, or system-prompt expansion exceeds a target GPU budget.
+CPU-only, offline-first planner and CI gate for LLM VRAM and KV-cache budgets. Estimate memory before deployment and check whether changes to your model, precision, context or prompts exceed configured limits.
 
-**Docs:** [Architecture & Formulas](docs/architecture.md) | [Roadmap](docs/roadmap.md) | [Project Brief](PROJECT_BRIEF.md) | [Contributing](CONTRIBUTING.md) | [Changelog](CHANGELOG.md) | [Security](SECURITY.md)
+**Docs:** [Architecture & Formulas](docs/architecture.md) | [Engineering & Release Plan](docs/run-plan.md) | [Roadmap](docs/roadmap.md) | [Project Brief](PROJECT_BRIEF.md) | [Contributing](CONTRIBUTING.md) | [Changelog](CHANGELOG.md) | [Security](SECURITY.md)
+
+## Run with Docker
+
+The Linux image includes the Byte web UI, terminal dashboard and CLI. Docker selects AMD64, ARM64 or ARMv7 automatically. After the [CI workflow](.github/workflows/ci.yml) publishes the package and grants pull access, run
+
+```sh
+docker pull ghcr.io/yashraj-jangra/kvgate:latest
+docker run -d --name kvgate --restart unless-stopped --read-only -p 127.0.0.1:8787:8787 ghcr.io/yashraj-jangra/kvgate:latest
+```
+
+Open [the planner](http://127.0.0.1:8787/). From a checkout, `docker compose up -d` runs the same image with restricted privileges. Before the first publication, build locally with `docker build -t kvgate:local .` and use `kvgate:local` in place of the registry image.
+
+See the [Docker hosting guide](docs/docker.md) for a domain with HTTPS, custom ports, mounted models, CLI and TUI usage, upgrades and first-time GHCR setup. The planner has no built-in sign-in. Keep it on loopback or put it behind an authenticated proxy.
+
+## Interactive planners
+
+Explore a workload locally with the same memory estimates and gate rules as the CLI. Both interfaces include 13 example models and 20 device budgets. See [compatibility, data sources and limits](docs/compatibility.md). No frontend build, GPU or external service is required.
+
+```powershell
+go build -o kvgate.exe ./cmd/kvgate
+.\kvgate.exe list
+.\kvgate.exe web
+```
+
+Open [the planner](http://127.0.0.1:8787/) at the address printed in the terminal. Stop it with Ctrl+C. Use `web --port 0` to pick an available port. To work from your own local model and prompt, start either interface with `--config path/to/kvgate.yaml`.
+
+The planner follows your system theme by default. Use the sun, moon or monitor in the header to choose **Light**, **Dark** or **System**. The browser remembers your choice for that local address when storage is available. Changing themes preserves the workload and any pinned baseline.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/planner-dark.png">
+  <img src="docs/planner.png" alt="Memory planner showing estimated VRAM use and the concurrency forecast for the bundled Llama 3 example">
+</picture>
+
+- **Planner** shows weight, KV and overhead estimates. Click the forecast to try a new request count. Advanced settings include exact prompt tokens, output reserve, custom buffers and gate thresholds.
+- **Compare** filters NVIDIA, AMD and Intel budgets by vendor and pass status. Apply a device or weight format to try it. Max concurrency uses physical capacity. The gate also checks configured thresholds.
+- **Pin baseline** saves the current settings for comparison until reset or reload. If fewer requests can satisfy all checks, **Fit within limits** finds the highest request count that passes.
+- **Export plan** downloads a ZIP containing YAML, JSON and Markdown reports, a diff when pinned and the bundled inputs in use. Extract to a new folder and run `kvgate check --config kvgate.yaml`. For local inputs, preserve the YAML's original relative paths. Local model and prompt files stay on disk. Review reported paths before sharing.
+
+For a local Hugging Face model, skip the YAML setup and start with `kvgate web --model-config ./config.json`. This uses the model's declared context and one request. For a nested or unsupported weight layout add `--params-b` with the total resident parameter count. Use YAML to supply missing context limits. Both interfaces support these options.
+
+### Terminal dashboard
+
+```powershell
+.\kvgate.exe tui --config examples/kvgate.yaml
+```
+
+Type one command per line and press Enter. Try `pin`, `gpu l4-24gb`, `fit`, then `restore`. The dashboard redraws after each change.
+
+| Task | Commands |
+| --- | --- |
+| Compare options | `models`, `gpus`, `precision` |
+| Set hardware or precision | `model 2`, `gpu a100-40gb`, `count 2`, `vram 32`, `weights int4`, `kv fp8` |
+| Adjust workload | `context 4096`, `requests 8`, `+`, `-`, `output 512`, `prompt 128`, `prompt auto` |
+| Model KV allocation | `tp on`, `tp off`, `fullkv on`, `fullkv off` |
+| Explore and inspect | `pin`, `restore`, `unpin`, `fit`, `reset`, `notes`, `yaml`, `help`, `plan` |
+| Exit | `q` returns 0 for a passing plan or 1 for a failing plan, including any pinned regression check. Startup and I/O errors return 2. |
+
+Edits are in memory. The TUI prints YAML without writing files. The native web planner binds to IPv4 loopback by default. Model estimates are static, and the planner does not probe installed hardware or check whether a particular inference engine supports a precision.
 
 ## Quick start
 
 ```powershell
-# Build from source (Go 1.27+, only external dep: gopkg.in/yaml.v3)
+# Build from source (Go 1.25+, only external dep: gopkg.in/yaml.v3)
 go build -o kvgate.exe ./cmd/kvgate
 
 # Write a starter config
@@ -33,17 +94,17 @@ kvgate check: PASS
   Weights         14.96 GiB (8.03B params [estimated] @ bf16)
   GPU Budget      80.00 GiB (h100-80gb x1)
   Sequence        eff=8192 rounded=8192 (max_model_len=8192, block_size=16)
-  Prompt          58 tokens (est., KV/seq=8.0 MiB, remaining=8134)
+  Prompt          58 tokens (est., KV/seq=8.0 MiB, remaining=7110)
   KV Cache        128.0 KiB/tok | 1024.0 MiB/seq | 16.00 GiB @ conc=16 (bf16)
   Overhead Buffer 2.50 GiB (fixed 2.50 GiB + 0.0% VRAM)
   Peak VRAM       33.46 / 80.00 GiB (41.8% used, headroom +46.54 GiB)
   Max Concurrency 62 sequences
 
 Assumptions:
-  - GPU preset h100-80gb: nominal 80 GiB HBM3 (usable ~79.6 GiB after ECC).
-  - Parameter count: 8.03B (estimated from dense SwiGLU architecture dimensions; set params_b for exact weights).
+  - GPU preset h100-80gb: NVIDIA H100, nominal 80 GiB budget (HBM3). Set vram_gb for measured usable capacity.
+  - Parameter count: 8.03B (estimated from dense SwiGLU architecture dimensions).
   - Units: binary GiB (1 GiB = 1024^3 bytes), matching PyTorch/vLLM reporting.
-  - Overhead buffer (2.50 GiB fixed + 0.0% of VRAM = 2.50 GiB) is a rough estimate for CUDA context, activations, and allocator fragmentation.
+  - Overhead buffer (2.50 GiB fixed + 0.0% of VRAM = 2.50 GiB) is a rough estimate for device context, activations, and allocator fragmentation.
   - KV cache rounds effective sequence length (8192 -> 8192) up to engine block_size=16; prefix caching/eviction is not modeled.
   - Prompt tokens (58): estimated (offline heuristic: word/digit/punct/utf8-byte; not tokenizer-exact).
 ```
@@ -72,6 +133,9 @@ Violations:
 
 ## Subcommands & flags
 
+- `kvgate list [--format table|json]` — lists device IDs and example models.
+- `kvgate web [--config path | --model-config path [--params-b n]] [--port 8787] [--bind 127.0.0.1] [--origin URL]` starts the web planner. See [hosting](docs/docker.md) for container and proxy settings.
+- `kvgate tui [--config path | --model-config path [--params-b n]]` — opens the terminal dashboard.
 - `kvgate init [--output kvgate.yaml] [--force]` — writes a starter config file.
 - `kvgate check [--config kvgate.yaml] [--model-config path] [--prompt path] [--format table|json|markdown|sarif]`
 - `kvgate diff [--base-config path] [--head-config path] [--base-model path] [--head-model path] [--base-prompt path] [--head-prompt path] [--format table|json|markdown|sarif]`
@@ -84,9 +148,11 @@ Relative `model_config` and `prompt_file` paths resolve relative to the director
 
 | Key | Default | Description |
 | --- | --- | --- |
-| `gpu` | `h100-80gb` | Preset: `h100-80gb`, `a100-80gb`, `a100-40gb`, `l40s-48gb`, `l4-24gb`, `rtx4090-24gb` |
+| `gpu` | `h100-80gb` | Use a preset ID from `kvgate list` |
 | `vram_gb` | unset | Optional per-GPU VRAM override in binary GiB (`1024^3` bytes) |
 | `gpu_count` | `1` | Pooled GPU count (ideal sharding assumed) |
+| `tensor_parallel` | `false` | Treat all devices as one tensor-parallel group and include replicated KV heads |
+| `full_kv_cache` | `false` | Reserve full context on every layer even if sliding attention is enabled |
 | `model_config` | `""` | Path to Hugging Face `config.json` (required via YAML or CLI override) |
 | `params_b` | unset | Explicit parameter count in billions (recommended for MoE models) |
 | `weight_dtype` | `bf16` | `fp32`, `fp16`, `bf16`, `fp8`, `int8`, `int4` |
@@ -144,7 +210,7 @@ Supported SARIF 2.1.0 rules: `KVG001` (budget overflow), `KVG002` (`max_vram_pct
 - Overhead buffers are rough configurable estimates, not runtime CUDA measurements.
 - Token counts from `--prompt` / `prompt_file` use a deterministic offline word/digit/punctuation/UTF-8-byte heuristic and are labeled as estimates unless `prompt_tokens` is provided.
 - `int4` weight sizing uses raw `0.5` bytes/parameter without modeling quantization group scale metadata.
-- Parameter counts estimated from `config.json` assume dense SwiGLU decoders; set `params_b` for MoE models.
+- Weight estimates include model-specific GPT-2, Falcon, Qwen3 and Mixtral calculations. Supply `params_b` for nested text configs and other MoE layouts.
 
 ## License
 

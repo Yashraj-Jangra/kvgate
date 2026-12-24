@@ -33,12 +33,16 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 
 	switch args[0] {
+	case "list":
+		return runList(args[1:], stdout, stderr)
 	case "init":
 		return runInit(args[1:], stdout, stderr)
 	case "check":
 		return runCheck(args[1:], stdout, stderr)
 	case "diff":
 		return runDiff(args[1:], stdout, stderr)
+	case "web", "tui":
+		return runPlanner(args[0], args[1:], os.Stdin, stdout, stderr)
 	case "version", "--version", "-v":
 		fmt.Fprintf(stdout, "kvgate %s\n", cliVersion)
 		return exitPass
@@ -56,6 +60,10 @@ func printUsage(w io.Writer) {
 	fmt.Fprintf(w, `kvgate %s - offline LLM VRAM and KV-cache budget gate
 
 Usage:
+  kvgate list   [--format table|json]
+  kvgate web    [--config kvgate.yaml | --model-config path [--params-b n]] [--port 8787]
+                [--bind 127.0.0.1] [--origin https://planner.example.com]
+  kvgate tui    [--config kvgate.yaml | --model-config path [--params-b n]]
   kvgate init   [--output kvgate.yaml] [--force]
   kvgate check  [--config kvgate.yaml] [--model-config path] [--prompt path] [--format table|json|markdown|sarif]
   kvgate diff   [--base-config path] [--head-config path] [--base-model path] [--head-model path]

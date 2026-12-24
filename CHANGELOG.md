@@ -4,6 +4,18 @@ All notable changes to `kvgate` will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+- Added a non-root Docker image, Compose deployment and GitHub Actions builds for Linux AMD64, ARM64 and ARMv7. The web planner supports a fixed external origin behind a reverse proxy and a health endpoint.
+- Added a catalog of model fixtures and hardware budgets via `kvgate list --format json`, vendor and pass filters, and direct model input in both planners.
+- Added mixed attention and nested text decoder parsing, GPT-2 and Falcon sizing, Qwen3 MoE and Mixtral weight estimates, optional tensor-parallel KV replication and full-context KV reservation.
+- Added Windows, Linux and macOS CI coverage and lowered the minimum Go version to 1.25.
+
+- Added local web and terminal planners with GPU and weight comparisons, pinned baselines, and a concurrency adjustment that respects gate thresholds.
+- Added a browser forecast and downloadable YAML, fixture inputs and reports.
+- Rejected non-finite configuration values, extra YAML documents, invalid zero counts and sequence arithmetic overflow.
+- Corrected `remaining_user_tokens` to reserve output tokens and include zero in JSON.
+
 ## [0.1.0] - 2026-12-24
 
 Initial public MVP release of `kvgate`.

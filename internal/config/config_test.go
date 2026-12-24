@@ -24,6 +24,12 @@ func TestParseErrors(t *testing.T) {
 		yaml string
 	}{
 		{"unknown field", "gpu: h100-80gb\nbogus_key: 1\n"},
+		{"zero concurrency", "concurrency: 0"},
+		{"zero block", "block_size: 0"},
+		{"zero GPUs", "gpu_count: 0"},
+		{"NaN", "vram_gb: .nan"},
+		{"infinite threshold", "max_vram_delta_pct: .inf"},
+		{"extra document", "gpu_count: 1\n---\nvram_gb: 1"},
 		{"bad vram_gb", "vram_gb: -10\n"},
 		{"bad gpu_count", "gpu_count: -1\n"},
 		{"bad block_size", "block_size: -4\n"},

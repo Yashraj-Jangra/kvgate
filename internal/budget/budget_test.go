@@ -13,6 +13,23 @@ import (
 func floatPtr(v float64) *float64 { return &v }
 func intPtr(v int) *int           { return &v }
 
+func TestInvalidSequenceArithmetic(t *testing.T) {
+	spec, err := model.LoadFile(filepath.Join("..", "..", "testdata", "llama3-8b.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := &config.Config{MaxModelLen: math.MaxInt}
+	cfg.ApplyDefaults()
+	if _, err := Evaluate(cfg, spec, tokens.Estimate{}); err == nil {
+		t.Error("accepted block rounding overflow")
+	}
+	cfg.MaxModelLen = 8192
+	cfg.OutputTokens = 1
+	if _, err := Evaluate(cfg, spec, tokens.Estimate{Tokens: math.MaxInt}); err == nil {
+		t.Error("accepted token overflow")
+	}
+}
+
 func TestBlockRound(t *testing.T) {
 	cases := []struct {
 		tokens, block, want int

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="kvgate Byte icon">
+<rect width="64" height="64" rx="13" fill="#1339EF"/>
+<g transform="translate(8 8) scale(.75)">
+<g fill="#FFFFFF">
+<path d="M12 19h40v6h6v6h5v17h-6v6h-8v7H38v-7H26v7H15v-7H7v-6H1V31h5v-6h6Z"/><path fill="#102064" d="M19 32h8v9h-8zM37 32h8v9h-8z"/><path fill="#BBFD54" d="M26 3h12v9h-4v7h-4v-7h-4z"/>
+</g>
+</g>
+</svg>

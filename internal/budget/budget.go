@@ -19,17 +19,34 @@ const (
 // GPUPreset defines a named GPU VRAM budget in binary GiB.
 type GPUPreset struct {
 	Name    string
+	Label   string
 	VRAMGiB float64
 	Note    string
 }
 
-var gpuPresets = map[string]GPUPreset{
-	"h100-80gb":    {Name: "h100-80gb", VRAMGiB: 80, Note: "nominal 80 GiB HBM3 (usable ~79.6 GiB after ECC)"},
-	"a100-80gb":    {Name: "a100-80gb", VRAMGiB: 80, Note: "nominal 80 GiB HBM2e"},
-	"a100-40gb":    {Name: "a100-40gb", VRAMGiB: 40, Note: "nominal 40 GiB HBM2"},
-	"l40s-48gb":    {Name: "l40s-48gb", VRAMGiB: 48, Note: "nominal 48 GiB GDDR6"},
-	"l4-24gb":      {Name: "l4-24gb", VRAMGiB: 24, Note: "nominal 24 GiB GDDR6 (usable ~22.5 GiB)"},
-	"rtx4090-24gb": {Name: "rtx4090-24gb", VRAMGiB: 24, Note: "nominal 24 GiB GDDR6X"},
+// Product labels and nominal planning budgets. Sources and units are in
+// docs/compatibility.md. Use vram_gb to supply measured usable capacity.
+var gpuPresets = []GPUPreset{
+	{"h100-80gb", "NVIDIA H100", 80, "HBM3"},
+	{"h200-141gb", "NVIDIA H200", 141, "HBM3e"},
+	{"a100-80gb", "NVIDIA A100", 80, "HBM2e"},
+	{"a100-40gb", "NVIDIA A100", 40, "HBM2"},
+	{"l40s-48gb", "NVIDIA L40S", 48, "GDDR6"},
+	{"l4-24gb", "NVIDIA L4", 24, "GDDR6"},
+	{"t4-16gb", "NVIDIA T4", 16, "GDDR6"},
+	{"rtx3060-12gb", "NVIDIA RTX 3060", 12, "GDDR6"},
+	{"rtx3090-24gb", "NVIDIA RTX 3090", 24, "GDDR6X"},
+	{"rtx4060-8gb", "NVIDIA RTX 4060", 8, "GDDR6"},
+	{"rtx4090-24gb", "NVIDIA RTX 4090", 24, "GDDR6X"},
+	{"rtx5070-12gb", "NVIDIA RTX 5070", 12, "GDDR7"},
+	{"rtx5080-16gb", "NVIDIA RTX 5080", 16, "GDDR7"},
+	{"rtx5090-32gb", "NVIDIA RTX 5090", 32, "GDDR7"},
+	{"rtxpro6000-96gb", "NVIDIA RTX PRO 6000", 96, "Blackwell Server Edition GDDR7"},
+	{"mi300x-192gb", "AMD MI300X", 192, "HBM3"},
+	{"mi325x-256gb", "AMD MI325X", 256, "HBM3e"},
+	{"mi350x-288gb", "AMD MI350X", 288, "HBM3e"},
+	{"mi355x-288gb", "AMD MI355X", 288, "HBM3e"},
+	{"gaudi3-128gb", "Intel Gaudi 3", 128, "HBM"},
 }
 
 var weightDtypeBytes = map[string]float64{
@@ -60,8 +77,13 @@ func ListPresets() []GPUPreset {
 
 // LookupPreset resolves a named GPU preset case-insensitively.
 func LookupPreset(name string) (GPUPreset, bool) {
-	p, ok := gpuPresets[strings.ToLower(strings.TrimSpace(name))]
-	return p, ok
+	name = strings.ToLower(strings.TrimSpace(name))
+	for _, p := range gpuPresets {
+		if name == p.Name {
+			return p, true
+		}
+	}
+	return GPUPreset{}, false
 }
 
 // NormalizeDtype canonicalizes common Hugging Face / PyTorch dtype aliases.
@@ -93,44 +115,50 @@ type Finding struct {
 // Result contains the full deterministic VRAM breakdown and gate verdict for a
 // single configuration.
 type Result struct {
-	ModelName        string          `json:"model_name"`
-	ModelType        string          `json:"model_type,omitempty"`
-	AttentionType    string          `json:"attention_type"`
-	NumLayers        int             `json:"num_layers"`
-	NumKVHeads       int             `json:"num_kv_heads"`
-	HeadDim          int             `json:"head_dim"`
-	SlidingWindow    int             `json:"sliding_window,omitempty"`
-	GPULabel         string          `json:"gpu_label"`
-	GPUCount         int             `json:"gpu_count"`
-	TotalVRAMGiB     float64         `json:"total_vram_gib"`
-	ParamsB          float64         `json:"params_b"`
-	ParamsEstimated  bool            `json:"params_estimated"`
-	WeightDtype      string          `json:"weight_dtype"`
-	KVDtype          string          `json:"kv_dtype"`
-	WeightGiB        float64         `json:"weight_gib"`
-	KVPerTokenKiB    float64         `json:"kv_per_token_kib"`
-	KVPerSeqMiB      float64         `json:"kv_per_seq_mib"`
-	KVPerSeqGiB      float64         `json:"kv_per_seq_gib"`
-	KVTotalGiB       float64         `json:"kv_total_gib"`
-	PromptKVPerSeqMiB float64        `json:"prompt_kv_per_seq_mib,omitempty"`
-	OverheadGiB      float64         `json:"overhead_gib"`
-	OverheadFixedGiB float64         `json:"overhead_fixed_gib"`
-	OverheadPct      float64         `json:"overhead_pct"`
-	PeakVRAMGiB      float64         `json:"peak_vram_gib"`
-	HeadroomGiB      float64         `json:"headroom_gib"`
-	VRAMUsedPct      float64         `json:"vram_used_pct"`
-	MaxModelLen      int             `json:"max_model_len"`
-	OutputTokens     int             `json:"output_tokens,omitempty"`
-	EffectiveSeqLen  int             `json:"effective_seq_len"`
-	RoundedSeqLen    int             `json:"rounded_seq_len"`
-	BlockSize        int             `json:"block_size"`
-	Concurrency      int             `json:"concurrency"`
-	MaxSafeConcurr   int             `json:"max_safe_concurrency"`
-	Prompt           tokens.Estimate `json:"prompt"`
-	RemainingTokens  int             `json:"remaining_user_tokens,omitempty"`
-	Passed           bool            `json:"passed"`
-	Findings         []Finding       `json:"findings,omitempty"`
-	Assumptions      []string        `json:"assumptions"`
+	ModelName         string          `json:"model_name"`
+	ModelType         string          `json:"model_type,omitempty"`
+	AttentionType     string          `json:"attention_type"`
+	NumLayers         int             `json:"num_layers"`
+	NumKVHeads        int             `json:"num_kv_heads"`
+	HeadDim           int             `json:"head_dim"`
+	SlidingWindow     int             `json:"sliding_window,omitempty"`
+	FullLayers        int             `json:"full_layers"`
+	SlidingLayers     int             `json:"sliding_layers"`
+	TensorParallel    bool            `json:"tensor_parallel"`
+	KVReplication     int             `json:"kv_replication"`
+	ExpertCount       int             `json:"expert_count,omitempty"`
+	ExpertLayers      int             `json:"expert_layers,omitempty"`
+	GPULabel          string          `json:"gpu_label"`
+	GPUCount          int             `json:"gpu_count"`
+	TotalVRAMGiB      float64         `json:"total_vram_gib"`
+	ParamsB           float64         `json:"params_b"`
+	ParamsEstimated   bool            `json:"params_estimated"`
+	WeightDtype       string          `json:"weight_dtype"`
+	KVDtype           string          `json:"kv_dtype"`
+	WeightGiB         float64         `json:"weight_gib"`
+	KVPerTokenKiB     float64         `json:"kv_per_token_kib"`
+	KVPerSeqMiB       float64         `json:"kv_per_seq_mib"`
+	KVPerSeqGiB       float64         `json:"kv_per_seq_gib"`
+	KVTotalGiB        float64         `json:"kv_total_gib"`
+	PromptKVPerSeqMiB float64         `json:"prompt_kv_per_seq_mib,omitempty"`
+	OverheadGiB       float64         `json:"overhead_gib"`
+	OverheadFixedGiB  float64         `json:"overhead_fixed_gib"`
+	OverheadPct       float64         `json:"overhead_pct"`
+	PeakVRAMGiB       float64         `json:"peak_vram_gib"`
+	HeadroomGiB       float64         `json:"headroom_gib"`
+	VRAMUsedPct       float64         `json:"vram_used_pct"`
+	MaxModelLen       int             `json:"max_model_len"`
+	OutputTokens      int             `json:"output_tokens,omitempty"`
+	EffectiveSeqLen   int             `json:"effective_seq_len"`
+	RoundedSeqLen     int             `json:"rounded_seq_len"`
+	BlockSize         int             `json:"block_size"`
+	Concurrency       int             `json:"concurrency"`
+	MaxSafeConcurr    int             `json:"max_safe_concurrency"`
+	Prompt            tokens.Estimate `json:"prompt"`
+	RemainingTokens   int             `json:"remaining_user_tokens"`
+	Passed            bool            `json:"passed"`
+	Findings          []Finding       `json:"findings,omitempty"`
+	Assumptions       []string        `json:"assumptions"`
 }
 
 // DiffResult compares a base budget evaluation against a head evaluation.
@@ -174,11 +202,17 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}
+	if cfg.OverheadGB == nil || cfg.OverheadPct == nil {
+		return nil, fmt.Errorf("missing overhead settings")
+	}
+	if promptEstimate.Tokens < 0 || promptEstimate.Tokens > math.MaxInt-cfg.OutputTokens {
+		return nil, fmt.Errorf("invalid prompt plus output length")
+	}
 
 	var (
-		gpuLabel       string
-		perGPUVRAMGiB  float64
-		assumptions    []string
+		gpuLabel      string
+		perGPUVRAMGiB float64
+		assumptions   []string
 	)
 	if cfg.VRAMGB != nil {
 		perGPUVRAMGiB = *cfg.VRAMGB
@@ -194,7 +228,7 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 		}
 		perGPUVRAMGiB = preset.VRAMGiB
 		gpuLabel = preset.Name
-		assumptions = append(assumptions, fmt.Sprintf("GPU preset %s: %s.", preset.Name, preset.Note))
+		assumptions = append(assumptions, fmt.Sprintf("GPU preset %s: %s, nominal %.0f GiB budget (%s). Set vram_gb for measured usable capacity.", preset.Name, preset.Label, preset.VRAMGiB, preset.Note))
 	}
 
 	weightDtype := NormalizeDtype(cfg.WeightDtype)
@@ -245,39 +279,52 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 	totalVRAMBytes := totalVRAMGiB * BytesPerGiB
 
 	weightBytes := paramsB * 1e9 * weightBPP
-	kvElemsPerTokenPerLayer := float64(spec.KVElementsPerTokenPerLayer())
-	kvBytesPerTokenFull := float64(spec.KVElementsPerToken()) * kvBPE
+	replicas := 1
+	if cfg.TensorParallel {
+		width := cfg.GPUCount
+		if spec.NumAttentionHeads%width != 0 {
+			return nil, fmt.Errorf("tensor_parallel requires %d attention heads divisible by gpu_count (%d)", spec.NumAttentionHeads, width)
+		}
+		heads := spec.NumKeyValueHeads
+		if spec.AttentionType == model.AttentionMLA {
+			heads = 1
+		}
+		if heads < 1 || max(heads, width)%min(heads, width) != 0 {
+			return nil, fmt.Errorf("cannot evenly split or replicate %d KV heads across %d devices", heads, width)
+		}
+		replicas = max(1, width/heads)
+		assumptions = append(assumptions, fmt.Sprintf("One tensor-parallel group of %d devices, KV replication factor %d. Weights are evenly sharded. Reserve collective and replicated weight memory in the overhead buffer.", width, replicas))
+	}
+	layerBytes := float64(spec.KVElementsPerTokenPerLayer()) * float64(replicas) * kvBPE
+	kvBytesPerTokenFull := float64(spec.NumHiddenLayers) * layerBytes
 
 	requestedPromptPlusOutput := promptEstimate.Tokens + cfg.OutputTokens
 	effectiveSeqLen := maxModelLen
 	if requestedPromptPlusOutput > effectiveSeqLen {
 		effectiveSeqLen = requestedPromptPlusOutput
 	}
+	if effectiveSeqLen > math.MaxInt-(cfg.BlockSize-1) {
+		return nil, fmt.Errorf("sequence length too large for block rounding")
+	}
 	roundedSeqLen := BlockRound(effectiveSeqLen, cfg.BlockSize)
 
 	fullLayers, slidingLayers := spec.FullAndSlidingLayers()
-	var kvBytesPerSeq float64
+	if cfg.FullKVCache && slidingLayers > 0 {
+		fullLayers, slidingLayers = spec.NumHiddenLayers, 0
+		assumptions = append(assumptions, "full_kv_cache reserves the entire sequence for all windowed layers.")
+	}
+	bytesFor := func(n int) float64 {
+		full := float64(fullLayers) * float64(BlockRound(n, cfg.BlockSize))
+		window := float64(slidingLayers) * float64(BlockRound(min(n, spec.SlidingWindow), cfg.BlockSize))
+		return (full + window) * layerBytes
+	}
+	kvBytesPerSeq := bytesFor(effectiveSeqLen)
+	promptKVPerSeqMiB := bytesFor(promptEstimate.Tokens) / BytesPerMiB
 	if slidingLayers > 0 && effectiveSeqLen > spec.SlidingWindow {
 		windowRounded := BlockRound(spec.SlidingWindow, cfg.BlockSize)
-		kvBytesPerSeq = (float64(fullLayers)*float64(roundedSeqLen) + float64(slidingLayers)*float64(windowRounded)) *
-			kvElemsPerTokenPerLayer * kvBPE
 		assumptions = append(assumptions,
 			fmt.Sprintf("Sliding window (%d tokens, rounded to %d) applied to %d/%d layers.",
 				spec.SlidingWindow, windowRounded, slidingLayers, spec.NumHiddenLayers))
-	} else {
-		kvBytesPerSeq = float64(roundedSeqLen) * kvBytesPerTokenFull
-	}
-
-	var promptKVPerSeqMiB float64
-	if promptEstimate.Tokens > 0 {
-		promptRounded := BlockRound(promptEstimate.Tokens, cfg.BlockSize)
-		promptKVBytes := float64(promptRounded) * kvBytesPerTokenFull
-		if slidingLayers > 0 && promptEstimate.Tokens > spec.SlidingWindow {
-			windowRounded := BlockRound(spec.SlidingWindow, cfg.BlockSize)
-			promptKVBytes = (float64(fullLayers)*float64(promptRounded) + float64(slidingLayers)*float64(windowRounded)) *
-				kvElemsPerTokenPerLayer * kvBPE
-		}
-		promptKVPerSeqMiB = promptKVBytes / BytesPerMiB
 	}
 
 	kvTotalBytes := kvBytesPerSeq * float64(cfg.Concurrency)
@@ -289,31 +336,35 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 	peakBytes := weightBytes + kvTotalBytes + overheadBytes
 	headroomBytes := totalVRAMBytes - peakBytes
 	vramUsedPct := (peakBytes / totalVRAMBytes) * 100.0
+	if !(kvBytesPerSeq > 0 && weightBytes > 0 && totalVRAMBytes > 0) ||
+		math.IsInf(totalVRAMBytes, 0) || math.IsInf(peakBytes, 0) || math.IsInf(vramUsedPct, 0) || math.IsNaN(vramUsedPct) {
+		return nil, fmt.Errorf("memory calculation outside supported range")
+	}
 
 	availableForKV := totalVRAMBytes - weightBytes - overheadBytes
 	maxSafeConcurr := 0
 	if availableForKV > 0 && kvBytesPerSeq > 0 {
+		if availableForKV/kvBytesPerSeq >= float64(math.MaxInt) {
+			return nil, fmt.Errorf("concurrency outside supported range")
+		}
 		maxSafeConcurr = int(math.Floor(availableForKV / kvBytesPerSeq))
 	}
 
-	remainingTokens := 0
-	if promptEstimate.Tokens > 0 {
-		remainingTokens = maxModelLen - promptEstimate.Tokens
-	}
+	remainingTokens := max(0, maxModelLen-requestedPromptPlusOutput)
 
 	assumptions = append(assumptions, spec.Warnings...)
 	assumptions = append(assumptions,
 		"Units: binary GiB (1 GiB = 1024^3 bytes), matching PyTorch/vLLM reporting.",
-		fmt.Sprintf("Overhead buffer (%.2f GiB fixed + %.1f%% of VRAM = %.2f GiB) is a rough estimate for CUDA context, activations, and allocator fragmentation.",
+		fmt.Sprintf("Overhead buffer (%.2f GiB fixed + %.1f%% of VRAM = %.2f GiB) is a rough estimate for device context, activations, and allocator fragmentation.",
 			overheadFixedGiB, overheadPct, overheadBytes/BytesPerGiB),
 		fmt.Sprintf("KV cache rounds effective sequence length (%d -> %d) up to engine block_size=%d; prefix caching/eviction is not modeled.",
 			effectiveSeqLen, roundedSeqLen, cfg.BlockSize),
 	)
 	if weightDtype == "int4" {
 		assumptions = append(assumptions,
-			"int4 weights use raw 0.5 bytes/param; group quantization scales/zero-points typically add ~5-15%.")
+			"int4 weights use raw 0.5 bytes/param. The estimate excludes scales, zero points and unquantized layers.")
 	}
-	if cfg.GPUCount > 1 {
+	if cfg.GPUCount > 1 && !cfg.TensorParallel {
 		assumptions = append(assumptions,
 			fmt.Sprintf("gpu_count=%d pools VRAM across %d GPUs assuming ideal sharding (tensor-parallel comms/replication overhead not modeled).",
 				cfg.GPUCount, cfg.GPUCount))
@@ -330,6 +381,12 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 		NumKVHeads:        spec.NumKeyValueHeads,
 		HeadDim:           spec.HeadDim,
 		SlidingWindow:     spec.SlidingWindow,
+		FullLayers:        fullLayers,
+		SlidingLayers:     slidingLayers,
+		TensorParallel:    cfg.TensorParallel,
+		KVReplication:     replicas,
+		ExpertCount:       spec.ExpertCount,
+		ExpertLayers:      spec.ExpertLayers,
 		GPULabel:          gpuLabel,
 		GPUCount:          cfg.GPUCount,
 		TotalVRAMGiB:      totalVRAMGiB,

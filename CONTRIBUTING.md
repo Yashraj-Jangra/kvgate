@@ -4,7 +4,7 @@ Thanks for taking a look at `kvgate`. Early contributions, real Hugging Face `co
 
 ## Development setup
 
-- Go `1.27+` (only external dependency: `gopkg.in/yaml.v3`)
+- Go `1.25+` (only external dependency: `gopkg.in/yaml.v3`)
 - No GPU, Docker, or network access required to run tests.
 
 ```bash
@@ -23,7 +23,7 @@ go build -o kvgate ./cmd/kvgate
 ## Adding model layouts or GPU presets
 
 - **Model config fixtures:** Add minimal anonymized Hugging Face `config.json` fixtures under `testdata/` and anchor math assertions in `internal/model/config_test.go` and `internal/budget/budget_test.go`.
-- **GPU presets:** Add presets to `gpuPresets` in `internal/budget/budget.go` using nominal binary GiB and a concise ECC/usable note, then update `README.md` and `docs/architecture.md`.
+- **Device presets:** Add the identifier, vendor label, nominal budget and memory type to `gpuPresets` in `internal/budget/budget.go`. Include a vendor reference in `docs/compatibility.md` and update the comparison tests. Use measured capacity only when supplied by the user.
 
 ## Pull requests
 

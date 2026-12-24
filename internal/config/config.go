@@ -2,6 +2,8 @@ package config
 
 import (
 	"fmt"
+	"io"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -23,29 +25,31 @@ const (
 
 // Config represents a kvgate.yaml file.
 type Config struct {
-	GPU             string   `yaml:"gpu"`
-	VRAMGB          *float64 `yaml:"vram_gb"`
+	GPU             string   `yaml:"gpu,omitempty"`
+	VRAMGB          *float64 `yaml:"vram_gb,omitempty"`
 	GPUCount        int      `yaml:"gpu_count"`
+	TensorParallel  bool     `yaml:"tensor_parallel,omitempty"`
+	FullKVCache     bool     `yaml:"full_kv_cache,omitempty"`
 	ModelConfig     string   `yaml:"model_config"`
-	ParamsB         *float64 `yaml:"params_b"`
+	ParamsB         *float64 `yaml:"params_b,omitempty"`
 	WeightDtype     string   `yaml:"weight_dtype"`
 	KVDtype         string   `yaml:"kv_dtype"`
 	MaxModelLen     int      `yaml:"max_model_len"`
 	OutputTokens    int      `yaml:"output_tokens"`
 	BlockSize       int      `yaml:"block_size"`
 	Concurrency     int      `yaml:"concurrency"`
-	PromptFile      string   `yaml:"prompt_file"`
-	PromptTokens    *int     `yaml:"prompt_tokens"`
+	PromptFile      string   `yaml:"prompt_file,omitempty"`
+	PromptTokens    *int     `yaml:"prompt_tokens,omitempty"`
 	OverheadGB      *float64 `yaml:"overhead_gb"`
 	OverheadPct     *float64 `yaml:"overhead_pct"`
-	MaxVRAMPct      *float64 `yaml:"max_vram_pct"`
-	MaxPromptTokens *int     `yaml:"max_prompt_tokens"`
-	MinConcurrency  *int     `yaml:"min_concurrency"`
-	MaxVRAMDeltaPct *float64 `yaml:"max_vram_delta_pct"`
+	MaxVRAMPct      *float64 `yaml:"max_vram_pct,omitempty"`
+	MaxPromptTokens *int     `yaml:"max_prompt_tokens,omitempty"`
+	MinConcurrency  *int     `yaml:"min_concurrency,omitempty"`
+	MaxVRAMDeltaPct *float64 `yaml:"max_vram_delta_pct,omitempty"`
 
 	// BaseDir is the directory containing the loaded YAML file, used to resolve
 	// relative model_config and prompt_file paths.
-	BaseDir string `yaml:"-"`
+	BaseDir string `yaml:"-" json:"-"`
 }
 
 // LoadFile reads, parses, applies defaults, resolves relative paths, and
@@ -70,10 +74,18 @@ func LoadFile(path string) (*Config, error) {
 // baseDir, and validates all fields.
 func Parse(data []byte, baseDir string) (*Config, error) {
 	var cfg Config
+	// Default omitted counts before decoding so explicit zero is validated.
+	cfg.GPUCount, cfg.BlockSize, cfg.Concurrency = DefaultGPUCount, DefaultBlockSize, DefaultConcurrency
 	dec := yaml.NewDecoder(strings.NewReader(string(data)))
 	dec.KnownFields(true)
 	if err := dec.Decode(&cfg); err != nil {
 		return nil, fmt.Errorf("invalid yaml: %w", err)
+	}
+	if err := dec.Decode(new(any)); err != io.EOF {
+		return nil, fmt.Errorf("expected a single YAML document")
+	}
+	if cfg.GPUCount == 0 || cfg.BlockSize == 0 || cfg.Concurrency == 0 {
+		return nil, fmt.Errorf("gpu_count, block_size and concurrency must be positive")
 	}
 	cfg.BaseDir = baseDir
 	cfg.ApplyDefaults()
@@ -121,6 +133,17 @@ func (c *Config) ApplyDefaults() {
 
 // Validate checks bounds and required combinations on a Config.
 func (c *Config) Validate() error {
+	for _, field := range []struct {
+		name  string
+		value *float64
+	}{
+		{"vram_gb", c.VRAMGB}, {"params_b", c.ParamsB}, {"overhead_gb", c.OverheadGB},
+		{"overhead_pct", c.OverheadPct}, {"max_vram_pct", c.MaxVRAMPct}, {"max_vram_delta_pct", c.MaxVRAMDeltaPct},
+	} {
+		if v := field.value; v != nil && (math.IsNaN(*v) || math.IsInf(*v, 0)) {
+			return fmt.Errorf("%s must be finite", field.name)
+		}
+	}
 	if c.VRAMGB != nil && *c.VRAMGB <= 0 {
 		return fmt.Errorf("vram_gb must be > 0, got %g", *c.VRAMGB)
 	}
@@ -186,12 +209,14 @@ func resolvePath(baseDir, p string) string {
 // StarterYAML returns a commented starter kvgate.yaml template for `kvgate init`.
 func StarterYAML() string {
 	return `# kvgate v0.1 budget config (values in GiB, 1 GiB = 1024^3 bytes)
-gpu: h100-80gb            # presets: h100-80gb, a100-80gb, a100-40gb, l40s-48gb, l4-24gb, rtx4090-24gb
+gpu: h100-80gb            # run kvgate list to see all hardware presets
 # vram_gb: 80             # optional custom per-GPU VRAM override (GiB)
 gpu_count: 1              # pooled GPU count
+# tensor_parallel: true   # one tensor-parallel group, including KV replication
+# full_kv_cache: true     # reserve the full context even for windowed layers
 
 model_config: ./config.json
-# params_b: 8.03          # optional explicit model size in billions (recommended for MoE)
+# params_b: 8.03          # total resident parameters in billions, including inactive experts
 
 weight_dtype: bf16        # fp32, fp16, bf16, fp8, int8, int4
 kv_dtype: bf16            # fp16, bf16, fp8, int8
@@ -204,7 +229,7 @@ concurrency: 16           # target concurrent sequences
 # prompt_file: ./system_prompt.txt
 # prompt_tokens: 512      # optional exact override (bypasses offline heuristic)
 
-overhead_gb: 2.5          # explicit CUDA/activation/fragmentation buffer (GiB)
+overhead_gb: 2.5          # explicit device/activation/fragmentation buffer (GiB)
 overhead_pct: 0           # optional extra % of total VRAM reserved (0-95)
 
 # Optional CI thresholds:

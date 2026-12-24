@@ -1,0 +1,12 @@
+services:
+  kvgate:
+    image: ${KVGATE_IMAGE:-ghcr.io/yashraj-jangra/kvgate:latest}
+    environment:
+      KVGATE_ORIGIN: ${KVGATE_ORIGIN:-http://127.0.0.1:${KVGATE_PORT:-8787}}
+    ports:
+      - "127.0.0.1:${KVGATE_PORT:-8787}:8787"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

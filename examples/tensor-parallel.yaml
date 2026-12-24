@@ -1,0 +1,16 @@
+# Qwen3 has four KV heads in this example. Eight tensor-parallel ranks
+# hold two aggregate copies so each rank can store one head.
+gpu: rtx4090-24gb
+gpu_count: 8
+tensor_parallel: true
+model_config: ../testdata/qwen3-30b-a3b.json
+weight_dtype: bf16
+kv_dtype: bf16
+max_model_len: 8192
+block_size: 16
+concurrency: 16
+output_tokens: 1024
+# Illustrative aggregate buffer across eight devices. Calibrate before use.
+overhead_gb: 20
+overhead_pct: 0
+max_vram_pct: 90

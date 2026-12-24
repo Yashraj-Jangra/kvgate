@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory planner · kvgate</title>
+<meta name="theme-color" content="#1339ef">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar">
+ <img class="brand" src="/kvgate-dark.svg" width="125" height="31" alt="kvgate">
+ <nav><button id="plan" class="active" data-icon="grid">Planner</button><button id="compare" data-icon="compare">Compare</button></nav>
+ <span class="online"><i></i><span id="sessionLabel">Planner online</span></span>
+ <div class="appearance" role="group" aria-label="Color theme">
+  <button value="light" aria-label="Light theme" title="Light theme" data-icon="sun"></button>
+  <button value="dark" aria-label="Dark theme" title="Dark theme" data-icon="moon"></button>
+  <button value="system" aria-label="Follow system theme" title="Follow system theme" data-icon="monitor"></button>
+ </div>
+ <div class="actions"><button id="help" aria-label="How it works" title="How it works" data-icon="help"></button><button class="primary" id="export" data-icon="download">Export<span> plan</span></button></div>
+</div></header>
+<main class="wrap">
+ <div class="intro"><div><h1 id="title">Memory planner</h1><p id="subtitle">Estimate GPU memory for your model and workload.</p></div>
+ <div class="tools"><button id="reset" data-icon="reset">Reset</button><button id="pin" class="border" data-icon="pin">Pin baseline</button></div></div>
+ <div id="error" role="alert" hidden></div>
+ <div id="baseline" class="baseline" hidden><div id="delta"></div><button id="restore">Restore</button><button id="unpin" data-icon="close" aria-label="Remove baseline"></button></div>
+ <div class="layout">
+ <aside class="card">
+  <h2 data-icon="sliders">Configuration</h2>
+  <form id="config" autocomplete="off">
+   <label>Model<select id="model"></select></label>
+   <div id="architecture"></div>
+   <div class="row gpu"><label>GPU<select id="GPU"></select></label><label>Count<input type="number" id="GPUCount" min="1" required></label></div>
+   <label id="custom" hidden>VRAM per GPU (GiB)<input id="VRAMGB" type="number" min="0.001" step="any"></label>
+   <div class="row"><label>Weight precision<select id="WeightDtype"></select></label><label>KV precision<select id="KVDtype"></select></label></div>
+   <hr>
+   <div class="control"><label for="MaxModelLen">Context length</label><input type="number" id="MaxModelLen" min="1" required></div>
+   <input type="range" min="512" max="32768" step="512" id="context" aria-label="Context length slider">
+   <div class="ends"><span>512</span><span id="contextEnd">32,768 tokens</span></div>
+   <div class="control"><label for="Concurrency">Concurrent requests</label><input type="number" id="Concurrency" min="1" required></div>
+   <input type="range" min="1" max="128" id="requests" aria-label="Concurrent requests slider">
+   <div class="ends"><span>1</span><span id="requestsEnd">128</span></div>
+   <details id="advanced"><summary data-icon="gear">Advanced settings</summary>
+    <label>Multi-device layout<select id="TensorParallel"><option value="false">Ideal pooling</option><option value="true">Tensor parallel</option></select></label>
+    <label>KV allocation<select id="FullKVCache"><option value="false">Respect sliding windows</option><option value="true">Full context on all layers</option></select></label>
+    <div class="row"><label>Input tokens<input id="PromptTokens" type="number" min="0" placeholder="Auto"></label><label>Output reserve<input id="OutputTokens" type="number" min="0" required></label></div>
+    <div class="row"><label>Overhead (GiB)<input id="OverheadGB" type="number" min="0" step="any" required></label><label>Overhead (%)<input id="OverheadPct" type="number" min="0" max="95" step="any" required></label></div>
+    <div class="row"><label>Parameters (B)<input id="ParamsB" type="number" min="0.000000001" step="any" placeholder="Estimate"></label><label>Block size<input id="BlockSize" type="number" min="1" required></label></div>
+    <div class="row"><label>VRAM cap (%)<input id="MaxVRAMPct" type="number" min="0.001" max="100" step="any" placeholder="None"></label><label>Prompt cap<input id="MaxPromptTokens" type="number" min="0" placeholder="None"></label></div>
+    <div class="row"><label>Min. requests<input id="MinConcurrency" type="number" min="0" placeholder="None"></label><label>Max delta (%)<input id="MaxVRAMDeltaPct" type="number" min="0" step="any" placeholder="None"></label></div>
+   </details>
+  </form>
+ </aside>
+ <section id="results" aria-label="Analysis">
+  <div id="violations" hidden></div>
+  <div id="dashboard">
+   <article class="card">
+    <div class="head"><h2 data-icon="chip">VRAM budget</h2><span id="verdict" class="badge" role="status"></span></div>
+    <div class="breakdown">
+     <div class="donut"><svg viewBox="0 0 220 220" aria-hidden="true" id="ring"></svg><div><strong id="usage"></strong><small>VRAM used</small></div></div>
+     <div class="legend"><div class="big"><strong id="total"></strong><span id="capacity"></span></div>
+      <div id="legend"></div>
+     </div>
+    </div>
+    <div class="stats">
+     <div><small data-icon="users">Max concurrency</small><strong id="max"></strong> requests</div>
+     <div><small data-icon="layers">KV per request</small><strong id="perSeq"></strong> <span id="perUnit"></span></div>
+     <div><small data-icon="text">Available input</small><strong id="remaining"></strong> tokens</div>
+    </div>
+   </article>
+   <article class="card chart">
+    <div class="head"><h2 data-icon="chart">Concurrency forecast</h2><div class="chartkey"><span>Peak VRAM</span><span>Capacity</span></div></div>
+    <div id="graph" role="img" aria-label="Estimated peak VRAM in GiB by concurrent requests"></div>
+    <div class="axis">Concurrent requests</div>
+   </article>
+  </div>
+  <div id="tables" hidden>
+   <div class="card filters">
+    <div class="switch"><button id="hardware" aria-pressed="true">Hardware</button><button id="precision" aria-pressed="false">Weight precision</button></div>
+    <label for="vendor" class="sr">Manufacturer</label>
+    <select id="vendor"><option value="">All vendors</option><option>NVIDIA</option><option>AMD</option><option>Intel</option></select>
+    <label class="passing"><input id="passing" type="checkbox">Passing only</label>
+   </div>
+   <div id="options"></div>
+  </div>
+  <details class="card notes"><summary data-icon="info">Assumptions and calculations</summary><ul id="assumptions"></ul></details>
+  <p class="foot" id="foot"></p>
+ </section>
+ </div>
+</main>
+<dialog id="guide"><div class="head"><h2>Using the planner</h2><button id="close" data-icon="close" aria-label="Close"></button></div>
+<p>Choose a model and GPU, then vary context length or simultaneous requests. The estimate reserves the full context for every request. Select a point on the chart to try that load.</p>
+<p><b>Compare</b> tests other GPUs and weight formats. Pin a baseline to measure changes. The budget badge checks the current settings. The baseline also checks the optional peak growth limit.</p>
+<p><b>Multi-device layout</b> assumes ideal pooling by default. Tensor parallel mode accounts for repeated KV heads. Reserve extra memory for communication and replicated weights. Select full context allocation when your engine keeps every token even for windowed layers.</p>
+<p><b>Bring your own model</b> with <code>kvgate web --model-config config.json</code> or <code>kvgate web --config kvgate.yaml</code>. Use YAML for prompt files and custom deployment settings.</p>
+<p><b>Export plan</b> downloads YAML, reports and any bundled inputs. For local files, keep the YAML beside your original config. Check paths before sharing.</p>
+<p>Estimates run on the kvgate server. Runtime memory depends on your serving engine and hardware.</p>
+</dialog>
+</body></html>

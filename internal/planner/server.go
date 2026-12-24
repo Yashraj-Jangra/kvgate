@@ -1,0 +1,149 @@
+package planner
+
+import (
+	"archive/zip"
+	"bytes"
+	"embed"
+	"encoding/json"
+	"fmt"
+	"io"
+	"io/fs"
+	"net/http"
+	"net/url"
+	"strings"
+
+	"github.com/Yashraj-Jangra/kvgate/internal/report"
+	"github.com/Yashraj-Jangra/kvgate/testdata"
+)
+
+//go:embed web
+var assets embed.FS
+
+type request struct {
+	Scenario Scenario
+	Base     *Scenario
+}
+
+func (s *Session) Handler(public *url.URL) http.Handler {
+	mux := http.NewServeMux()
+	web, _ := fs.Sub(assets, "web")
+	mux.Handle("GET /", http.FileServerFS(web))
+	mux.HandleFunc("GET /api/session", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(s)
+	})
+	post := func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Content-Type") != "application/json" {
+			http.Error(w, "JSON required", http.StatusUnsupportedMediaType)
+			return
+		}
+		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 128<<10))
+		dec.DisallowUnknownFields()
+		var req request
+		if err := dec.Decode(&req); err != nil || dec.Decode(new(any)) != io.EOF {
+			http.Error(w, "Check the number fields and try again.", 400)
+			return
+		}
+		a, err := s.Analyze(req.Scenario, req.Base)
+		if err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		if r.URL.Path == "/api/export" {
+			data, err := s.bundle(req.Scenario, a)
+			if err != nil {
+				http.Error(w, err.Error(), 500)
+				return
+			}
+			w.Header().Set("Content-Type", "application/zip")
+			w.Header().Set("Content-Disposition", "attachment; filename=kvgate.zip")
+			w.Write(data)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(a)
+	}
+	mux.HandleFunc("POST /api/analyze", post)
+	mux.HandleFunc("POST /api/export", post)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// The container probes its own loopback port, even behind a TLS proxy.
+		if r.Method == http.MethodGet && r.URL.Path == "/healthz" {
+			w.Header().Set("Cache-Control", "no-store")
+			fmt.Fprintln(w, "ok")
+			return
+		}
+		host := strings.ToLower(r.Host)
+		allowed := host == public.Host
+		if public.Hostname() == "127.0.0.1" {
+			allowed = allowed || host == "localhost"+strings.TrimPrefix(public.Host, "127.0.0.1")
+		}
+		origin := r.Header.Get("Origin")
+		if !allowed || (origin != "" && origin != public.Scheme+"://"+host) || r.Header.Get("Sec-Fetch-Site") == "cross-site" {
+			http.Error(w, "unexpected host or origin (check KVGATE_ORIGIN)", http.StatusForbidden)
+			return
+		}
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'")
+		mux.ServeHTTP(w, r)
+	})
+}
+
+// Include only bundled fixtures. Local prompt text and model contents stay on disk.
+func (s *Session) bundle(in Scenario, a *Analysis) ([]byte, error) {
+	cfg, err := s.YAML(in)
+	if err != nil {
+		return nil, err
+	}
+	files := []string{}
+	if !s.local || in.Model != 0 {
+		files = append(files, s.Models[in.Model].File)
+	}
+	if !s.local && in.Config.PromptTokens == nil {
+		files = append(files, s.Initial.Config.PromptFile)
+	}
+	var buf bytes.Buffer
+	z := zip.NewWriter(&buf)
+	add := func(name string, data []byte) error {
+		w, err := z.Create(name)
+		if err != nil {
+			return err
+		}
+		_, err = w.Write(data)
+		return err
+	}
+	if err := add("kvgate.yaml", cfg); err != nil {
+		return nil, err
+	}
+	for _, name := range files {
+		data, err := fixtures.Files.ReadFile(name)
+		if err != nil {
+			return nil, err
+		}
+		if err = add(name, data); err != nil {
+			return nil, err
+		}
+	}
+	for _, format := range []string{report.FormatJSON, report.FormatMarkdown} {
+		w, err := z.Create(fmt.Sprintf("check.%s", format))
+		if err != nil {
+			return nil, err
+		}
+		if err = report.WriteCheck(w, a.Result, format); err != nil {
+			return nil, err
+		}
+	}
+	if a.Diff != nil {
+		w, err := z.Create("diff.json")
+		if err != nil {
+			return nil, err
+		}
+		if err = report.WriteDiff(w, a.Diff, report.FormatJSON); err != nil {
+			return nil, err
+		}
+	}
+	if err := z.Close(); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}
