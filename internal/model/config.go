@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"path/filepath"
 	"strings"
 	"unicode/utf8"
 )
@@ -108,7 +109,7 @@ func LoadFile(path string) (*Spec, error) {
 	if err != nil {
 		return nil, fmt.Errorf("parse model config %q: %w", path, err)
 	}
-	spec.Source = path
+	spec.Source = filepath.Base(path)
 	return spec, nil
 }
 
@@ -118,8 +119,9 @@ func LoadInputs(path, checkpoint, revision string) (*Spec, error) {
 	if err != nil {
 		return nil, err
 	}
-	s.Revision, s.Checkpoint = revision, checkpoint
+	s.Revision = revision
 	if checkpoint != "" {
+		s.Checkpoint = filepath.Base(checkpoint)
 		s.Payload, err = MeasureCheckpoint(checkpoint)
 		if err != nil {
 			return nil, fmt.Errorf("checkpoint %q: %w", checkpoint, err)

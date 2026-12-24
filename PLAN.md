@@ -55,7 +55,7 @@ Keep Byte's white pixel guardian, cobalt blue and lime antenna. Use dark navy su
 - [x] Add optional local tokenizer and chat-template support. Include multiple prompt files and tool schemas. Retain exact overrides and clearly labeled offline heuristics.
 - [x] Track each input as declared, measured, calculated, estimated or assumed, with units, model revision and source. Show nominal versus usable capacity and the effect of uncertain overhead.
 - [x] Add quantization scales, group padding, device-specific buffers, replicated KV heads, uneven per-device sharding and CPU offload budgets. Keep assumptions explicit for unsupported layouts. Plan multimodal token and encoder sizing as a separate opt-in path.
-- [ ] Reconcile remaining arithmetic, invalid-input and report findings from the historical audit. Add independent hand calculations, regression fixtures, fuzz targets and stable output tests.
+- [x] Reconcile remaining arithmetic, invalid-input and report findings from the historical audit. Add independent hand calculations, regression fixtures, fuzz targets and stable output tests.
 
 **Exit check** — Two offline runs on identical inputs yield identical decisions. Each component can be traced to an input and formula. Unsupported cache layouts fail explicitly. A disk measurement alone cannot turn an uncertain runtime estimate into a pass.
 

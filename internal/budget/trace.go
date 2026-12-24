@@ -38,6 +38,34 @@ func (r *Result) trace(c *config.Config, s *model.Spec, bpp, kvBPE float64) {
 	add("parameters", kind, r.ParamsB, "billion", source)
 	add("weight_dtype", "assumed", r.WeightDtype, "", "weight_dtype")
 	add("GPU weights", "calculated", r.WeightGiB, "GiB", "parameter count and runtime layout")
+	if c.QuantGroupSize > 0 {
+		add("group width", "assumed", c.QuantGroupSize, "parameters", "quant_group_size")
+		add("group scale", "assumed", c.QuantScaleBytes, "bytes/group", "quant_scale_bytes")
+		add("group zero point", "assumed", c.QuantZeroBytes, "bytes/group", "quant_zero_bytes")
+	}
+	if c.CPUBudgetGB != nil {
+		add("offload", "assumed", c.CPUOffloadGB, "GiB", "cpu_offload_gb")
+		add("CPU budget", "declared", *c.CPUBudgetGB, "GiB", "cpu_budget_gb")
+	}
+	if len(c.DeviceWeightFractions) > 0 {
+		add("weight placement", "assumed", c.DeviceWeightFractions, "fraction/device", "device_weight_fractions")
+	}
+	if len(c.DeviceOverheadGB) > 0 {
+		add("device buffers", "assumed", c.DeviceOverheadGB, "GiB/device", "device_overhead_gb")
+	}
+	add("overhead uncertainty", "assumed", c.OverheadUncertaintyGB, "GiB", "overhead_uncertainty_gb")
+	if c.MaxVRAMPct != nil {
+		add("utilization limit", "declared", *c.MaxVRAMPct, "%", "max_vram_pct")
+	}
+	if c.MaxVRAMDeltaPct != nil {
+		add("regression limit", "declared", *c.MaxVRAMDeltaPct, "%", "max_vram_delta_pct")
+	}
+	if c.MinConcurrency != nil {
+		add("physical concurrency floor", "declared", *c.MinConcurrency, "sequences", "min_concurrency")
+	}
+	if c.MaxPromptTokens != nil {
+		add("prompt limit", "declared", *c.MaxPromptTokens, "tokens", "max_prompt_tokens")
+	}
 	r.Assumptions = append(r.Assumptions, fmt.Sprintf("Weight source: %gB %s (%s) × %g bytes/parameter in %s before group padding, metadata or offload. Runtime conversions and other padding require a separate buffer.", r.ParamsB, kind, source, bpp, r.WeightDtype))
 	if s.Payload != nil {
 		r.Checkpoint = s.Payload
@@ -59,6 +87,11 @@ func (r *Result) trace(c *config.Config, s *model.Spec, bpp, kvBPE float64) {
 	add("KV dtype", "assumed", r.KVDtype, "", "kv_dtype")
 	add("KV layout", "calculated", s.KVElementsPerTokenPerLayer(), "elements/token/layer", origin)
 	add("layers", "declared", r.NumLayers, "layers", origin)
+	add("KV heads", "calculated", s.NumKeyValueHeads, "heads", origin)
+	add("attention heads", "declared", s.NumAttentionHeads, "heads", origin)
+	add("window", "calculated", s.SlidingWindow, "tokens", origin)
+	add("tensor parallel", "assumed", c.TensorParallel, "", "tensor_parallel")
+	add("full cache", "assumed", c.FullKVCache, "", "full_kv_cache")
 	add("replication", "calculated", r.KVReplication, "copies", "tensor_parallel and KV heads")
 	add("block", "assumed", r.BlockSize, "tokens", "block_size")
 	add("concurrency", "assumed", r.Concurrency, "sequences", "concurrency")

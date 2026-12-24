@@ -1,5 +1,9 @@
 # Offline inputs in v0.2
 
+## Reproducible reports
+
+Model and checkpoint sources use file names. Prompt inputs retain the supplied paths. Prefer relative paths and a pinned model revision when sharing reports. The offline regression fixture runs both commands in independent directories and compares all four formats byte for byte. SARIF validation uses a pinned JSON schema during development and CI only.
+
 ## Reading a comparison
 
 Only head findings and the peak regression affect the verdict. A repaired baseline can pass. The head `max_vram_delta_pct` takes priority over the base setting. JSON reports `threshold_source` and includes zero `output_tokens` and `remaining_user_tokens`. Remaining input equals the context minus both prompt and output reserve, floored at zero. Prompt growth inside the same context can change prompt KV without changing peak allocation. KVG005 uses physical capacity at 100% usage. The utilization policy is checked separately by KVG002.
