@@ -20,6 +20,10 @@ Start with the bundled Llama 3 8B plan at 8,192 tokens and 16 requests on an H10
 
 Keyboard flow starts with the command launcher. Pick a model, open Compare, apply a device, adjust the request count and export. The same sequence must be possible with no mouse. A reduced motion preference should leave every verdict and data point available.
 
+## Original artwork
+
+The kvgate project’s Byte mark is the source for `internal/planner/web/stack.svg` (isometric server, memory chips and Byte), `poses.svg` (success, scan, empty folder and error) and the terminal glyph. These original vectors were drawn in this repository for this interface and carry its Apache-2.0 license. Charts and attention diagrams are generated from evaluated dimensions. No downloaded artwork, external fonts or third-party analytics are used.
+
 ## Data boundaries
 
 Dropped model JSON is sent to the chosen planner server with the request. It is parsed in a temporary copy of the session. No uploaded filename is opened. The ZIP includes the submitted JSON as `imported.json`. Review this file and any local configuration paths before sharing the archive. Interactive search uses the same evaluator as the CLI and only includes INT8 alternatives when selected.

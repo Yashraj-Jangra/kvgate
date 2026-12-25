@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 90">
+<style>.pose{display:none}.pose:target{display:inline}</style>
+<ellipse cx="76" cy="78" rx="54" ry="6" fill="#507fff" opacity=".23"/>
+<path fill="#fff" stroke="#4768eb" stroke-width="3" d="M51 24h50v7h7v8h7v23h-7v6H98v9H84v-9H68v9H54v-9H44v-6h-7V39h7v-8h7Z"/>
+<path fill="#132266" d="M60 41h9v11h-9zM83 41h9v11h-9z"/>
+<path fill="#bbfd54" stroke="#497326" stroke-width="1.5" d="M68 4h16v12h-5v8h-6v-8h-5z"/>
+<g class="pose" id="success"><circle cx="115" cy="54" r="18" fill="#148456"/><path d="M106 54l6 6 12-13" stroke="white" fill="none" stroke-width="4"/></g>
+<g class="pose" id="empty"><path d="M71 47h19l6 6h30v25H71Z" fill="#2444da"/><path d="M72 78l8-20h54l-8 20Z" fill="#749aff"/></g>
+<g class="pose" id="error"><path d="M92 76l23-40 23 40Z" fill="#d83c4e"/><path d="M115 49v13m0 3v5" stroke="white" stroke-width="5"/></g>
+<g class="pose" id="loading"><path d="M16 55h120" stroke="#1ccfb4" stroke-width="4"/><path d="M22 40v-9h9M121 31h9v9m0 25v9h-9M31 74h-9v-9" stroke="#607fff" stroke-width="3" fill="none"/></g>
+</svg>
