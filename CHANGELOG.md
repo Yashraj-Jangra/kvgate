@@ -6,7 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-- Started the v0.3 cycle for catalog discovery, engine profiles and constrained optimization.
+## [0.3.0] - 2026-12-25
+
+### Added
+
+- [Constrained optimization](docs/optimize.md) across devices, count, placement, context, concurrency, weight and KV precision. Rank feasible choices by headroom, price, precision or capacity. Export a reproducible YAML plan with `--export`.
+- A [versioned catalog](docs/catalog.md) with 22 device presets and 18 model fixtures, including Apple unified memory, AWS G5, GLM-4, Kimi K2, MiniMax M2 and Qwen3 embedding and reranking examples. Authenticated snapshot updates are opt-in and isolated from offline evaluation.
+- [Engine profiles](docs/engines.md) for vLLM, llama.cpp, SGLang, TensorRT-LLM, Ollama, TGI and MLX-LM. KVG008 checks the effective engine allocation. Profiles reserve full contexts with no speculative prefix savings.
+- Static vLLM, Ollama and Compose generation and drift checking. CI validates exported plans, configuration mappings and Compose syntax without starting inference.
+
+### Compatibility
+
+- Existing plans without an engine keep the generic cache policy. All added memory reservations default to zero. A passing plan estimates memory fit only. Validate engine, device and model compatibility before deployment.
 
 ## [0.2.0] - 2026-12-24
 
