@@ -23,6 +23,7 @@
 .simBanner{background:radial-gradient(ellipse at right top,#416cff,transparent 60%),linear-gradient(116deg,#172eae,#204beb);padding:20px 24px;color:white}
 .simBanner strong{font-size:40px;letter-spacing:-.045em;overflow-wrap:anywhere}
 #simStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-top:12px;border-top:1px solid #ffffff38;margin-top:10px;gap:10px}
+#simCause{color:white;background:#122790;border-radius:8px;padding:10px;margin-top:12px}
 #simStats small{display:block;color:#ecf3ff}
 #simStats b{font-size:18px}
 .simPlot{padding:18px 22px}

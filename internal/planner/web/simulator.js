@@ -108,6 +108,14 @@ function drawReplay(run) {
   $('simPeak').textContent=a.peak_gib.toFixed(3);
   $('simGate').className='badge'+(run.passed?'':' fail');
   $('simGate').textContent=run.passed?'Simulation passed':'Simulation failed';
+  const causes=[];
+  if (a.memory.fixed_over_limit) causes.push('Weights and buffers exceed the device limit.');
+  if (a.too_large) causes.push(a.too_large+' exceed the context or cache limit.');
+  if (a.queue_full) causes.push(a.queue_full+' rejected by the queue limit.');
+  if (a.unfinished) causes.push(a.unfinished+' unfinished. Try more steps.');
+  if (run.costs.some(c=>c.over_budget)) causes.push('Rental exceeds a budget. Review monthly costs.');
+  $('simCause').hidden=!causes.length;
+  $('simCause').textContent=causes.join(' ');
   $('simStats').innerHTML=[['Completed',a.finished+'/'+run.requests],['Max blocked',a.max_blocked],['Rejected',a.rejected],['Preemptions',a.preempted]]
     .map(([label,value])=>`<div><small>${label}</small><b>${value}</b></div>`).join('');
   const tracks=[
@@ -153,5 +161,5 @@ function inspectStep() {
     l.setAttribute('x2',i+.5);
   }
   $('inspectStep').innerHTML=`<b>Step ${i}</b><span>${p.peak_gib.toFixed(3)} GiB</span><span>${p.active} active</span><span>${p.blocked} blocked</span><span>${fmt(p.cache_pct)}% cache</span>`;
-  slider.setAttribute('aria-valuetext',$('inspectStep').innerText);
+  slider.setAttribute('aria-valuetext',Array.from($('inspectStep').children,c=>c.textContent).join(', '));
 }
