@@ -8,6 +8,11 @@ docker run --rm "${flags[@]}" --network none \
   -v "$PWD/examples:/work/examples:ro" -v "$PWD/testdata:/work/testdata:ro" \
   "$image" check --config examples/kvgate.yaml
 
+docker run --rm "${flags[@]}" --network none \
+  -v "$PWD/examples:/work/examples:ro" \
+  "$image" simulate --scenario examples/simulation.json --trace examples/trace.json --format json |
+  jq -e '.passed and .replay.finished == 4 and .costs[0].rental_per_million_output_tokens == null'
+
 # Exercise the default command through an actual published port. Use the
 # browser-facing Host header to simulate a proxy terminating HTTPS.
 cid=$(docker run -d "${flags[@]}" -e KVGATE_ORIGIN=https://planner.example \
@@ -28,8 +33,11 @@ base="http://$(docker port "$cid" 8787/tcp)"
 curl -fsS "$base/healthz"
 docker exec "$cid" /kvgate web --healthcheck
 headers=(-H 'Host: planner.example' -H 'Origin: https://planner.example')
-curl -fsS "${headers[@]}" "$base/" | grep -q 'Memory planner'
+curl -fsS "${headers[@]}" "$base/" | grep 'Memory planner' >/dev/null
 curl -fsS "${headers[@]}" "$base/api/session" | jq '{Scenario:.Initial}' |
   curl -fsS "${headers[@]}" -H 'Content-Type: application/json' --data-binary @- "$base/api/analyze" |
   jq -e '.Result.passed and .Result.peak_vram_gib > 0'
+curl -fsS "${headers[@]}" "$base/api/session" | jq '{Scenario:.Initial}' |
+  curl -fsS "${headers[@]}" -H 'Content-Type: application/json' --data-binary @- "$base/api/simulate" |
+  jq -e '.passed and .replay.finished == 60 and .replay.max_blocked == 32'
 test "$(curl -s -o /dev/null -w '%{http_code}' "$base/api/session")" = 403

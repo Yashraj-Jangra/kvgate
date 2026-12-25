@@ -26,6 +26,7 @@ jobs:
       - run: go build -o kvgate.exe ./cmd/kvgate
       - run: ./kvgate.exe list --format json
       - run: ./kvgate.exe check --config examples/kvgate.yaml
+      - run: ./kvgate.exe simulate --scenario examples/simulation.json --trace examples/trace.json
       - run: echo q | ./kvgate.exe tui
       - name: Cross-build for Apple Silicon
         if: runner.os == 'macOS'
