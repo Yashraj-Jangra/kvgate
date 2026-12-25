@@ -1,0 +1,55 @@
+{
+  "scope": {
+    "model": "llama3-8b",
+    "revision": "demo-r1",
+    "engine": "vllm-0.10.0",
+    "hardware": "h100-80gb",
+    "workload": "short-turns"
+  },
+  "samples": [
+    {
+      "at": "2026-12-01T00:00:00Z",
+      "memory_gib": 33,
+      "predicted_gib": 32,
+      "cache_pct": 48,
+      "waiting": 0,
+      "running": 8,
+      "preemptions_total": 1,
+      "output_tokens_total": 500,
+      "ttft_seconds_sum": 1,
+      "ttft_seconds_count": 5
+    },
+    {
+      "at": "2026-12-01T00:00:02Z",
+      "memory_gib": 36,
+      "predicted_gib": 34,
+      "cache_pct": 65,
+      "waiting": 2,
+      "running": 12,
+      "preemptions_total": 2,
+      "output_tokens_total": 700,
+      "ttft_seconds_sum": 1.5,
+      "ttft_seconds_count": 7
+    },
+    {
+      "at": "2026-12-01T00:00:04Z",
+      "reset": true,
+      "cache_pct": 0,
+      "running": 0,
+      "waiting": 0,
+      "preemptions_total": 0,
+      "output_tokens_total": 0
+    },
+    {
+      "at": "2026-12-01T00:00:06Z",
+      "memory_gib": 39,
+      "predicted_gib": 36,
+      "cache_pct": 72,
+      "waiting": 3,
+      "running": 14,
+      "preemptions_total": 1,
+      "output_tokens_total": 240,
+      "ttft_seconds": 0.22
+    }
+  ]
+}

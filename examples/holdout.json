@@ -1,0 +1,21 @@
+{
+  "scope": {
+    "model": "llama3-8b",
+    "revision": "demo-r1",
+    "engine": "vllm-0.10.0",
+    "hardware": "h100-80gb",
+    "workload": "long-turns"
+  },
+  "samples": [
+    {
+      "at": "2026-12-02T00:00:00Z",
+      "memory_gib": 42.5,
+      "predicted_gib": 40
+    },
+    {
+      "at": "2026-12-02T00:00:05Z",
+      "memory_gib": 45.5,
+      "predicted_gib": 44
+    }
+  ]
+}

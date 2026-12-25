@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Added scoped calibration profiles, coverage, residuals, age warnings and independent workload evaluation.
+
 - Added single-target Prometheus snapshot import for vLLM, SGLang and device memory with label removal and explicit units.
 
 - Added a bounded recording format with timestamps, nullable measurements and counter reset boundaries.
