@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Started the v0.3 cycle for catalog discovery, engine profiles and constrained optimization.
+
 ## [0.2.0] - 2026-12-24
 
 ### Added
