@@ -136,6 +136,7 @@ async function update() {
     if (rev !== pending) return;
     message('');
     $('results').classList.remove('invalid');
+    $('results').inert=false;
     analysis = data;
     result = data.Result;
     render(data);
@@ -143,6 +144,7 @@ async function update() {
   } catch (e) {
     if (rev === pending) {
       $('results').classList.add('invalid');
+      $('results').inert=true;
       $('baseline').hidden = true;
       $('architecture').textContent = '';
       message(e.message);
@@ -158,11 +160,12 @@ async function update() {
 function render({Result:r, Diff:d, Fit}) {
   const cap = r.total_vram_gib;
   const pct = r.vram_used_pct;
+  const passed = (d||r).passed;
   $('usage').textContent = (pct >= 1000 ? '>999' : pct.toFixed(1))+'%';
   $('total').textContent = r.peak_vram_gib.toFixed(2);
   $('capacity').textContent = '/ '+fmt(cap)+' GiB';
-  $('verdict').className = 'badge'+(r.passed ? '' : ' fail');
-  $('verdict').innerHTML = r.passed ? icon('pass')+'Within budget' : icon('fail')+'Gate failed';
+  $('verdict').className = 'badge'+(passed ? '' : ' fail');
+  $('verdict').innerHTML = passed ? icon('pass')+'Within budget' : icon('fail')+'Gate failed';
   $('max').textContent = fmt(r.max_safe_concurrency);
   $('perSeq').textContent = fmt(r.kv_per_seq_gib >= 1 ? r.kv_per_seq_gib : r.kv_per_seq_mib);
   $('perUnit').textContent = r.kv_per_seq_gib >= 1 ? 'GiB' : 'MiB';

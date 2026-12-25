@@ -79,11 +79,11 @@
  <div class="intro"><div><h1 id="title" tabindex="-1">Memory planner</h1><p id="subtitle">Size your model, cache and workload before deployment.</p></div>
  <div class="tools"><button id="undo" aria-label="Undo" title="Undo (Ctrl+Z)" data-icon="reset"></button><button id="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" data-icon="redo"></button><button id="reset" aria-label="Reset" data-icon="sliders">Reset</button><button id="pin" class="border" data-icon="pin">Pin baseline</button><button id="save" class="border" data-icon="save">Save</button></div></div>
  <div id="error" role="alert" hidden></div>
- <div id="baseline" class="baseline" hidden><div id="delta"></div><button id="restore">Restore</button><button id="unpin" data-icon="close" aria-label="Remove baseline"></button></div>
+ <div id="baseline" class="baseline" hidden><div id="delta" role="status"></div><button id="restore">Restore</button><button id="unpin" data-icon="close" aria-label="Remove baseline"></button></div>
  <div class="layout">
  <aside class="card" id="setup">
   <h2 data-icon="sliders">Configuration</h2>
-  <button id="import" data-icon="upload" title="Choose or drop a config.json up to 48 KiB">Import</button>
+  <button id="import" aria-label="Import model JSON" data-icon="upload" title="Choose or drop a config.json up to 48 KiB">Import</button>
   <input hidden type="file" accept=".json,application/json" id="file">
   <p class="dropHint">Drop a model config.json to send it to this planner server. Maximum 48 KiB.</p>
   <form id="config" autocomplete="off">

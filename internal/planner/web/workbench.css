@@ -22,7 +22,7 @@ body:not(.starting) .byte-scene img{position:static;width:100%;display:block}
 
 #library{color:var(--fg)}
 .plans{display:flex;gap:12px;overflow:auto;padding:12px 3px;scroll-snap-type:x proximity}
-.snapshot{flex:1 0 254px;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;scroll-snap-align:start;overflow-wrap:anywhere}
+.snapshot{flex:1 0 228px;min-width:0;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;scroll-snap-align:start;overflow-wrap:anywhere}
 .snapshot .head{margin-bottom:12px}
 .snapshot strong{font-size:18px}
 .delta{color:var(--blue);font-size:12px}
@@ -35,7 +35,9 @@ dd{text-align:right;margin:0}
 .snapshot button,.tools #undo,.tools #redo{padding:0 8px}
 #redo{margin-left:-7px}
 dialog .tools{margin-top:16px;justify-content:flex-end}
-@media(min-width:761px){.plans:has(.snapshot:nth-child(3)) .snapshot:first-child{position:sticky;left:0;z-index:1}}
+#library{container-type:inline-size}
+@container (max-width:500px){.plans{display:grid;grid-template-columns:minmax(0,1fr)}.plans .snapshot{max-width:none}}
+@container (min-width:501px){.plans:has(.snapshot:nth-child(3)) .snapshot:first-child{position:sticky;left:0;z-index:1}}
 @media(max-width:760px){
  #library,#tables{order:-2}
  .tools{flex-wrap:wrap}
@@ -71,6 +73,19 @@ dialog .tools{margin-top:16px;justify-content:flex-end}
 .diagram i{background:repeating-linear-gradient(90deg,var(--blue) 0 11px,transparent 11px 13px)}
 td details{max-width:230px;min-width:82px;text-align:left}
 @media(max-width:760px){[data-panel]{order:-2}#matrix{gap:4px;font-size:11px}#matrix button,#matrix small{font-size:11px}}
+.snapshot .delta{display:block}
+.snapshot .head{align-items:flex-start;flex-wrap:wrap}
+.snapshot h3{min-width:0}
+#violations{padding-left:80px;background-image:url(/poses.svg#error);background-position:8px 12px;background-repeat:no-repeat;background-size:64px auto;min-height:66px}
+#library .head{flex-wrap:wrap}
+#violations button{white-space:normal;text-align:left}
+@media(min-width:761px) and (max-width:900px){
+ .layout{grid-template-columns:270px minmax(0,1fr)}
+ #setup{padding:16px}
+ .eyebrow{font-size:13px;gap:7px}
+ .art{top:4%;height:90%}
+}
+@media(max-width:370px){#import{font-size:0;gap:0}#import .icon{width:18px}}
 .candidate{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:16px 0;overflow-wrap:anywhere}
 .candidate button{flex:none;color:var(--blue)}
 .candidate p{margin-top:5px}
