@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Added interactive optimization by headroom, capacity and precision with optional INT8 weights.
+
 - Added a workload heatmap, per-device allocation, model diagrams and constraint explanations.
 
 - Added model JSON import, CSV, printable reports and allowlisted links to demo settings.

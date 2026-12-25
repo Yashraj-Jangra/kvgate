@@ -6,6 +6,7 @@ let cursor = -1, section = 'plan';
 const escapeText = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const modelName = scenario => scenario.Upload ? 'Imported model' : session.Models[scenario.Model].Name;
 const headings = {
+  optimize:['Optimize','Rank hardware options that meet the current constraints.'],
   explorer:['Model explorer','Select a model to inspect its attention and cache layout.'],
   overview:['Overview','Find the workload boundary and inspect memory on each device.'],
   plan:['Memory planner','Size your model, cache and workload before deployment.'],
@@ -96,6 +97,7 @@ function drawLibrary() {
 
 function setupWorkspace() {
   document.querySelectorAll('nav button').forEach(el=>el.onclick=()=>navigate(el.id));
+  $('rank').onchange=$('int8').onchange=showPanel;
   $('undo').onclick=()=>jump(cursor-1);
   $('redo').onclick=()=>jump(cursor+1);
   $('save').onclick=()=>{

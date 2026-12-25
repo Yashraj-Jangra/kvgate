@@ -22,6 +22,7 @@
   <small>Workspace</small>
   <button id="plan" class="active" data-icon="grid">Planner</button>
   <button id="compare" data-icon="compare">Compare</button>
+  <button id="optimize" data-icon="bolt">Optimize</button>
   <button id="devices" data-icon="chip">Hardware</button>
   <button id="explorer" data-icon="cube">Model explorer</button>
   <button id="overview" data-icon="chart">Overview</button>
@@ -142,6 +143,12 @@
    </div>
    <div id="options"></div>
   </div>
+  <article class="card" id="_optimize" data-panel hidden>
+   <h2 data-icon="bolt">Deployment choices</h2>
+   <p>Keep context and requests fixed. Search device budgets and counts independently. Applying a choice also checks any pinned growth limit.</p>
+   <div class="filters"><label for="rank">Rank by</label><select id="rank"><option value="headroom">Headroom</option><option value="capacity">Max requests</option><option value="precision">Precision</option></select>
+   <label class="passing"><input type="checkbox" id="int8">Allow INT8 weights</label></div>
+   <div id="choices"></div></article>
   <article class="card" id="_explorer" data-panel hidden><div id="dimensions"></div></article>
   <section id="_overview" data-panel hidden>
    <article class="card"><h2 data-icon="grid">Workload map</h2><p>Peak GiB at each context length and request count →</p>

@@ -71,6 +71,11 @@ dialog .tools{margin-top:16px;justify-content:flex-end}
 .diagram i{background:repeating-linear-gradient(90deg,var(--blue) 0 11px,transparent 11px 13px)}
 td details{max-width:230px;min-width:82px;text-align:left}
 @media(max-width:760px){[data-panel]{order:-2}#matrix{gap:4px;font-size:11px}#matrix button,#matrix small{font-size:11px}}
+.candidate{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:16px 0;overflow-wrap:anywhere}
+.candidate button{flex:none;color:var(--blue)}
+.candidate p{margin-top:5px}
+#choices>p{margin:10px 0}
+.reason{color:var(--red)}
 @keyframes float-byte{50%{transform:translateY(-7%)}}
 @keyframes signal{50%{opacity:.22}}
 @keyframes reveal{from{opacity:.55;transform:translateY(3px)}}

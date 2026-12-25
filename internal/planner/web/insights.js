@@ -7,7 +7,7 @@ function showPanel() {
   if (!result || $('results').classList.contains('invalid')) return;
   if (section==='explorer') drawModel();
   if (section==='overview') drawDevices();
-  if (section==='overview') fetchPanel(id,section==='overview');
+  if (section==='overview'||section==='optimize') fetchPanel(id,section==='overview');
 }
 
 async function fetchPanel(id,isGrid) {
@@ -16,7 +16,7 @@ async function fetchPanel(id,isGrid) {
   box.replaceChildren();
   const timer=setTimeout(()=>{if (id===requestNumber) box.textContent='Checking combinations…';},180);
   try {
-    const data=await (await post('grid')).json();
+    const data=await (await post(isGrid?'grid':'optimize',isGrid?{}:{Rank:$('rank').value,AllowInt8:$('int8').checked})).json();
     if (id!==requestNumber || rev!==pending) return;
     if (isGrid) drawGrid(data);
     else drawChoices(data);
@@ -25,6 +25,26 @@ async function fetchPanel(id,isGrid) {
     clearTimeout(timer);
     if (id===requestNumber) box.removeAttribute('aria-busy');
   }
+}
+
+function drawChoices(data) {
+  const items=[...(data.accepted||[]),...(data.rejected||[])];
+  $('choices').innerHTML=`<p>${data.accepted?.length||0} of ${items.length} pass · Runtime support must be verified separately.</p>`+
+    items.map((p,i)=>`<div class="candidate"><div>
+      <b>${p.gpu_count} × ${escapeText(p.gpu)} · ${escapeText(p.weight_dtype.toUpperCase())} · ${p.layout}</b>
+      <p>${p.peak_gib.toFixed(2)} GiB peak · ${p.limiting_headroom_gib.toFixed(2)} GiB limiting headroom · ${fmt(p.physical_concurrency)} max requests</p>
+      ${p.rejection?'<p class="reason">Fail · '+escapeText(p.rejection)+'</p>':''}
+      </div>${p.rejection?'':`<button class="border" data-choice="${i}">Apply</button>`}</div>`).join('');
+  $('choices').onclick=e=>{
+    const p=items[e.target.dataset.choice];
+    if (!p || p.rejection || pending!==rev) return;
+    if (p.gpu!=='custom') Object.assign(state.Config,{GPU:p.gpu,VRAMGB:null});
+    Object.assign(state.Config,{GPUCount:p.gpu_count,WeightDtype:p.weight_dtype,KVDtype:p.kv_dtype,TensorParallel:p.layout==='tp'});
+    setControls();
+    navigate('plan');
+    update();
+  };
+  const rev=pending;
 }
 
 function drawDevices() {
