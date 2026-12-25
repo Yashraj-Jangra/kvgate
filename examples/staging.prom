@@ -1,0 +1,9 @@
+# Synthetic single target. No labels are retained in the recording.
+vllm:kv_cache_usage_perc{engine="0"} 0.625 1796083200000
+vllm:num_requests_running 8 1796083200000
+vllm:num_requests_waiting 3 1796083200000
+vllm:num_preemptions_total 2 1796083200000
+vllm:generation_tokens_total 1234 1796083200000
+vllm:time_to_first_token_seconds_sum 1.4 1796083200000
+vllm:time_to_first_token_seconds_count 5 1796083200000
+DCGM_FI_DEV_FB_USED_BYTES 34359738368 1796083200000
