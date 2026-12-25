@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -78,6 +79,10 @@ func runMonitor(args []string, out, stderr io.Writer) int {
 	at := fs.String("at", "", "RFC3339 fallback timestamp for a saved snapshot")
 	output := fs.String("output", "", "save normalized recording to a new JSON file")
 	format := fs.String("format", "table", "table or json")
+	endpoint := fs.String("url", "", "explicit HTTP(S) metrics endpoint (enables network access)")
+	count := fs.Int("samples", 1, "number of live scrapes, up to 1024")
+	interval := fs.Duration("interval", time.Second, "delay between live scrapes")
+	timeout := fs.Duration("timeout", 5*time.Second, "per-scrape timeout")
 	var scope observe.Scope
 	fs.StringVar(&scope.Model, "model", "", "redacted model ID")
 	fs.StringVar(&scope.Revision, "revision", "", "model revision")
@@ -95,7 +100,28 @@ func runMonitor(args []string, out, stderr io.Writer) int {
 		return fail(fmt.Errorf("use monitor --help for valid options"))
 	}
 	r := observe.Recording{Scope: scope}
-	if *input != "" {
+	if err := scope.Validate(false); err != nil {
+		return fail(err)
+	}
+	liveFlag := false
+	fs.Visit(func(f *flag.Flag) {
+		if f.Name == "samples" || f.Name == "interval" || f.Name == "timeout" {
+			liveFlag = true
+		}
+	})
+	if liveFlag && *endpoint == "" {
+		return fail(fmt.Errorf("live options require --url"))
+	}
+	if *endpoint != "" {
+		if *input != "" || *snapshot != "" || *at != "" {
+			return fail(fmt.Errorf("choose an offline source or --url"))
+		}
+		samples, err := collectMetrics(context.Background(), *endpoint, *count, *interval, *timeout)
+		if err != nil {
+			return fail(err)
+		}
+		r.Samples = samples
+	} else if *input != "" {
 		if *snapshot != "" || *at != "" || scope != (observe.Scope{}) {
 			return fail(fmt.Errorf("recordings already contain scope and timestamps, use --input alone"))
 		}
@@ -122,7 +148,7 @@ func runMonitor(args []string, out, stderr io.Writer) int {
 		}
 		r.Samples = []observe.Sample{s}
 	} else {
-		return fail(fmt.Errorf("choose --input or --snapshot"))
+		return fail(fmt.Errorf("choose --input, --snapshot or --url"))
 	}
 	if err := r.Validate(); err != nil {
 		return fail(err)

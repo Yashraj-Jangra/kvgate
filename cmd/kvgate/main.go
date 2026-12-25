@@ -95,7 +95,7 @@ Usage:
   kvgate inspect [--verify] [--format table|json] model.safetensors.index.json|model.safetensors|model.gguf
   kvgate engines
   kvgate calibrate --input JSON [--config YAML] [--profile JSON | --save PATH] [--holdout JSON]
-  kvgate monitor [--input JSON | --snapshot FILE] [--format table|json] [--output PATH]
+  kvgate monitor [--input JSON | --snapshot FILE | --url URL] [--format table|json] [--output PATH]
   kvgate simulate [--config PATH] [--scenario JSON] [--trace JSON | --seed N --requests N] [--format table|json]
   kvgate optimize --config PATH [--rank headroom|cost|precision|capacity] [--export PATH]
   kvgate generate --config PATH --target vllm|ollama|compose --model ID [--validate PATH]

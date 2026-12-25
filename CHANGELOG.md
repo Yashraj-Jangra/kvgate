@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Added explicit `monitor --url` sampling with response limits, timeouts and no redirects. Offline commands never require the service.
+
 - Added `calibrate` for measured versus predicted memory, explicit profile saving, frozen validation and optional local YAML predictions.
 
 - Added offline `monitor` for JSON recordings and Prometheus text files, with optional exclusive JSON export.
