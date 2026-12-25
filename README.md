@@ -62,7 +62,7 @@ For a local Hugging Face model, skip the YAML setup and start with `kvgate web -
 .\kvgate.exe tui --config examples/kvgate.yaml
 ```
 
-For live keyboard control, run `kvgate tui --fullscreen` in an interactive terminal. Tab or 1–5 switches panels. Use `/` to search models or the open list, arrows to move and Enter to select. Press `?` for help. Use `:` to enter settings, `+` or `-` to change requests and `q` to exit. Pipes and dumb terminals keep line mode.
+For live keyboard control, run `kvgate tui --fullscreen` in an interactive terminal. Tab or 1–6 switches panels. Panel 6 previews a seeded replay. Use `/` to search models or the open list, arrows to move and Enter to select. Press `?` for help. Use `:` to enter settings, `+` or `-` to change requests and `q` to exit. Pipes and dumb terminals keep line mode.
 
 **Try the bundled example in full screen**
 
@@ -87,6 +87,17 @@ Byte appears on interactive terminals. A slow input load shows an activity indic
 | Exit | `q` returns 0 for a passing plan or 1 for a failing plan, including any pinned regression check. Startup and I/O errors return 2. |
 
 Edits are in memory. Line mode prints YAML without writing files. Full screen writes only when you export. The native web planner binds to IPv4 loopback by default. Model estimates are static, and the planner does not probe installed hardware or check whether a particular inference engine supports a precision.
+
+## Replay workloads and compare costs
+
+```sh
+kvgate simulate --seed 42 --requests 60
+kvgate simulate --scenario examples/simulation.json --trace examples/trace.json --format json
+```
+
+In the web **Simulator**, inspect peak GiB, blocked requests and cache pressure at each step. The default synthetic example completes 60 turns with a 21.721 GiB peak. This models changing sequence lengths. Keep using `check` for the full-context reservation gate.
+
+Enter your own rental, purchase and electricity rates to see utilization scenarios and break-even ranges. Cost per million output tokens requires measured throughput. The [simulation guide](docs/simulation.md) explains trace privacy, assumptions, cost formulas and exit codes.
 
 ## Find a deployment plan
 
@@ -172,6 +183,7 @@ Violations:
 ## Subcommands & flags
 
 - `kvgate list [--format table|json]` — lists device IDs and example models.
+- `kvgate simulate [--config path] [--scenario JSON] [--trace JSON | --seed N --requests N] [--format table|json]` runs an offline workload and optional cost comparison.
 - `kvgate web [--config path | --model-config path [--params-b n]] [--port 8787] [--bind 127.0.0.1] [--origin URL]` starts the web planner. See [hosting](docs/docker.md) for container and proxy settings.
 - `kvgate tui [--fullscreen] [--config path | --model-config path [--params-b n]]` — opens the terminal dashboard.
 - `kvgate inspect [--verify] [--format table|json] PATH` measures a local checkpoint or summarizes its index.
