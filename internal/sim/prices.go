@@ -44,6 +44,9 @@ func dated(s, date string) bool {
 	return err == nil && strings.TrimSpace(s) != "" && len(s) <= 120 && strings.IndexFunc(s, unicode.IsControl) < 0
 }
 func (p Prices) validate() error {
+	if p.Rental == nil && (p.HourLimit != nil || p.MonthLimit != nil || p.QuantRental != nil) {
+		return fmt.Errorf("supply rental_per_hour to enforce a rental budget or compare a quantized rate")
+	}
 	if !currency(p.Currency) || p.Display != "" && !currency(p.Display) {
 		return fmt.Errorf("choose USD, INR, EUR or GBP")
 	}
@@ -119,10 +122,6 @@ func (p Prices) Costs(n int) ([]Cost, error) {
 			if limit == nil {
 				return
 			}
-			if v == nil {
-				note(label + " budget unknown without rental rate")
-				return
-			}
 			cap := *limit * fx
 			if v.Value > cap {
 				row.Exceeded = true
@@ -189,7 +188,9 @@ func (p Prices) Costs(n int) ([]Cost, error) {
 		} else {
 			central := row.Purchase.Value / (row.Monthly.Value - row.Power.Value)
 			high := row.Monthly.Low - row.Power.High
-			if high <= 0 || math.IsInf(row.Purchase.High/high, 0) {
+			if math.IsInf(central, 0) {
+				note("Break-even exceeds the supported numeric range.")
+			} else if high <= 0 || math.IsInf(row.Purchase.High/high, 0) {
 				note(fmt.Sprintf("Central break-even %.2f months. No finite upper bound under uncertainty.", central))
 			} else {
 				row.Payback = &Range{central, row.Purchase.Low / (row.Monthly.High - row.Power.Low), row.Purchase.High / high}
