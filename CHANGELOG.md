@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Added tab-local snapshots, a pinned plan comparison and 40-step undo and redo.
+
 - Added CSV with source details and warnings, plus SARIF, to planner ZIPs.
 
 - Started the v0.4 planner and terminal development cycle.
