@@ -46,6 +46,6 @@ Start `kvgate web` with the bundled demo and no private data. With Node, Playwri
 node scripts/visual-check.cjs http://127.0.0.1:8787/
 ```
 
-Append `--capture` to refresh the three README images and collect failure, narrow and waiting states in the ignored `dist` directory. Only do this with public fixtures. The test exercises keyboard navigation, the accessibility tree for alerts and live status, touch input, both palettes, reduced motion, long labels and widths from 320 to 1440 CSS pixels. A 720 px viewport at scale factor two models 200% zoom on a 1440 px display. Native screen-reader speech and browser zoom controls require separate manual checks.
+Append `--capture` to refresh the planner, comparison and simulator images and collect failure, narrow and waiting states in the ignored `dist` directory. Only do this with public fixtures. The test exercises keyboard navigation, the accessibility tree for alerts and live status, touch input, both palettes, reduced motion, long labels and widths from 320 to 1440 CSS pixels. A 720 px viewport at scale factor two models 200% zoom on a 1440 px display. Native screen-reader speech and browser zoom controls require separate manual checks.
 
 A repeat local v0.4 sample measured 340 ms to the first result and 40 ms for the same edit. Subresources were 65,600 decoded bytes. A slower run took 1,256 ms and 93 ms. These observations are for regression triage, not a performance guarantee.
