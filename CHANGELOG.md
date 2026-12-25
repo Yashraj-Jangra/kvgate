@@ -6,21 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-- Added optional `tui --fullscreen` with live panels, search, resizing and exclusive ZIP export. Line input stays the default.
+## [0.4.0] - 2026-12-25
 
-- Added keyboard search, reduced motion and an interactive preview of Byte’s four states.
+### Added
 
-- Added interactive optimization by headroom, capacity and precision with optional INT8 weights.
+- [Planner workspace](docs/interface.md) with Byte illustrations, keyboard search, a responsive layout, light and dark themes, reduced motion and a component preview.
+- Named snapshots, pinned comparisons, 40-step undo and redo, workload heatmaps, device allocation, model diagrams and explanations for failed constraints.
+- Interactive optimization by headroom, capacity and precision with optional INT8 weights. Applying a recommendation rechecks the pinned gate.
+- Model JSON import, links limited to built-in demo settings, printable reports and CSV with provenance and warnings. ZIP now includes CSV and SARIF.
+- Optional `tui --fullscreen` with keyboard panels, live changes, search, resizing and ZIP export. Existing line mode and CLI exit codes are unchanged.
 
-- Added a workload heatmap, per-device allocation, model diagrams and constraint explanations.
+### Compatibility
 
-- Added model JSON import, CSV, printable reports and allowlisted links to demo settings.
-
-- Added tab-local snapshots, a pinned plan comparison and 40-step undo and redo.
-
-- Added CSV with source details and warnings, plus SARIF, to planner ZIPs.
-
-- Started the v0.4 planner and terminal development cycle.
+- Building now also uses Go’s `x/term` and `x/sys` modules. The binary still works offline. Interactive imports send the submitted JSON to the planner server. The ZIP includes that file. Review inputs before sharing.
 
 ## [0.3.0] - 2026-12-25
 
