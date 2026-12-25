@@ -61,7 +61,7 @@ Keep Byte's white pixel guardian, cobalt blue and lime antenna. Use dark navy su
 
 ### v0.3 · Optimization, catalogs and engine profiles
 
-- [ ] Build a versioned catalog with vendor links, device IDs, capacities, revisions, last verification dates, model licenses and layout fixtures. Cover NVIDIA, AMD, Intel, Apple unified memory, cloud instances and custom hardware.
+- [x] Build a versioned catalog with vendor links, device IDs, capacities, revisions, last verification dates, model licenses and layout fixtures. Cover NVIDIA, AMD, Intel, Apple unified memory, cloud instances and custom hardware.
 - [ ] Extend model coverage for Llama, Qwen, DeepSeek, Gemma, Phi, Mistral, Mixtral, GPT-OSS, Falcon, GLM, MiniMax, Kimi, embedding and reranking models. Publish a per-layout support matrix. Keep optional search, info and authenticated catalog updates separate from offline checks.
 - [ ] Start with vLLM and llama.cpp. Follow with SGLang, TensorRT-LLM, Ollama, TGI and MLX. Pin documented engine versions and capture cache policy, allocation limits, communication buffers, prefix sharing, speculative draft models and LoRA pools.
 - [ ] Add `kvgate optimize`. Enumerate bounded candidates across GPUs, counts, context, concurrency, dtypes and layouts. Enforce user constraints first, then rank by headroom, cost, precision or capacity with deterministic tie breaks. Show rejected choices and unknown support.

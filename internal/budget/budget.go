@@ -47,6 +47,8 @@ var gpuPresets = []GPUPreset{
 	{"mi350x-288gb", "AMD MI350X", 288, "HBM3e"},
 	{"mi355x-288gb", "AMD MI355X", 288, "HBM3e"},
 	{"gaudi3-128gb", "Intel Gaudi 3", 128, "HBM"},
+	{"apple-m4-32gb", "Apple M4 Mac mini", 32, "Unified memory shared with the OS. Supply usable vram_gb."},
+	{"aws-g5.xlarge", "AWS g5.xlarge", 24, "One NVIDIA A10G per instance"},
 }
 
 var weightDtypeBytes = map[string]float64{

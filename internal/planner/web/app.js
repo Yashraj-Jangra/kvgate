@@ -299,7 +299,7 @@ async function init() {
   const initial = await (await post('analyze')).json();
   result = initial.Result;
   session.Models.forEach((m,i) => $('model').add(new Option(m.Name,i)));
-  for (const name of ['NVIDIA','AMD','Intel']) {
+  for (const name of ['NVIDIA','AMD','Intel','Apple','AWS']) {
     const group = document.createElement('optgroup');
     group.label = name;
     for (const p of initial.GPUs.filter(p => p.Label.startsWith(name))) group.append(new Option(gpuName(p),p.Name));

@@ -32,7 +32,7 @@ func TestComparisonAndFit(t *testing.T) {
 	if !a.Result.Passed || a.Result.MaxSafeConcurr != 62 || a.Result.RemainingTokens != 7110 || !a.Result.Prompt.Estimated || a.Fit != 0 {
 		t.Fatalf("unexpected initial result %+v", a)
 	}
-	if len(a.GPUs) != 20 || len(a.Precisions) != 6 {
+	if len(a.GPUs) != 22 || len(a.Precisions) != 6 {
 		t.Fatalf("bad comparisons %+v", a)
 	}
 	for i, p := range a.GPUs {

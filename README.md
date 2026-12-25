@@ -24,7 +24,7 @@ See the [Docker hosting guide](docs/docker.md) for a domain with HTTPS, custom p
 
 ## Interactive planners
 
-Explore a workload locally with the same memory estimates and gate rules as the CLI. Both interfaces include 13 example models and 20 device budgets. See [compatibility, data sources and limits](docs/compatibility.md). No frontend build, GPU or external service is required.
+Explore a workload locally with the same memory estimates and gate rules as the CLI. Both interfaces include 18 example models and 22 device budgets in the [offline catalog](docs/catalog.md). See [compatibility, data sources and limits](docs/compatibility.md). No frontend build, GPU or external service is required.
 
 ```powershell
 go build -o kvgate.exe ./cmd/kvgate
@@ -42,7 +42,7 @@ The planner follows your system theme by default. Use the sun, moon or monitor i
 </picture>
 
 - **Planner** shows weight, KV and overhead estimates. Click the forecast to try a new request count. Advanced settings include exact prompt tokens, output reserve, custom buffers and gate thresholds.
-- **Compare** filters NVIDIA, AMD and Intel budgets by vendor and pass status. Apply a device or weight format to try it. Max concurrency uses physical capacity. The gate also checks configured thresholds.
+- **Compare** filters NVIDIA, AMD, Intel, Apple and AWS budgets by vendor and pass status. Apply a device or weight format to try it. Max concurrency uses physical capacity. The gate also checks configured thresholds.
 - **Pin baseline** saves the current settings for comparison until reset or reload. If fewer requests can satisfy all checks, **Fit within limits** finds the highest request count that passes.
 - **Export plan** downloads a ZIP containing YAML, JSON and Markdown reports, a diff when pinned and the bundled inputs in use. Extract to a new folder and run `kvgate check --config kvgate.yaml`. For local inputs, preserve the YAML's original relative paths. Local model and prompt files stay on disk. Review reported paths before sharing.
 
