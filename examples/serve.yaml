@@ -1,0 +1,10 @@
+# Static deployment planning only. Verify the model ID and installed engine.
+model_config: ../testdata/llama3-8b.json
+gpu: h100-80gb
+max_model_len: 4096
+weight_dtype: fp16
+kv_dtype: fp16
+concurrency: 4
+output_tokens: 512
+overhead_gb: 3
+max_vram_pct: 90

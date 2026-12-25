@@ -65,7 +65,7 @@ Keep Byte's white pixel guardian, cobalt blue and lime antenna. Use dark navy su
 - [x] Extend model coverage for Llama, Qwen, DeepSeek, Gemma, Phi, Mistral, Mixtral, GPT-OSS, Falcon, GLM, MiniMax, Kimi, embedding and reranking models. Publish a per-layout support matrix. Keep optional search, info and authenticated catalog updates separate from offline checks.
 - [x] Start with vLLM and llama.cpp. Follow with SGLang, TensorRT-LLM, Ollama, TGI and MLX. Pin documented engine versions and capture cache policy, allocation limits, communication buffers, prefix sharing, speculative draft models and LoRA pools.
 - [x] Add `kvgate optimize`. Enumerate bounded candidates across GPUs, counts, context, concurrency, dtypes and layouts. Enforce user constraints first, then rank by headroom, cost, precision or capacity with deterministic tie breaks. Show rejected choices and unknown support.
-- [ ] Generate reviewable vLLM, Ollama and Compose configurations for tested mappings. Validate output without launching workloads.
+- [x] Generate reviewable vLLM, Ollama and Compose configurations for tested mappings. Validate output without launching workloads.
 
 **Exit check** — Rechecking an exported candidate produces its displayed decision. No candidate silently relaxes the minimum precision, context or request count. Memory alone cannot establish throughput or model quality.
 
