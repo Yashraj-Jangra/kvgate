@@ -61,6 +61,18 @@ jobs:
       - name: Smoke check (pass)
         run: ./kvgate check --config examples/kvgate.yaml --format table
 
+      - name: Recheck optimized YAML and validate static deployment files
+        run: |
+          ./kvgate catalog info kimi-k2
+          ./kvgate optimize --config examples/serve.yaml --gpus h100-80gb,t4-16gb --counts 1,2 --layouts tp --export "$RUNNER_TEMP/best.yaml"
+          ./kvgate check --config "$RUNNER_TEMP/best.yaml"
+          for target in vllm ollama compose; do
+            args=(--config examples/serve.yaml --target "$target" --model owner/example)
+            ./kvgate generate "${args[@]}" > "$RUNNER_TEMP/$target"
+            ./kvgate generate "${args[@]}" --validate "$RUNNER_TEMP/$target"
+          done
+          docker compose -p kvgate-test -f "$RUNNER_TEMP/compose" config -q
+
       - name: Validate check and diff SARIF against the pinned 2.1.0 schema
         run: |
           python3 -m venv "$RUNNER_TEMP/schema"

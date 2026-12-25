@@ -9,7 +9,11 @@ cmd/kvgate/        CLI entrypoint (init, inspect, check, diff, list, web, tui, v
 internal/config/   Strict YAML parsing (KnownFields), defaults, bounds checks
 internal/model/    HF config.json parsing (MHA, GQA, MQA, MLA, sliding window)
 internal/tokens/   Offline prompt/tool-schema token heuristic + exact override
-internal/budget/   GPU presets, memory math, KVG001-KVG007 rules, diff engine
+internal/budget/   GPU presets, memory math, KVG001-KVG008 rules, diff engine
+internal/catalog/  Read-only fixture metadata and optional authenticated snapshots
+internal/engine/   Versioned serving profiles and buffer assumptions
+internal/optimize/ Bounded search with reproducible ranking and hard constraints
+internal/deployment/ Static serving config generation and validation
 internal/report/   table, json, markdown, and SARIF 2.1.0 formatters
 internal/planner/  Interactive scenarios, comparisons, terminal dashboard and embedded web UI
 ```
@@ -63,6 +67,7 @@ With `tensor_parallel: true`, all devices form one group. Attention heads must s
 
 ```text
 global_buffer = overhead_gb * 1024^3 + total_vram_bytes * (overhead_pct / 100)
+global_buffer += (communication_gb + draft_gb + lora_pool_gb) * 1024^3
 overhead_bytes = global_buffer + sum(device_overhead_gb) * 1024^3
 peak_bytes     = gpu_weight_bytes + kv_total_bytes + overhead_bytes
 headroom_bytes = total_vram_bytes - peak_bytes
@@ -97,8 +102,9 @@ The fit suggestion searches for the greatest lower positive concurrency that pas
 | `KVG005` | `check`, `diff` | `max_safe_concurrency < min_concurrency` |
 | `KVG006` | `diff` | `delta_peak_pct > max_vram_delta_pct` |
 | `KVG007` | `check`, `diff` | `cpu_offload_gb > cpu_budget_gb` |
+| `KVG008` | `check`, `diff` | Busiest device exceeds its engine allocation |
 
-Exit codes: `0` pass, `1` gate violation (`KVG001`-`KVG007`), `2` CLI/IO/parse/validation error.
+Exit codes: `0` pass, `1` gate violation (`KVG001`-`KVG008`), `2` CLI/IO/parse/validation error.
 
 ## Known limitations
 

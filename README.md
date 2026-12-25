@@ -69,6 +69,19 @@ Byte appears on interactive terminals. A slow input load shows an activity indic
 
 Edits are in memory. The TUI prints YAML without writing files. The native web planner binds to IPv4 loopback by default. Model estimates are static, and the planner does not probe installed hardware or check whether a particular inference engine supports a precision.
 
+## Find a deployment plan
+
+```sh
+kvgate catalog search llama
+kvgate engines
+kvgate optimize --config examples/serve.yaml --gpus t4-16gb,h100-80gb --counts 1,2 --layouts tp --export best.yaml
+kvgate check --config best.yaml
+kvgate generate --config best.yaml --target compose --model meta-llama/Meta-Llama-3-8B > serving.yaml
+docker compose -f serving.yaml config -q
+```
+
+The [optimizer](docs/optimize.md) keeps the original context, concurrency and precision floors unless you explicitly change them. Inspect rejected choices before selecting hardware. The [engine guide](docs/engines.md) covers seven versioned profiles and static vLLM, Ollama and Compose output. Review the actual model ID, precision and runtime before launching. The [catalog](docs/catalog.md) works offline. Only its explicit update command contacts a publisher.
+
 ## Quick start
 
 ```powershell
@@ -182,10 +195,10 @@ See [v0.2 inputs and migration](docs/inputs.md) for local tokenizers, prompt lis
 | Exit code | Meaning |
 | --- | --- |
 | `0` | Pass (within budget and thresholds) |
-| `1` | Gate failure (`KVG001`–`KVG007`) |
+| `1` | Gate failure (`KVG001`–`KVG008`) |
 | `2` | Usage, IO, YAML/JSON parse, or config validation error |
 
-Supported SARIF 2.1.0 rules: `KVG001` (budget overflow), `KVG002` (`max_vram_pct`), `KVG003` (`prompt + output > max_model_len`), `KVG004` (`max_prompt_tokens`), `KVG005` (`min_concurrency`), `KVG006` (`max_vram_delta_pct`), `KVG007` (`cpu_budget_gb`).
+Supported SARIF 2.1.0 rules: `KVG001` (budget overflow), `KVG002` (`max_vram_pct`), `KVG003` (`prompt + output > max_model_len`), `KVG004` (`max_prompt_tokens`), `KVG005` (`min_concurrency`), `KVG006` (`max_vram_delta_pct`), `KVG007` (`cpu_budget_gb`), `KVG008` (engine allocation).
 
 ## Supported attention layouts
 
