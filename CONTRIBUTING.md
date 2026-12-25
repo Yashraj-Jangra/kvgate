@@ -6,7 +6,7 @@ Read the [community guidelines](CODE_OF_CONDUCT.md) and [active plan](PLAN.md). 
 
 ## Development setup
 
-- Go `1.25+` (only external dependency: `gopkg.in/yaml.v3`)
+- Go `1.25+` with `gopkg.in/yaml.v3`, `golang.org/x/term` and `golang.org/x/sys`. Browser checks are optional and documented in [the interface notes](docs/interface.md).
 - Run `go mod download` once if the Go module cache is empty. Tests then run offline without a GPU or Docker.
 
 ```bash

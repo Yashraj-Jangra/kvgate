@@ -31,3 +31,21 @@ Dropped model JSON is sent to the chosen planner server with the request. It is 
 ## Baseline
 
 In a local headless Chromium sample, v0.3 rendered the sample in 476 ms and responded to a request-count edit in 60 ms. Initial decoded subresources excluding API data were 35,993 bytes. These are single-run observations, including automation overhead.
+
+## Visual system
+
+The two-column desktop layout uses an 18 px gap, 16 px cards, soft elevation, a system font and tabular numerals. At 760 CSS pixels and below, peak memory moves above configuration. System follows the OS until you choose a palette. Cobalt and navy anchor the interface. Lime, cyan, orange and hatching separate the four memory components. Text labels remain available in forced colors. The focus ring is 3 px with a 3 px offset. Light and dark text use separate foreground, secondary, border, focus and semantic colors in `style.css`.
+
+Panels enter over 160 ms with opacity and 3 px of movement. The loading indicator waits 180 ms. Reduced motion removes animation and transitions. The terminal respects `KVGATE_REDUCED_MOTION=1` during startup. Full-screen draws static results on changes and resize.
+
+## Repeatable checks
+
+Start `kvgate web` with the bundled demo and no private data. With Node, Playwright Core (1.49 or newer with ARIA snapshots) and its matching Chromium installed, run this from the repository root.
+
+```sh
+node scripts/visual-check.cjs http://127.0.0.1:8787/
+```
+
+Append `--capture` to refresh the three README images and collect failure, narrow and waiting states in the ignored `dist` directory. Only do this with public fixtures. The test exercises keyboard navigation, the accessibility tree for alerts and live status, touch input, both palettes, reduced motion, long labels and widths from 320 to 1440 CSS pixels. A 720 px viewport at scale factor two models 200% zoom on a 1440 px display. Native screen-reader speech and browser zoom controls require separate manual checks.
+
+A repeat local v0.4 sample measured 340 ms to the first result and 40 ms for the same edit. Subresources were 65,600 decoded bytes. A slower run took 1,256 ms and 93 ms. These observations are for regression triage, not a performance guarantee.

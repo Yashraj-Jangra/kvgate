@@ -104,7 +104,7 @@ The [optimizer](docs/optimize.md) keeps the original context, concurrency and pr
 ## Quick start
 
 ```powershell
-# Build from source (Go 1.25+, only external dep: gopkg.in/yaml.v3)
+# Build from source (Go 1.25+, yaml.v3, x/term and x/sys)
 go build -o kvgate.exe ./cmd/kvgate
 
 # Write a starter config
