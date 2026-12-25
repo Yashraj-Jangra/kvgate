@@ -93,12 +93,14 @@ Keep Byte's white pixel guardian, cobalt blue and lime antenna. Use dark navy su
 
 ### v0.6 · Calibration and optional monitoring
 
-- [ ] Import redacted staging snapshots and recorded time series before adding live collection. Start with [vLLM metrics](https://docs.vllm.ai/en/stable/usage/metrics/), SGLang and device observations.
-- [ ] Track observed memory, cache occupancy, queue depth, active requests, preemptions, time to first token and tokens per second. Preserve metric units, timestamps and reset boundaries.
-- [ ] Compare predictions with measurements by model revision, engine, hardware and workload. Store opt-in calibration profiles, sample counts, residuals and stale-profile warnings. Validate against held-out workloads.
-- [ ] Add optional `calibrate` and `monitor` commands. Keep network access explicit and avoid collecting prompt bodies.
+- [x] Import redacted staging snapshots and recorded time series before adding live collection. Start with [vLLM metrics](https://docs.vllm.ai/en/stable/usage/metrics/), SGLang and device observations.
+- [x] Track observed memory, cache occupancy, queue depth, active requests, preemptions, time to first token and tokens per second. Preserve metric units, timestamps and reset boundaries.
+- [x] Compare predictions with measurements by model revision, engine, hardware and workload. Store opt-in calibration profiles, sample counts, residuals and stale-profile warnings. Validate against held-out workloads.
+- [x] Add optional `calibrate` and `monitor` commands. Keep network access explicit and avoid collecting prompt bodies.
 
 **Exit check** — Reports disclose profile age, coverage and error. A missing monitoring service cannot break an offline check.
+
+**v0.6 verification** — The [synthetic recording and holdout](docs/calibration.md) give 3/4 training coverage and reduce held-out mean absolute error from 2 to 0.5 GiB. A fixed evaluation date verifies the 30-day warning. Tests cover counter resets, a monitoring outage followed by an offline check, and browser profile download and replay. Production accuracy depends on independent measurements.
 
 ### v0.7 · Self-hosting and teams
 
