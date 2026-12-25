@@ -206,21 +206,30 @@ func (u *screen) frame(width, height int, color bool) string {
 	if width < 32 || height < 10 {
 		return clip(fmt.Sprintf("%s %.2f GiB | resize or q", gate, r.PeakVRAMGiB), w)
 	}
-	if height >= 20 && w >= 66 {
+	wide := height >= 24 && w >= 76
+	if wide {
+		line("1;92", "     +")
+		line("1;97", "   #####     kvgate   /   MEMORY PLANNER")
+		line("1;97", "  ## # ##    %s     +     CPU ONLY     +     OFFLINE", u.s.Version)
+		line("1;97", "   ## ##")
+	} else if height >= 20 && w >= 66 {
 		line("92", "    +")
 		line("1;97", "  [o.o]   kvgate   /   MEMORY PLANNER     %s", u.s.Version)
 	} else {
 		line("1;96", "[o.o] kvgate   %s", u.s.Version)
 	}
 	tabs := []string{"1 Plan", "2 Models", "3 GPUs", "4 Weights", "5 Help"}
-	if w < 48 {
+	if w < 50 {
 		tabs = []string{"1", "2", "3", "4", "5"}
 		tabs[u.page] = []string{"1 Plan", "2 Models", "3 GPUs", "4 Weights", "5 Help"}[u.page]
 	}
 	tabs[u.page] = "[" + tabs[u.page] + "]"
-	line("1;94", "%s", strings.Join(tabs, "  "))
+	line("1;96", "%s", strings.Join(tabs, "  "))
+	if wide {
+		line("90", "%s", strings.Repeat("-", w))
+	}
 	line(tone, "%s  %.2f / %.2f GiB   %.1f%% used   %+.2f GiB free", gate, r.PeakVRAMGiB, r.TotalVRAMGiB, r.VRAMUsedPct, r.HeadroomGiB)
-	n := min(68, w)
+	n := w
 	scale := float64(n) / max(r.TotalVRAMGiB, r.PeakVRAMGiB)
 	a := min(n, int(scale*r.WeightGiB+.5))
 	b := min(n-a, int(scale*r.KVTotalGiB+.5))
@@ -242,8 +251,15 @@ func (u *screen) frame(width, height int, color bool) string {
 	footer := 2
 	switch u.page {
 	case 0:
-		line("1;97", "%d requests  /  max %d    %d tokens", r.Concurrency, r.MaxSafeConcurr, r.MaxModelLen)
-		line("1;96", "%s   %d x %s", u.s.Models[u.now.Model].Name, r.GPUCount, r.GPULabel)
+		if wide {
+			line("90", "%s", strings.Repeat("-", w))
+			line("1;96", "%-38s | %s", "WORKLOAD", "MODEL AND DEVICES")
+			line("1;97", "%-38s | %s", fmt.Sprintf("%d requests  /  max %d", r.Concurrency, r.MaxSafeConcurr), u.s.Models[u.now.Model].Name)
+			line("37", "%-38s | %d x %s", fmt.Sprintf("%d context tokens", r.MaxModelLen), r.GPUCount, r.GPULabel)
+		} else {
+			line("1;97", "%d requests  /  max %d    %d tokens", r.Concurrency, r.MaxSafeConcurr, r.MaxModelLen)
+			line("1;96", "%s   %d x %s", u.s.Models[u.now.Model].Name, r.GPUCount, r.GPULabel)
+		}
 		source := "provided"
 		if r.ParamsEstimated {
 			source = "estimated"
@@ -254,11 +270,20 @@ func (u *screen) frame(width, height int, color bool) string {
 		} else if r.Prompt.Method == "" {
 			prompt = "none"
 		}
-		line("37", "%.2fB %s   %s weights / %s KV", r.ParamsB, source, r.WeightDtype, r.KVDtype)
-		line("37", "Prompt %d (%s)  Output %d", r.Prompt.Tokens, prompt, r.OutputTokens)
-		line("37", "Buffer %.2f GiB + %g%%   /   1 GiB = 1024^3 bytes", r.OverheadFixedGiB, r.OverheadPct)
-		line("37", "%s  %d layers   %d KV heads   %d tokens/block", strings.ToUpper(r.AttentionType), r.NumLayers, r.NumKVHeads, r.BlockSize)
-		line("37", "%.2f MiB/request   %d tokens available", r.KVPerSeqMiB, r.RemainingTokens)
+		if wide {
+			line("37", "%-38s | %.2fB %s", fmt.Sprintf("Prompt %d (%s)", r.Prompt.Tokens, prompt), r.ParamsB, source)
+			line("37", "%-38s | %s weights / %s KV", fmt.Sprintf("Output reserve %d", r.OutputTokens), r.WeightDtype, r.KVDtype)
+			line("37", "%-38s | %s, %d layers, %d KV heads", fmt.Sprintf("%d tokens available", r.RemainingTokens), strings.ToUpper(r.AttentionType), r.NumLayers, r.NumKVHeads)
+			line("37", "%-38s | %d tokens/block", fmt.Sprintf("%.2f MiB/request", r.KVPerSeqMiB), r.BlockSize)
+			line("90", "%s", strings.Repeat("-", w))
+			line("37", "Buffer %.2f GiB + %g%%   /   1 GiB = 1024^3 bytes", r.OverheadFixedGiB, r.OverheadPct)
+		} else {
+			line("37", "%.2fB %s   %s weights / %s KV", r.ParamsB, source, r.WeightDtype, r.KVDtype)
+			line("37", "Prompt %d (%s)  Output %d", r.Prompt.Tokens, prompt, r.OutputTokens)
+			line("37", "Buffer %.2f GiB + %g%%   /   1 GiB = 1024^3 bytes", r.OverheadFixedGiB, r.OverheadPct)
+			line("37", "%s  %d layers   %d KV heads   %d tokens/block", strings.ToUpper(r.AttentionType), r.NumLayers, r.NumKVHeads, r.BlockSize)
+			line("37", "%.2f MiB/request   %d tokens available", r.KVPerSeqMiB, r.RemainingTokens)
+		}
 		if r.GPUCount > 1 {
 			line("93", "Busiest GPU #%d  %.2f / %.2f GiB", r.Hottest.Index, r.Hottest.PeakGiB, r.Hottest.CapacityGiB)
 		}
