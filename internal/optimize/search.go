@@ -194,10 +194,33 @@ func (x Candidate) reject(s Space, m *model.Spec) string {
 }
 func Run(base config.Config, m *model.Spec, prompt tokens.Estimate, s Space) (Search, error) {
 	out := Search{Accepted: []Candidate{}, Rejected: []Candidate{}, Notes: "1 GiB = 1024^3 bytes. Headroom is on the busiest device. Runtime support, quality and throughput are unknown. Prices are supplied per device-hour."}
+	if m == nil || base.OverheadGB == nil || base.OverheadPct == nil {
+		return out, fmt.Errorf("model and overhead settings required")
+	}
+	if err := base.Validate(); err != nil {
+		return out, err
+	}
+	if _, ok := budget.LookupPreset(base.GPU); !ok && base.VRAMGB == nil {
+		return out, fmt.Errorf("unknown input GPU %q", base.GPU)
+	}
+	if prompt.Tokens < 0 || prompt.Tokens > math.MaxInt-base.OutputTokens {
+		return out, fmt.Errorf("invalid prompt plus output length")
+	}
+	if bits(base.WeightDtype) == 0 || bits(base.KVDtype) != 8 && bits(base.KVDtype) != 16 {
+		return out, fmt.Errorf("unsupported input precision")
+	}
+	parameters := "declared params_b"
+	if base.ParamsB == nil {
+		if _, ok, note := m.EstimateParamsBillions(); !ok {
+			return out, fmt.Errorf("cannot determine model parameters: %s", note)
+		}
+		parameters = "estimated from model dimensions"
+	}
 	if err := s.defaults(base, m); err != nil {
 		return out, err
 	}
 	out.Rank = s.Rank
+	out.Notes += fmt.Sprintf(" Floors: %d context tokens, %d requests, %d-bit weights and %d-bit KV. Parameters %s. Prompt %d tokens (%s). Overhead %g GiB + %g%% VRAM, additional device buffers %v GiB and engine reserves %g GiB.", s.MinContext, s.MinConcurrency, bits(s.MinWeight), bits(s.MinKV), parameters, prompt.Tokens, cmp.Or(prompt.Label, "no prompt"), *base.OverheadGB, *base.OverheadPct, base.DeviceOverheadGB, base.Engine.Extra())
 	n := len(s.GPUs) * len(s.Counts) * len(s.Contexts) * len(s.Concurrency) * len(s.Weights) * len(s.KV) * len(s.Layouts)
 	// Treat the Cartesian product as a mixed radix counter. Store only
 	// summaries, never thousands of per-device reports.
