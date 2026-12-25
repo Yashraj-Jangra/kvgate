@@ -6,6 +6,7 @@ let cursor = -1, section = 'plan';
 const escapeText = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const modelName = scenario => scenario.Upload ? 'Imported model' : session.Models[scenario.Model].Name;
 const headings = {
+  calibration:['Calibration','Compare memory predictions with recorded measurements.'],
   simulator:['Workload simulator','Replay synthetic bursts or a numeric trace against the selected hardware.'],
   optimize:['Optimize','Rank hardware options that meet the current constraints.'],
   settings:['Settings','Adjust this workspace and preview status illustrations.'],
@@ -101,6 +102,7 @@ function setupWorkspace() {
   document.querySelectorAll('nav button').forEach(el=>el.onclick=()=>navigate(el.id));
   $('rank').onchange=$('int8').onchange=showPanel;
   setupSimulation();
+  setupCalibration();
   commands();
   $('undo').onclick=()=>jump(cursor-1);
   $('redo').onclick=()=>jump(cursor+1);

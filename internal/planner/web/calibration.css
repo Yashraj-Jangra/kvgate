@@ -1,0 +1,30 @@
+#_calibration,#calReport{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);container-type:inline-size}
+#_calibration .card{min-width:0}
+#_calibration .head,#_calibration .tools{flex-wrap:wrap}
+#_calibration .tools{margin:13px 0}
+#_calibration .passing{margin-top:12px}
+#_calibration p{overflow-wrap:anywhere}
+#calMessage{padding:12px;background:var(--tint);border-radius:10px;color:var(--blue)}
+#calMessage:empty,#calFallback:empty{display:none}
+#calMessage.problem{color:var(--red);background:var(--rose)}
+#calStats{margin:16px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#calStats div{border:1px solid var(--line);background:var(--well);border-radius:10px;padding:12px}
+#calStats strong{display:block;font-size:21px;letter-spacing:-.035em;overflow-wrap:anywhere}
+#calStats div:first-child{background:#244bea;color:white;border-color:transparent}
+#calStats div:first-child small{color:#f0f4ff}
+#calAge{font-weight:600}
+#calWarnings p{margin-top:5px}
+#calWarnings p.alert{color:var(--red)}
+.calKey{display:flex;gap:17px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:15px 0}
+.calKey span:before{content:"";display:inline-block;width:12px;border-top:2px dashed var(--blue);margin-right:6px;vertical-align:middle}
+.calKey span:nth-child(2):before{border-top:3px solid var(--green)}
+.calKey span:nth-child(3):before{border-top:3px dotted var(--capacity)}
+#calPlot{background:var(--well);border-radius:10px;overflow:hidden;cursor:crosshair;touch-action:pan-y}
+#calPlot svg{display:block;width:100%;height:160px}
+#calPoint{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin:12px 0;overflow-wrap:anywhere}
+#_calibration .table{max-height:340px}
+#_calibration th{position:sticky;top:0}
+#_calibration th,#_calibration td{white-space:nowrap}
+#_calibration summary{margin-top:8px;color:var(--blue)}
+@container (max-width:610px){#calStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#_calibration{order:-2}}

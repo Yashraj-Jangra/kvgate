@@ -12,6 +12,8 @@
 <script src="/insights.js" defer></script>
 <script src="/commands.js" defer></script>
 <script src="/costs.js" defer></script>
+<script src="/calibration.js" defer></script>
+<link rel="stylesheet" href="/calibration.css">
 <script src="/simulator.js" defer></script>
 <link rel="stylesheet" href="/simulator.css">
 <script src="/workspace.js" defer></script>
@@ -28,6 +30,7 @@
   <button id="compare" data-icon="compare">Compare</button>
   <button id="optimize" data-icon="bolt">Optimize</button>
   <button id="simulator" data-icon="wave">Simulator</button>
+  <button id="calibration" data-icon="sliders">Calibration</button>
   <button id="devices" data-icon="chip">Hardware</button>
   <button id="explorer" data-icon="cube">Model explorer</button>
   <button id="overview" data-icon="chart">Overview</button>
@@ -150,6 +153,46 @@
    </div>
    <div id="options"></div>
   </div>
+  <section id="_calibration" data-panel hidden>
+   <article class="card">
+    <div class="head"><h2 data-icon="sliders">Observation source</h2><button id="demoCalibration" class="border">Load demo</button></div>
+    <p id="calSource">Import redacted JSON from kvgate monitor or try the synthetic demo.</p>
+    <div class="tools">
+     <button class="primary" id="chooseRecording" data-icon="upload">Recording</button>
+     <button class="border" id="chooseProfile">Load profile</button>
+     <button id="clearCal">Clear</button>
+    </div>
+    <input hidden type="file" id="calRecording" accept="application/json,.json">
+    <input hidden type="file" id="calProfile" accept="application/json,.json">
+    <p>Only use a trusted server. Numeric samples and redacted IDs are sent for comparison. This page keeps them in memory until cleared or reloaded.</p>
+    <label class="passing"><input type="checkbox" id="usePlan"> Use this plan’s peak for missing predictions</label>
+    <p id="calFallback"></p>
+   </article>
+   <p id="calMessage" role="status"></p>
+   <div id="calReport" hidden>
+    <article class="card calSummary">
+     <div class="head"><h2 id="calMode">Calibration</h2><button id="saveCal" class="border" data-icon="download">Save profile</button></div>
+     <p id="calScope"></p>
+     <div id="calStats"></div>
+     <p id="calAge"></p>
+     <div id="calWarnings"></div>
+     <div class="tools"><button class="border" id="testCal">Test another workload</button><button id="demoTest" hidden>Test demo holdout</button><button id="newFit">Fit current recording</button></div>
+    </article>
+    <article class="card">
+     <div class="head"><h2 data-icon="chart">Memory comparison</h2><small>GiB per paired sample</small></div>
+     <div class="calKey"><span>Predicted</span><span>Observed</span><span>Adjusted</span></div>
+     <div id="calPlot"></div>
+     <label class="sr" for="pairStep">Inspect paired sample</label>
+     <input type="range" id="pairStep" min="0" step="1">
+     <div id="calPoint" role="status"></div>
+     <p>Residual = measured − predicted. Positive values mean the estimate was low. Observations are ordered by time and spaced by sample.</p>
+     <details><summary>All residuals</summary><div class="table" id="calPairs"></div></details>
+    </article>
+    <article class="card"><h2 data-icon="wave">Observed service metrics</h2>
+     <p>TTFT is time to first token. Deltas stop at resets. A dash marks missing data.</p>
+     <div class="table" id="calMetrics"></div></article>
+   </div>
+  </section>
   <section id="_simulator" data-panel hidden>
    <article class="card">
     <div class="head"><h2 data-icon="wave">Workload</h2><div class="tools">
