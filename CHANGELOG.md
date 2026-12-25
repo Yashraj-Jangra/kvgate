@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Added optional `tui --fullscreen` with live panels, search, resizing and exclusive ZIP export. Line input stays the default.
+
 - Added keyboard search, reduced motion and an interactive preview of Byte’s four states.
 
 - Added interactive optimization by headroom, capacity and precision with optional INT8 weights.

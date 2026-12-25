@@ -90,7 +90,10 @@ func runPlanner(mode string, args []string, stdin io.Reader, out, stderr io.Writ
 	port := 8787
 	bind := "127.0.0.1"
 	var origin string
-	var probe bool
+	var probe, fullscreen bool
+	if mode == "tui" {
+		flags.BoolVar(&fullscreen, "fullscreen", false, "live panels and keyboard control on interactive terminals")
+	}
 	if mode == "web" {
 		flags.IntVar(&port, "port", port, "listening port (0 picks a free port)")
 		flags.StringVar(&bind, "bind", bind, "127.0.0.1 for local use or 0.0.0.0 for containers")
@@ -162,7 +165,11 @@ func runPlanner(mode string, args []string, stdin io.Reader, out, stderr io.Writ
 		return fail(err)
 	}
 	if mode == "tui" {
-		passed, err := s.Terminal(stdin, out, color)
+		run := s.Terminal
+		if fullscreen {
+			run = s.Fullscreen
+		}
+		passed, err := run(stdin, out, color)
 		if err != nil {
 			return fail(err)
 		}
