@@ -23,7 +23,7 @@ Work in order within a dependency chain. Independent design and documentation wo
 - [x] A03 · Surface the weight source in every report. Keep on-disk bytes distinct from live memory, including runtime conversions, padding and offload.
 - [x] V01 · Make slow web requests visible with Byte artwork, honest pending states, keyboard feedback and reduced motion.
 - [x] V02 · Give the terminal a recognizable Byte header and a delayed indicator for real loading. Preserve plain pipes, SSH and quiet terminals.
-- [ ] V03 · Build a reusable illustration set and a keyboard-accessible component preview covering success, error, loading and empty states.
+- [x] V03 · Build a reusable illustration set and a keyboard-accessible component preview covering success, error, loading and empty states.
 
 ## Visual direction
 
@@ -40,12 +40,12 @@ Keep Byte's white pixel guardian, cobalt blue and lime antenna. Use dark navy su
 
 ### Design process and motion
 
-- [ ] Sketch desktop and mobile flows using the same seeded example. Review 320, 390, 768, 1024 and 1440 px, 200% zoom, long model names and translated units before implementing a screen.
-- [ ] Establish tokens for spacing, type, grid, elevation, radii, chart series, focus rings and semantic colors. Document light, dark, system and high-contrast states.
-- [ ] Create original SVG masters for Byte poses and explanatory diagrams. Keep a small number of optimized local SVGs and compressed raster previews. Record creator, license, source and purpose for every imported asset. No external fonts, trackers or runtime asset fetches.
-- [ ] Prototype 120–200 ms selection and panel transitions. Animate opacity and transforms. Never interpolate a verdict, a reported value or a graph into a fictitious result. Delay busy indicators until work is perceptibly slow. Stop on success, failure or cancellation.
-- [ ] Respect [reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion), provide a static equivalent, preserve focus, and target [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/). Test screen-reader announcements, contrast, touch and keyboard paths.
-- [ ] Capture stable visual regression fixtures for both themes, failures, pinned changes, narrow screens, high latency and reduced motion. Measure startup, interaction latency and embedded asset size before and after changes.
+- [x] Sketch desktop and mobile flows using the same seeded example. Review 320, 390, 768, 1024 and 1440 px, 200% zoom, long model names and translated units before implementing a screen.
+- [x] Establish tokens for spacing, type, grid, elevation, radii, chart series, focus rings and semantic colors. Document light, dark, system and high-contrast states.
+- [x] Create original SVG masters for Byte poses and explanatory diagrams. Keep a small number of optimized local SVGs and compressed raster previews. Record creator, license, source and purpose for every imported asset. No external fonts, trackers or runtime asset fetches.
+- [x] Prototype 120–200 ms selection and panel transitions. Animate opacity and transforms. Never interpolate a verdict, a reported value or a graph into a fictitious result. Delay busy indicators until work is perceptibly slow. Stop on success, failure or cancellation.
+- [x] Respect [reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion), provide a static equivalent, preserve focus, and target [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/). Test screen-reader announcements, contrast, touch and keyboard paths.
+- [x] Capture stable visual regression fixtures for both themes, failures, pinned changes, narrow screens, high latency and reduced motion. Measure startup, interaction latency and embedded asset size before and after changes.
 
 ## Release sequence
 
@@ -71,12 +71,14 @@ Keep Byte's white pixel guardian, cobalt blue and lime antenna. Use dark navy su
 
 ### v0.4 · Professional planner and terminal
 
-- [ ] Complete V01–V03 and the visual checklist. Start with Planner, Compare, Optimize and Model Explorer. Add Overview, Hardware, saved scenarios, History and Settings when their data exists. Add Simulator and Calibration with v0.5 and v0.6.
-- [ ] Add multi-plan comparisons, named snapshots, undo/redo, drag-and-drop input, a searchable command palette, inline explanations and safe share links. Exclude prompts, local paths and credentials unless explicitly included.
-- [ ] Add accessible CSV and print/PDF exports with provenance, buffers, version and warnings. Keep existing JSON, Markdown, SARIF and ZIP exports stable.
-- [ ] Add optional full-screen TUI panels, live recomputation, keyboard navigation, search, responsive resizing, help and export. Keep line input for scripts and simple SSH sessions.
+- [x] Complete V01–V03 and the visual checklist. Start with Planner, Compare, Optimize and Model Explorer. Add Overview, Hardware, saved scenarios, History and Settings when their data exists. Add Simulator and Calibration with v0.5 and v0.6.
+- [x] Add multi-plan comparisons, named snapshots, undo/redo, drag-and-drop input, a searchable command palette, inline explanations and safe share links. Exclude prompts, local paths and credentials unless explicitly included.
+- [x] Add accessible CSV and print/PDF exports with provenance, buffers, version and warnings. Keep existing JSON, Markdown, SARIF and ZIP exports stable.
+- [x] Add optional full-screen TUI panels, live recomputation, keyboard navigation, search, responsive resizing, help and export. Keep line input for scripts and simple SSH sessions.
 
 **Exit check** — A keyboard-only user can load a model, compare plans, identify a failed constraint, fix it and export the plan. Web, terminal and CLI agree on the same fixture.
+
+**v0.4 verification** — [Browser regression checks](scripts/visual-check.cjs) cover the keyboard flow through failure, Fit and export, plus import, share, layout, motion and touch. [Interface notes](docs/interface.md) record measurements, scope and artwork. Alert and status checks use Chromium’s accessibility tree. Native speech and browser zoom controls remain manual verification items. The CLI, planner and terminal report 33.46 GiB for the Llama 3 example. The Linux pseudo-terminal test checks keyboard selection, resizing, safe archive creation and terminal restoration.
 
 ### v0.5 · Workload simulation and cost
 
