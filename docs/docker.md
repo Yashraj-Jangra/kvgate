@@ -1,5 +1,7 @@
 # Host kvgate with Docker
 
+For full-screen ZIP exports, mount a dedicated writable directory with `-v "$PWD/exports:/exports" -w /exports` before the image name. Give UID 65532 write access to that directory. The `e` key creates `kvgate.zip` there and leaves any existing archive intact. Without a mount, files created inside a disposable container are lost on exit.
+
 One Linux image starts the web planner by default. The same image runs `check`, `diff`, `list`, `init` and `tui`. It contains the Go binary, embedded web assets, bundled planner examples and license. It runs as UID and GID 65532 with no shell, GPU, CUDA, mounted data or outbound connection required for the bundled planner.
 
 | Docker platform | Typical hosts |
@@ -75,6 +77,7 @@ The following shell examples run from a repository checkout. Mount only the requ
 IMAGE=ghcr.io/yashraj-jangra/kvgate:latest
 docker run --rm --network none "$IMAGE" list
 docker run --rm -it --network none "$IMAGE" tui
+docker run --rm -it --network none "$IMAGE" tui --fullscreen
 docker run --rm --network none -v "$PWD/examples:/work/examples:ro" -v "$PWD/testdata:/work/testdata:ro" "$IMAGE" check --config examples/kvgate.yaml
 docker run --rm --network none -v "$PWD/examples:/work/examples:ro" -v "$PWD/testdata:/work/testdata:ro" "$IMAGE" diff --base-config examples/kvgate.yaml --head-model testdata/llama2-7b-mha.json
 ```

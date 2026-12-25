@@ -41,10 +41,18 @@ The planner follows your system theme by default. Use the sun, moon or monitor i
   <img src="docs/planner.png" alt="Memory planner showing estimated VRAM use and the concurrency forecast for the bundled Llama 3 example">
 </picture>
 
+The bundled Llama 3 example starts at **33.46 GiB of 80 GiB** for 16 simultaneous requests. [Light preview](docs/planner.png) · [Dark preview](docs/planner-dark.png) · [Pinned comparison](docs/compare.png) · [Design and browser checks](docs/interface.md)
+
+- **Search commands** with `Ctrl K`, `⌘ K` or `/`. Find a model, GPU or action with the arrow keys and Enter. Escape closes the dialog.
+- **Import** accepts a Hugging Face model config up to 48 KiB by file picker or drop. The planner sends the JSON to the server for analysis. Use a trusted server. Select a bundled model to leave the import.
 - **Planner** shows weight, KV and overhead estimates. Click the forecast to try a new request count. Advanced settings include exact prompt tokens, output reserve, custom buffers and gate thresholds.
-- **Compare** filters NVIDIA, AMD, Intel, Apple and AWS budgets by vendor and pass status. Apply a device or weight format to try it. Max concurrency uses physical capacity. The gate also checks configured thresholds.
+- **Save** names a snapshot. Compare several snapshots with the pinned and current plans. History holds the last 40 validated edits. Use Undo and Redo or `Ctrl Z` and `Ctrl Shift Z` outside input fields. Reload clears snapshots and history.
+- **Overview** maps context and request count to peak memory. Select a cell to apply it. **Model explorer** shows attention, windows, cache blocks and any experts. **Settings** includes reduced motion and Byte previews.
+- **Optimize** ranks by limiting headroom, concurrency or precision. It keeps the current workload, optionally tries INT8 weights and can double device count below eight when placement permits. Applying a choice rechecks the pinned baseline. Use the CLI for prices and custom search ranges.
+- **Hardware** filters NVIDIA, AMD, Intel, Apple and AWS budgets by vendor and pass status. Apply a device or weight format to try it. Max concurrency uses physical capacity. The gate also checks configured thresholds.
 - **Pin baseline** saves the current settings for comparison until reset or reload. If fewer requests can satisfy all checks, **Fit within limits** finds the highest request count that passes.
-- **Export plan** downloads a ZIP containing YAML, JSON and Markdown reports, a diff when pinned and the bundled inputs in use. Extract to a new folder and run `kvgate check --config kvgate.yaml`. For local inputs, preserve the YAML's original relative paths. Local model and prompt files stay on disk. Review reported paths before sharing.
+- **Share settings** in Export copies a link for built-in demo models and GPUs. It carries selected sizing and memory settings. It omits prompts, prompt constraints, the pinned plan, files and paths. Recipients use the demo prompt, so verify the new estimate.
+- **Export plan** offers CSV, print or PDF through the browser, and a ZIP containing YAML, JSON, CSV, SARIF and Markdown reports, a diff when pinned and the bundled inputs in use. Extract to a new folder and run `kvgate check --config kvgate.yaml`. For local inputs, preserve the YAML's original relative paths. Files supplied at server startup stay on disk. A dropped model is included in the ZIP as `imported.json`. Review reported paths before sharing.
 
 For a local Hugging Face model, skip the YAML setup and start with `kvgate web --model-config ./config.json`. This uses the model's declared context and one request. For a nested or unsupported weight layout add `--params-b` with the total resident parameter count. Use YAML to supply missing context limits. Both interfaces support these options.
 
@@ -54,7 +62,18 @@ For a local Hugging Face model, skip the YAML setup and start with `kvgate web -
 .\kvgate.exe tui --config examples/kvgate.yaml
 ```
 
-Type one command per line and press Enter. Try `pin`, `gpu l4-24gb`, `fit`, then `restore`. The dashboard redraws after each change.
+For live keyboard control, run `kvgate tui --fullscreen` in an interactive terminal. Tab or 1–5 switches panels. Use `/` to search models or the open list, arrows to move and Enter to select. Press `?` for help. Use `:` to enter settings, `+` or `-` to change requests and `q` to exit. Pipes and dumb terminals keep line mode.
+
+**Try the bundled example in full screen**
+
+| Keys | What changes |
+| --- | --- |
+| `p` | Pin 16 requests at 33.46 GiB. |
+| `:requests 80` then Enter | The estimate rises to 97.46 GiB and fails the 80 GiB budget. |
+| `f` | Fit selects 62 requests at 79.46 GiB. |
+| `e` | Save `kvgate.zip` in the working directory. An existing archive is never replaced. |
+
+In the default line mode, type one command per line and press Enter. Try `pin`, `gpu l4-24gb`, `fit`, then `restore`. The dashboard redraws after each change.
 
 Byte appears on interactive terminals. A slow input load shows an activity indicator after 180 ms. Set `KVGATE_REDUCED_MOTION=1` for a static message. Set `NO_COLOR=1` for plain output. Pipes and dumb terminals automatically use plain text.
 
@@ -67,7 +86,7 @@ Byte appears on interactive terminals. A slow input load shows an activity indic
 | Explore and inspect | `pin`, `restore`, `unpin`, `fit`, `reset`, `notes`, `yaml`, `help`, `plan` |
 | Exit | `q` returns 0 for a passing plan or 1 for a failing plan, including any pinned regression check. Startup and I/O errors return 2. |
 
-Edits are in memory. The TUI prints YAML without writing files. The native web planner binds to IPv4 loopback by default. Model estimates are static, and the planner does not probe installed hardware or check whether a particular inference engine supports a precision.
+Edits are in memory. Line mode prints YAML without writing files. Full screen writes only when you export. The native web planner binds to IPv4 loopback by default. Model estimates are static, and the planner does not probe installed hardware or check whether a particular inference engine supports a precision.
 
 ## Find a deployment plan
 
@@ -154,7 +173,7 @@ Violations:
 
 - `kvgate list [--format table|json]` — lists device IDs and example models.
 - `kvgate web [--config path | --model-config path [--params-b n]] [--port 8787] [--bind 127.0.0.1] [--origin URL]` starts the web planner. See [hosting](docs/docker.md) for container and proxy settings.
-- `kvgate tui [--config path | --model-config path [--params-b n]]` — opens the terminal dashboard.
+- `kvgate tui [--fullscreen] [--config path | --model-config path [--params-b n]]` — opens the terminal dashboard.
 - `kvgate inspect [--verify] [--format table|json] PATH` measures a local checkpoint or summarizes its index.
 - `kvgate init [--output kvgate.yaml] [--force]` — writes a starter config file.
 - `kvgate check [--config kvgate.yaml] [--model-config path] [--prompt path] [--format table|json|markdown|sarif]`
