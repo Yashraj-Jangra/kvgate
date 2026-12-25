@@ -6,16 +6,36 @@ import (
 	"fmt"
 	"github.com/Yashraj-Jangra/kvgate/internal/catalog"
 	"io"
+	"os"
 )
 
 func runCatalog(args []string, out, stderr io.Writer) int {
 	fail := func(err error) int { fmt.Fprintln(stderr, "kvgate catalog:", err); return exitError }
 	if len(args) == 0 {
-		return fail(fmt.Errorf("expected search, info or snapshot"))
+		return fail(fmt.Errorf("expected search, info, snapshot or update"))
 	}
 	cmd := args[0]
 	flags := flag.NewFlagSet("catalog "+cmd, flag.ContinueOnError)
 	flags.SetOutput(stderr)
+	if cmd == "update" {
+		endpoint := flags.String("url", "", "trusted HTTPS catalog URL")
+		digest := flags.String("sha256", "", "expected digest from trusted publisher")
+		path := flags.String("output", "", "new local file")
+		if err := flags.Parse(args[1:]); err != nil {
+			if err == flag.ErrHelp {
+				return exitPass
+			}
+			return exitError
+		}
+		if flags.NArg() != 0 {
+			return fail(fmt.Errorf("unexpected arguments"))
+		}
+		if err := catalog.Update(*endpoint, *digest, *path, os.Getenv("KVGATE_CATALOG_TOKEN"), nil); err != nil {
+			return fail(err)
+		}
+		return exitPass
+	}
+	file := flags.String("file", "", "local reference snapshot")
 	format := flags.String("format", "table", "table or json")
 	if err := flags.Parse(args[1:]); err != nil {
 		if err == flag.ErrHelp {
@@ -26,7 +46,7 @@ func runCatalog(args []string, out, stderr io.Writer) int {
 	if (*format != "table" && *format != "json") || !(cmd == "info" && flags.NArg() == 1 || cmd == "search" && flags.NArg() <= 1 || cmd == "snapshot" && flags.NArg() == 0) {
 		return fail(fmt.Errorf("usage: catalog search [query] | info ID | snapshot"))
 	}
-	s, err := catalog.Builtin()
+	s, err := catalog.Load(*file)
 	if err != nil {
 		return fail(err)
 	}

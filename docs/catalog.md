@@ -1,5 +1,18 @@
 # Local catalog
 
+## Optional authenticated update
+
+Only `catalog update` makes a network request. Set `KVGATE_CATALOG_TOKEN` through your secret manager for the trusted publisher. Pass that publisher's HTTPS URL and independently verified SHA-256 of the downloaded JSON. The URL must have no credentials, query or fragment. The client sends a bearer token to that host, refuses redirects and limits responses to 4 MiB. Never use a token intended for a different service.
+
+```sh
+kvgate catalog update --url "$CATALOG_URL" --sha256 "$EXPECTED_SHA256" --output reviewed.json
+kvgate catalog search --file reviewed.json embedding
+```
+
+A publisher can serve the JSON from `catalog snapshot`. Use a new file per revision. Review it with search or info. Downloaded metadata never changes built-in plans, runs code or loads external model files.
+
+## Offline commands
+
 ```sh
 kvgate catalog search embedding
 kvgate catalog info aws-g5.xlarge
