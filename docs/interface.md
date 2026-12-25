@@ -20,6 +20,10 @@ Start with the bundled Llama 3 8B plan at 8,192 tokens and 16 requests on an H10
 
 Keyboard flow starts with the command launcher. Pick a model, open Compare, apply a device, adjust the request count and export. The same sequence must be possible with no mouse. A reduced motion preference should leave every verdict and data point available.
 
+## Data boundaries
+
+Dropped model JSON is sent to the chosen planner server with the request. It is parsed in a temporary copy of the session. No uploaded filename is opened. The ZIP includes the submitted JSON as `imported.json`. Review this file and any local configuration paths before sharing the archive. Interactive search uses the same evaluator as the CLI and only includes INT8 alternatives when selected.
+
 ## Baseline
 
 In a local headless Chromium sample, v0.3 rendered the sample in 476 ms and responded to a request-count edit in 60 ms. Initial decoded subresources excluding API data were 35,993 bytes. These are single-run observations, including automation overhead.

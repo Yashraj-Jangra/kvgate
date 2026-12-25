@@ -20,8 +20,10 @@ import (
 var assets embed.FS
 
 type request struct {
-	Scenario Scenario
-	Base     *Scenario
+	Rank      string
+	AllowInt8 bool
+	Scenario  Scenario
+	Base      *Scenario
 }
 
 func (s *Session) Handler(public *url.URL) http.Handler {
@@ -44,13 +46,28 @@ func (s *Session) Handler(public *url.URL) http.Handler {
 			http.Error(w, "Check the number fields and try again.", 400)
 			return
 		}
-		a, err := s.Analyze(req.Scenario, req.Base)
+		local, err := s.withModels(&req)
+		if err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		if r.URL.Path == "/api/optimize" {
+			choices, err := local.Choices(req.Scenario, req.Rank, req.AllowInt8)
+			if err != nil {
+				http.Error(w, err.Error(), 400)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(choices)
+			return
+		}
+		a, err := local.Analyze(req.Scenario, req.Base)
 		if err != nil {
 			http.Error(w, err.Error(), 400)
 			return
 		}
 		if r.URL.Path == "/api/export" {
-			data, err := s.bundle(req.Scenario, a)
+			data, err := local.bundle(req.Scenario, a)
 			if err != nil {
 				http.Error(w, err.Error(), 500)
 				return
@@ -61,10 +78,23 @@ func (s *Session) Handler(public *url.URL) http.Handler {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/api/grid" {
+			json.NewEncoder(w).Encode(local.Grid(req.Scenario, req.Base))
+			return
+		}
+		if r.URL.Path == "/api/csv" {
+			w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+			w.Header().Set("Content-Disposition", "attachment; filename=check.csv")
+			_ = report.WriteCSV(w, a.Result, a.Diff)
+			return
+		}
 		json.NewEncoder(w).Encode(a)
 	}
 	mux.HandleFunc("POST /api/analyze", post)
 	mux.HandleFunc("POST /api/export", post)
+	mux.HandleFunc("POST /api/csv", post)
+	mux.HandleFunc("POST /api/grid", post)
+	mux.HandleFunc("POST /api/optimize", post)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// The container probes its own loopback port, even behind a TLS proxy.
 		if r.Method == http.MethodGet && r.URL.Path == "/healthz" {
@@ -96,7 +126,7 @@ func (s *Session) bundle(in Scenario, a *Analysis) ([]byte, error) {
 		return nil, err
 	}
 	files := []string{}
-	if !s.local || in.Model != 0 {
+	if in.Upload == "" && (!s.local || in.Model != 0) {
 		files = append(files, s.Models[in.Model].File)
 	}
 	if !s.local && in.Config.PromptTokens == nil {
@@ -114,6 +144,11 @@ func (s *Session) bundle(in Scenario, a *Analysis) ([]byte, error) {
 	}
 	if err := add("kvgate.yaml", cfg); err != nil {
 		return nil, err
+	}
+	if in.Upload != "" {
+		if err := add("imported.json", []byte(in.Upload)); err != nil {
+			return nil, err
+		}
 	}
 	for _, name := range files {
 		data, err := fixtures.Files.ReadFile(name)

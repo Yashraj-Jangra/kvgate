@@ -11,6 +11,7 @@ import (
 	"github.com/Yashraj-Jangra/kvgate/internal/config"
 	"github.com/Yashraj-Jangra/kvgate/internal/model"
 	"github.com/Yashraj-Jangra/kvgate/internal/tokens"
+	"github.com/Yashraj-Jangra/kvgate/internal/version"
 	"github.com/Yashraj-Jangra/kvgate/testdata"
 	"gopkg.in/yaml.v3"
 )
@@ -24,11 +25,13 @@ type Model struct {
 }
 
 type Scenario struct {
+	Upload string `json:",omitempty"`
 	Model  int
 	Config config.Config
 }
 
 type Session struct {
+	Version string
 	Initial Scenario
 	Models  []Model
 	prompt  tokens.Estimate
@@ -59,7 +62,7 @@ func FromModel(path string, params *float64) (*Session, error) {
 }
 
 func newSession(loaded *config.Config) (*Session, error) {
-	s := &Session{local: loaded != nil}
+	s := &Session{local: loaded != nil, Version: version.Current}
 	var c config.Config
 	if loaded != nil {
 		c = *loaded
@@ -133,7 +136,7 @@ func newSession(loaded *config.Config) (*Session, error) {
 	if c.VRAMGB == nil {
 		c.GPU = strings.ToLower(c.GPU)
 	}
-	s.Initial = Scenario{0, c}
+	s.Initial = Scenario{Model: 0, Config: c}
 	result, err := s.Evaluate(s.Initial)
 	if err != nil {
 		return nil, err
