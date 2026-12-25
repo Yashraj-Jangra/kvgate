@@ -105,7 +105,13 @@ async function verify(page) {
   await el('calReport').waitFor();
   assert.equal(await el('calMode').innerText(),'Held-out workload');
   assert.match(await el('calStats').innerText(),/0\.5/);
-  await shot('docs/calibration');
+  if (process.argv.includes('--capture')) {
+    const size=page.viewportSize();
+    const height=await el('calReport').evaluate(node=>Math.ceil(node.getBoundingClientRect().bottom+scrollY)+32);
+    await page.setViewportSize({width:size.width,height});
+    await shot('docs/calibration');
+    await page.setViewportSize(size);
+  }
   await run('clearCal');
   await el('calRecording').setInputFiles('examples/holdout.json');
   await el('calReport').waitFor();

@@ -95,6 +95,8 @@ kvgate monitor --input examples/staging.json
 kvgate calibrate --input examples/staging.json --holdout examples/holdout.json
 ```
 
+[Preview the Calibration workspace](docs/calibration.png)
+
 In **Calibration**, select **Load demo** and **Test demo holdout**. The synthetic example fits a +2 GiB correction using three paired measurements, then evaluates a separate workload. The [calibration guide](docs/calibration.md) explains how to collect redacted vLLM, SGLang and device metrics, save an advisory profile and inspect age, coverage and error.
 
 Live sampling requires `monitor --url`. A monitoring outage has no effect on offline checks.
