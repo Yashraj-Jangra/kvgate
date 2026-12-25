@@ -36,6 +36,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 
 	switch args[0] {
+	case "monitor":
+		return runMonitor(args[1:], stdout, stderr)
 	case "simulate":
 		return runSimulate(args[1:], stdout, stderr)
 	case "generate":
@@ -90,6 +92,7 @@ Usage:
   kvgate catalog search [query] | info ID | snapshot | update --url URL --sha256 HEX --output PATH
   kvgate inspect [--verify] [--format table|json] model.safetensors.index.json|model.safetensors|model.gguf
   kvgate engines
+  kvgate monitor [--input JSON | --snapshot FILE] [--format table|json] [--output PATH]
   kvgate simulate [--config PATH] [--scenario JSON] [--trace JSON | --seed N --requests N] [--format table|json]
   kvgate optimize --config PATH [--rank headroom|cost|precision|capacity] [--export PATH]
   kvgate generate --config PATH --target vllm|ollama|compose --model ID [--validate PATH]
