@@ -2,4 +2,4 @@
 package version
 
 // Current is a semantic version without the Git tag prefix.
-const Current = "0.4.0"
+const Current = "0.5.0-dev"

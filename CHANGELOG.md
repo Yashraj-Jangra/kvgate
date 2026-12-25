@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Started the v0.5 development cycle.
+
 ## [0.4.0] - 2026-12-25
 
 ### Added
