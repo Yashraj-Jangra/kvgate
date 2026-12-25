@@ -52,8 +52,16 @@ func saveObservation(path string, value any) error {
 
 func printMonitor(out io.Writer, r observe.Recording) error {
 	var b bytes.Buffer
-	fmt.Fprintf(&b, "kvgate %s / OBSERVED / %d samples / 1 GiB = 1024^3 bytes\n", cliVersion, len(r.Samples))
-	fmt.Fprintf(&b, "%s %s / %s / %s / %s\n", r.Scope.Model, r.Scope.Revision, r.Scope.Engine, r.Scope.Hardware, r.Scope.Workload)
+	fmt.Fprintf(&b, "kvgate %s / OBSERVED / Samples %d / 1 GiB = 1024^3 bytes\n", cliVersion, len(r.Samples))
+	s := r.Scope
+	for _, field := range [][2]string{
+		{"Model", s.Model}, {"Revision", s.Revision}, {"Engine", s.Engine},
+		{"Hardware", s.Hardware}, {"Workload", s.Workload},
+	} {
+		if field[1] != "" {
+			fmt.Fprintln(&b, field[0], field[1])
+		}
+	}
 	fmt.Fprintln(&b, "Timestamp  Memory GiB  Cache %  Waiting  Running  Preemptions (delta)  TTFT s  Output tok/s  Reset")
 	rows := r.Intervals()
 	n := func(v *float64) string {
