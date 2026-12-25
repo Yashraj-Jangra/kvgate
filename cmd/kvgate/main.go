@@ -36,6 +36,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 
 	switch args[0] {
+	case "simulate":
+		return runSimulate(args[1:], stdout, stderr)
 	case "generate":
 		return runGenerate(args[1:], stdout, stderr)
 	case "optimize":
@@ -88,6 +90,7 @@ Usage:
   kvgate catalog search [query] | info ID | snapshot | update --url URL --sha256 HEX --output PATH
   kvgate inspect [--verify] [--format table|json] model.safetensors.index.json|model.safetensors|model.gguf
   kvgate engines
+  kvgate simulate [--config PATH] [--scenario JSON] [--trace JSON | --seed N --requests N] [--format table|json]
   kvgate optimize --config PATH [--rank headroom|cost|precision|capacity] [--export PATH]
   kvgate generate --config PATH --target vllm|ollama|compose --model ID [--validate PATH]
   kvgate list   [--format table|json]

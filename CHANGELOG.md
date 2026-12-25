@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Added `kvgate simulate` with table and JSON output, trace and scenario fixtures and reproducible sensitivity comparisons.
+
 - Added rental budgets, idle costs, electricity, purchase break-even, dated currency conversions and uncertainty ranges. Per-million output cost requires measured throughput.
 
 - Added per-step estimates for cache pressure, queued and rejected requests, evictions, preemptions and memory, including device caps and optional fragmentation.

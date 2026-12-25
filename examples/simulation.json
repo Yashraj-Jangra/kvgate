@@ -1,0 +1,36 @@
+{
+  "profile": {
+    "steps": 48,
+    "batch": 4,
+    "queue": 24,
+    "decode": 32,
+    "fragment_pct": 5,
+    "share": true,
+    "retain": 3,
+    "preempt": true
+  },
+  "generator": {
+    "count": 24,
+    "seed": 42,
+    "spike": 6,
+    "turns": 2
+  },
+  "prices": {
+    "currency": "USD",
+    "hours": 720,
+    "utilization_pct": [
+      25,
+      50,
+      90
+    ],
+    "rental_per_hour": 2,
+    "monthly_budget": 1500,
+    "purchase": 8500,
+    "active_watts": 400,
+    "idle_watts": 60,
+    "per_kwh": 0.15,
+    "uncertainty_pct": 10,
+    "quantized_per_hour": 1.8
+  },
+  "quantize": "int8"
+}
