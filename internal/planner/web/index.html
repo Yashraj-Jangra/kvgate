@@ -10,6 +10,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script src="/transfer.js" defer></script>
 <script src="/insights.js" defer></script>
+<script src="/commands.js" defer></script>
 <script src="/workspace.js" defer></script>
 <script src="/app.js" defer></script>
 <link rel="stylesheet" href="/workbench.css">
@@ -29,6 +30,7 @@
   <small>Library</small>
   <button id="saved" data-icon="save">Saved plans</button>
   <button id="history" data-icon="history">History</button>
+  <button id="settings" data-icon="gear">Settings</button>
  </nav>
  <div class="railBottom">
   <button id="help" title="How it works" data-icon="help">Help & shortcuts</button>
@@ -42,7 +44,7 @@
  <img class="mobileBrand" src="/favicon.svg" alt="kvgate" width="32" height="32">
  <div class="crumb"><span data-icon="folder">Workspace</span><span>/</span><b id="current">Planner</b></div>
  <div class="actions">
-  <!-- launch -->
+  <button id="launch" class="border" data-icon="search" aria-label="Search commands"><span>Search commands</span><kbd>Ctrl K</kbd></button>
  <div class="appearance" role="group" aria-label="Color theme">
   <button value="light" aria-label="Light theme" title="Light theme" data-icon="sun"></button>
   <button value="dark" aria-label="Dark theme" title="Dark theme" data-icon="moon"></button>
@@ -90,6 +92,7 @@
    <div class="row gpu"><label>GPU<select id="GPU"></select></label><label>Count<input type="number" id="GPUCount" min="1" required></label></div>
    <label id="custom" hidden>VRAM per GPU (GiB)<input id="VRAMGB" type="number" min="0.001" step="any"></label>
    <div class="row"><label>Weight precision<select id="WeightDtype"></select></label><label>KV precision<select id="KVDtype"></select></label></div>
+   <details class="explain"><summary>How does precision affect memory?</summary><p>Weights hold the model once. KV stores tokens for each request. Lower precision can save memory but requires runtime support and may affect quality.</p></details>
    <hr>
    <div class="control"><label for="MaxModelLen">Context length</label><input type="number" id="MaxModelLen" min="1" required></div>
    <input type="range" min="512" max="32768" step="512" id="context" aria-label="Context length slider">
@@ -143,6 +146,14 @@
    </div>
    <div id="options"></div>
   </div>
+  <article class="card" id="_settings" data-panel hidden>
+   <h2 data-icon="gear">Appearance</h2><p>Choose light, dark or system in the toolbar. This browser remembers your color preference.</p>
+   <label class="passing"><input id="quiet" type="checkbox">Reduce motion for this tab</label>
+   <hr><h3>Component preview</h3>
+   <label>Example state<select id="pose"><option value="success">Success</option><option value="loading">Loading</option><option value="empty">Empty</option><option value="error">Error</option></select></label>
+   <div class="example"><img id="sample" width="152" height="112" alt=""><p id="sampleText" role="status"></p></div>
+   <p>Only appearance is remembered. Import sends model JSON to the server running this page. Use a trusted server. Reload to clear plans and history.</p>
+  </article>
   <article class="card" id="_optimize" data-panel hidden>
    <h2 data-icon="bolt">Deployment choices</h2>
    <p>Keep context and requests fixed. Search device budgets and counts independently. Applying a choice also checks any pinned growth limit.</p>
@@ -161,6 +172,8 @@
  </div>
 </main></div>
 <article id="paper"></article>
+<dialog id="palette" aria-label="Command palette"><div class="head"><h2>Search commands</h2><button data-icon="close" data-dismiss aria-label="Close"></button></div>
+<input id="query" type="search" aria-label="Command or model" placeholder="Search actions, models and GPUs…" autocomplete="off"><p id="count" role="status"></p><div id="matches"></div></dialog>
 <dialog id="downloads" aria-label="Export plan">
 <div class="head"><h2>Export plan</h2><button data-dismiss data-icon="close" aria-label="Close"></button></div>
 <p>Reports include input sources, local paths and assumptions. ZIP includes the model JSON for imported and demo models. Review before sharing.</p>
@@ -173,6 +186,7 @@
 <p>Available in this tab until reload. Export a ZIP for a permanent copy.</p>
 <div class="tools"><button type="button" data-dismiss>Cancel</button><button class="primary">Save plan</button></div></form></dialog>
 <dialog id="guide" aria-label="Using the planner"><div class="head"><h2>Using the planner</h2><button id="close" data-icon="close" aria-label="Close"></button></div>
+<p>Press <kbd>/</kbd> or <kbd>Ctrl K</kbd> to find a model, device or action. Use arrows and Enter to choose. Escape closes a dialog. Ctrl Z and Ctrl Shift Z undo and redo outside form fields.</p>
 <p>Choose a model and GPU, then vary context length or simultaneous requests. The estimate reserves the full context for every request. Select a point on the chart to try that load.</p>
 <p><b>Compare</b> tests other GPUs and weight formats. Pin a baseline to measure changes. The budget badge checks the current settings. The baseline also checks the optional peak growth limit.</p>
 <p><b>Multi-device layout</b> assumes ideal pooling by default. Tensor parallel mode accounts for repeated KV heads. Reserve extra memory for communication and replicated weights. Select full context allocation when your engine keeps every token even for windowed layers.</p>
