@@ -5,6 +5,7 @@ function showPanel() {
   for (const panel of document.querySelectorAll('[data-panel]')) panel.hidden=section!==panel.id.slice(1);
   const id=++requestNumber;
   if (!result || $('results').classList.contains('invalid')) return;
+  if (section==='simulator') queueReplay();
   if (section==='explorer') drawModel();
   if (section==='overview') drawDevices();
   if (section==='overview'||section==='optimize') fetchPanel(id,section==='overview');

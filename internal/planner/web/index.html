@@ -11,6 +11,8 @@
 <script src="/transfer.js" defer></script>
 <script src="/insights.js" defer></script>
 <script src="/commands.js" defer></script>
+<script src="/simulator.js" defer></script>
+<link rel="stylesheet" href="/simulator.css">
 <script src="/workspace.js" defer></script>
 <script src="/app.js" defer></script>
 <link rel="stylesheet" href="/workbench.css">
@@ -24,6 +26,7 @@
   <button id="plan" class="active" data-icon="grid">Planner</button>
   <button id="compare" data-icon="compare">Compare</button>
   <button id="optimize" data-icon="bolt">Optimize</button>
+  <button id="simulator" data-icon="wave">Simulator</button>
   <button id="devices" data-icon="chip">Hardware</button>
   <button id="explorer" data-icon="cube">Model explorer</button>
   <button id="overview" data-icon="chart">Overview</button>
@@ -146,6 +149,47 @@
    </div>
    <div id="options"></div>
   </div>
+  <section id="_simulator" data-panel hidden>
+   <article class="card">
+    <div class="head"><h2 data-icon="wave">Workload</h2><div class="tools">
+     <button id="loadTrace" data-icon="upload">Load trace</button>
+     <button id="seeded" class="border" hidden>Use generator</button>
+     <input hidden type="file" accept=".json,application/json" id="traceFile">
+    </div></div>
+    <p id="traceInfo">Synthetic turns arrive in bursts. Only send numeric JSON traces to a trusted planner server.</p>
+    <form id="workload">
+     <div class="simFields" id="coreFields"></div>
+     <details id="simAdvanced"><summary>Lengths, sessions and cache policy</summary>
+      <div class="simFields" id="lengthFields"></div>
+      <div class="simFields" id="cacheFields"></div>
+      <div class="simChecks"><label><input type="checkbox" name="share" checked> Share full prefix blocks</label>
+      <label><input type="checkbox" name="preempt" checked> Allow preemption</label></div>
+      <p>Disable preemption to reserve final cache space on admission. Fragmentation reduces usable cache after the model and overhead.</p>
+     </details>
+    </form>
+    <p class="simHint">Uses the configured model, device, precision and context. Workload counts replace the static prompt, output reserve and concurrency.</p>
+   </article>
+   <div id="simMessage" role="status"></div>
+   <div id="simResults" hidden>
+    <article class="card simChart">
+     <div class="simBanner">
+      <div class="head"><h2>Simulated peak</h2><span id="simGate" class="badge" role="status"></span></div>
+      <strong id="simPeak"></strong> GiB
+      <div id="simStats"></div>
+     </div>
+     <div class="simPlot">
+      <div class="head"><h2>Workload timeline</h2><button id="simExport" data-icon="download">Report JSON</button></div>
+      <p>One step is one scheduling round. No elapsed time or throughput is inferred.</p>
+      <div id="scrub" role="group" aria-label="Simulation timeline"></div>
+      <label class="sr" for="simStep">Inspect step</label><input id="simStep" type="range" min="0" step="1" value="0">
+      <div id="inspectStep" role="status"></div>
+      <details><summary>All steps</summary><div id="simRows" class="table"></div></details>
+     </div>
+    </article>
+    <article class="card"><h2 data-icon="compare">Same workload, different settings</h2><p id="simWeights"></p><div id="simAlternatives" class="table"></div></article>
+    <details class="card notes"><summary data-icon="info">Simulation assumptions</summary><ul id="simNotes"></ul></details>
+   </div>
+  </section>
   <article class="card" id="_settings" data-panel hidden>
    <h2 data-icon="gear">Appearance</h2><p>Choose light, dark or system in the toolbar. This browser remembers your color preference.</p>
    <label class="passing"><input id="quiet" type="checkbox">Reduce motion for this tab</label>

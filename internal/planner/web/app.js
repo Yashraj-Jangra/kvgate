@@ -2,6 +2,7 @@
 
 const $ = id => document.getElementById(id);
 const paths = {
+  wave:'M2 12h5l3-9 4 18 3-9h5',
   search:'M10 3a7 7 0 1 1-.01 0M15 15l6 6',
   save:'M6 3h12v18l-6-4-6 4Z',
   history:'M3 4v6h6 M3 10a9 9 0 1 1 2 8 M12 7v6l4 2',
