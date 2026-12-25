@@ -13,6 +13,14 @@ docker run --rm "${flags[@]}" --network none \
   "$image" simulate --scenario examples/simulation.json --trace examples/trace.json --format json |
   jq -e '.passed and .replay.finished == 4 and .costs[0].rental_per_million_output_tokens == null'
 
+docker run --rm "${flags[@]}" --network none \
+  -v "$PWD/examples:/work/examples:ro" \
+  "$image" calibrate --input examples/staging.json --holdout examples/holdout.json --format json |
+  jq -e '.comparison.raw.coverage_pct == 75 and .validation.adjusted.mae_gib == 0.5'
+docker run --rm "${flags[@]}" --network none \
+  -v "$PWD/examples:/work/examples:ro" "$image" monitor --snapshot examples/staging.prom --format json |
+  jq -e '.samples[0].memory_gib == 32 and .samples[0].cache_pct == 62.5'
+
 # Exercise the default command through an actual published port. Use the
 # browser-facing Host header to simulate a proxy terminating HTTPS.
 cid=$(docker run -d "${flags[@]}" -e KVGATE_ORIGIN=https://planner.example \
@@ -40,4 +48,7 @@ curl -fsS "${headers[@]}" "$base/api/session" | jq '{Scenario:.Initial}' |
 curl -fsS "${headers[@]}" "$base/api/session" | jq '{Scenario:.Initial}' |
   curl -fsS "${headers[@]}" -H 'Content-Type: application/json' --data-binary @- "$base/api/simulate" |
   jq -e '.passed and .replay.finished == 60 and .replay.max_blocked == 32'
+jq '{recording:.}' examples/staging.json |
+  curl -fsS "${headers[@]}" -H 'Content-Type: application/json' --data-binary @- "$base/api/calibrate" |
+  jq -e '.report.profile.training.mean_residual_gib == 2 and .intervals[2].reset'
 test "$(curl -s -o /dev/null -w '%{http_code}' "$base/api/session")" = 403

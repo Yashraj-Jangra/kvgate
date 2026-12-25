@@ -27,6 +27,8 @@ jobs:
       - run: ./kvgate.exe list --format json
       - run: ./kvgate.exe check --config examples/kvgate.yaml
       - run: ./kvgate.exe simulate --scenario examples/simulation.json --trace examples/trace.json
+      - run: ./kvgate.exe monitor --snapshot examples/staging.prom
+      - run: ./kvgate.exe calibrate --input examples/staging.json --holdout examples/holdout.json
       - run: echo q | ./kvgate.exe tui
       - name: Cross-build for Apple Silicon
         if: runner.os == 'macOS'
