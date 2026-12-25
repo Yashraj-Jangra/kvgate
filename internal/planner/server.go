@@ -40,6 +40,10 @@ func (s *Session) Handler(public *url.URL) http.Handler {
 			http.Error(w, "JSON required", http.StatusUnsupportedMediaType)
 			return
 		}
+		if r.URL.Path == "/api/calibrate" {
+			compareRecording(w, r)
+			return
+		}
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 128<<10))
 		dec.DisallowUnknownFields()
 		var req request
@@ -106,6 +110,7 @@ func (s *Session) Handler(public *url.URL) http.Handler {
 	}
 	mux.HandleFunc("POST /api/analyze", post)
 	mux.HandleFunc("POST /api/simulate", post)
+	mux.HandleFunc("POST /api/calibrate", post)
 	mux.HandleFunc("POST /api/export", post)
 	mux.HandleFunc("POST /api/csv", post)
 	mux.HandleFunc("POST /api/grid", post)
