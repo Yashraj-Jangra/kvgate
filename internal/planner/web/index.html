@@ -9,20 +9,41 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script src="/app.js" defer></script>
+<link rel="stylesheet" href="/workbench.css">
 </head>
 <body class="starting">
-<header><div class="wrap bar">
- <img class="brand" src="/kvgate-dark.svg" width="125" height="31" alt="kvgate">
- <nav><button id="plan" class="active" data-icon="grid">Planner</button><button id="compare" data-icon="compare">Compare</button></nav>
- <span class="online"><i></i><span id="sessionLabel">Connecting</span></span>
+<a class="skip" href="#title">Skip to planner</a>
+<header id="rail">
+ <img class="brand" src="/kvgate-dark.svg" width="129" height="33" alt="kvgate">
+ <nav aria-label="Workspace">
+  <small>Workspace</small>
+  <button id="plan" class="active" data-icon="grid">Planner</button>
+  <button id="compare" data-icon="compare">Compare</button>
+  <!-- workspaces -->
+ </nav>
+ <div class="railBottom">
+  <button id="help" title="How it works" data-icon="help">Help & shortcuts</button>
+  <div class="online"><i></i><span id="sessionLabel">Connecting</span><span id="version"></span></div>
+ </div>
+</header>
+<button id="scrim" aria-label="Close navigation" hidden></button>
+<div class="stage">
+<div class="bar">
+ <button id="menu" aria-label="Open navigation" aria-expanded="false" aria-controls="rail" data-icon="menu"></button>
+ <img class="mobileBrand" src="/favicon.svg" alt="kvgate" width="32" height="32">
+ <div class="crumb"><span data-icon="folder">Workspace</span><span>/</span><b id="current">Planner</b></div>
+ <div class="actions">
+  <!-- launch -->
  <div class="appearance" role="group" aria-label="Color theme">
   <button value="light" aria-label="Light theme" title="Light theme" data-icon="sun"></button>
   <button value="dark" aria-label="Dark theme" title="Dark theme" data-icon="moon"></button>
   <button value="system" aria-label="Follow system theme" title="Follow system theme" data-icon="monitor"></button>
  </div>
- <div class="actions"><button id="help" aria-label="How it works" title="How it works" data-icon="help"></button><button class="primary" id="export" data-icon="download">Export<span> plan</span></button></div>
-</div></header>
-<main class="wrap">
+
+  <button class="primary" id="export" data-icon="download">Export<span> plan</span></button>
+ </div>
+</div>
+<main>
  <div id="activity" role="status" aria-live="polite" aria-atomic="true" hidden>
   <div class="byte-scene" aria-hidden="true">
    <svg viewBox="0 0 288 116" fill="none">
@@ -44,13 +65,14 @@
   <h2>Couldn’t load the planner</h2>
   <p id="startupDetail"></p><button class="primary" id="retry">Try again</button>
  </div>
- <div class="intro"><div><h1 id="title">Memory planner</h1><p id="subtitle">Estimate GPU memory for your model and workload.</p></div>
+ <div class="intro"><div><h1 id="title" tabindex="-1">Memory planner</h1><p id="subtitle">Size your model, cache and workload before deployment.</p></div>
  <div class="tools"><button id="reset" data-icon="reset">Reset</button><button id="pin" class="border" data-icon="pin">Pin baseline</button></div></div>
  <div id="error" role="alert" hidden></div>
  <div id="baseline" class="baseline" hidden><div id="delta"></div><button id="restore">Restore</button><button id="unpin" data-icon="close" aria-label="Remove baseline"></button></div>
  <div class="layout">
- <aside class="card">
+ <aside class="card" id="setup">
   <h2 data-icon="sliders">Configuration</h2>
+  <!-- import -->
   <form id="config" autocomplete="off">
    <label>Model<select id="model"></select></label>
    <div id="architecture"></div>
@@ -76,25 +98,27 @@
   </form>
  </aside>
  <section id="results" aria-label="Analysis">
-  <div id="violations" hidden></div>
+  <div id="violations" role="alert" hidden></div>
   <div id="dashboard">
-   <article class="card">
-    <div class="head"><h2 data-icon="chip">VRAM budget</h2><span id="verdict" class="badge" role="status"></span></div>
-    <div class="breakdown">
-     <div class="donut"><svg viewBox="0 0 220 220" aria-hidden="true" id="ring"></svg><div><strong id="usage"></strong><small>VRAM used</small></div></div>
-     <div class="legend"><div class="big"><strong id="total"></strong><span id="capacity"></span></div>
-      <div id="legend"></div>
+   <article class="hero" aria-label="GPU memory allocation">
+    <div class="summary">
+     <img class="art" src="/stack.svg" alt="">
+     <div class="heroText">
+      <div class="eyebrow">Peak VRAM <span id="verdict" class="badge" role="status"></span></div>
+      <div class="big"><strong id="total"></strong> <span id="capacity"></span></div>
+      <p><b id="usage"></b> used <span>·</span> <span id="margin"></span></p>
      </div>
     </div>
-    <div class="stats">
+    <div class="alloc"><div id="ring" aria-hidden="true"></div><div id="legend"></div></div>
+   </article>
+    <div class="stats card">
      <div><small data-icon="users">Max concurrency</small><strong id="max"></strong> requests</div>
      <div><small data-icon="layers">KV per request</small><strong id="perSeq"></strong> <span id="perUnit"></span></div>
      <div><small data-icon="text">Available input</small><strong id="remaining"></strong> tokens</div>
     </div>
-   </article>
    <article class="card chart">
     <div class="head"><h2 data-icon="chart">Concurrency forecast</h2><div class="chartkey"><span>Peak VRAM</span><span>Capacity</span></div></div>
-    <div id="graph" role="img" aria-label="Estimated peak VRAM in GiB by concurrent requests"></div>
+    <div id="graph" tabindex="0" role="slider" aria-label="Concurrent requests on forecast" aria-valuemin="1"></div>
     <div class="axis">Concurrent requests</div>
    </article>
   </div>
@@ -107,12 +131,13 @@
    </div>
    <div id="options"></div>
   </div>
+  <!-- analysis views -->
   <details class="card notes"><summary data-icon="info">Assumptions and calculations</summary><ul id="assumptions"></ul></details>
   <p class="foot" id="foot"></p>
  </section>
  </div>
-</main>
-<dialog id="guide"><div class="head"><h2>Using the planner</h2><button id="close" data-icon="close" aria-label="Close"></button></div>
+</main></div>
+<dialog id="guide" aria-label="Using the planner"><div class="head"><h2>Using the planner</h2><button id="close" data-icon="close" aria-label="Close"></button></div>
 <p>Choose a model and GPU, then vary context length or simultaneous requests. The estimate reserves the full context for every request. Select a point on the chart to try that load.</p>
 <p><b>Compare</b> tests other GPUs and weight formats. Pin a baseline to measure changes. The budget badge checks the current settings. The baseline also checks the optional peak growth limit.</p>
 <p><b>Multi-device layout</b> assumes ideal pooling by default. Tensor parallel mode accounts for repeated KV heads. Reserve extra memory for communication and replicated weights. Select full context allocation when your engine keeps every token even for windowed layers.</p>

@@ -2,6 +2,8 @@
 
 const $ = id => document.getElementById(id);
 const paths = {
+  menu:'M3 5h18M3 12h18M3 19h18',
+  folder:'M2 6q0-2 2-2h6l2 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2Z',
   sun: 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
   moon: 'M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z',
   monitor: 'M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2M12 17v4m-4 0h8',
@@ -157,24 +159,20 @@ function render({Result:r, Diff:d, Fit}) {
   if (r.sliding_layers) info.push(r.sliding_layers+' windowed');
   if (r.tensor_parallel) info.push('TP '+r.gpu_count+' · KV ×'+r.kv_replication);
   $('architecture').textContent = info.join('  ·  ');
-  const segments = [
-    ['Model weights', r.weight_gib, 'var(--blue)'],
-    ['KV cache', r.kv_total_gib, 'var(--kv)'],
-    ['Overhead', r.overhead_gib, 'var(--buffer)'],
-    r.headroom_gib >= 0 ? ['Headroom',r.headroom_gib,'var(--headroom)'] : ['Over budget',-r.headroom_gib,'var(--red)']
-  ];
-  let start = 0;
-  const rings = [];
-  $('legend').innerHTML = segments.map(([name,n,color],i) => {
-    if (n > 0 && (i !== 3 || pct <= 100)) {
-      const part = n/Math.max(cap,r.peak_vram_gib)*100;
-      const gap = Math.min(.6,part/5);
-      rings.push(`<circle cx="110" cy="110" r="95" fill="none" stroke="${color}" stroke-width="23" pathLength="100" stroke-dasharray="${part-gap} 100" stroke-dashoffset="${-start-gap/2}"/>`);
-      start += part;
-    }
-    return `<div><i style="background:${color}"></i>${name}<b>${n.toFixed(2)} GiB</b><em>${(n/cap*100).toFixed(1)}%</em></div>`;
-  }).join('');
-  $('ring').innerHTML = rings.join('');
+  $('margin').textContent = fmt(Math.abs(r.headroom_gib))+' GiB '+(r.headroom_gib<0?'over budget':'free');
+  const parts = [r.weight_gib,r.kv_total_gib,r.overhead_gib,r.headroom_gib];
+  const labels = ['Model weights','KV cache','Overhead',r.headroom_gib<0?'Over budget':'Headroom'];
+  $('ring').innerHTML = parts.map((n,i) => n<=0?'':
+    `<i data-i="${i}" style="width:${100*n/Math.max(cap,r.peak_vram_gib)}%;background:var(--s${i+1})"></i>`).join('');
+  $('legend').innerHTML = parts.map((n,i) =>
+    `<div tabindex="0"><i style="background:var(--${n<0?'red':'s'+(i+1)})"></i>${labels[i]}<b>${Math.abs(n).toFixed(2)} GiB</b></div>`).join('');
+  [...$('legend').children].forEach((el,i) => {
+    const highlight = on => {
+      for (const bar of $('ring').children) bar.classList.toggle('dim',on && parts[i]>0 && +bar.dataset.i!==i);
+    };
+    el.onfocus = el.onpointerenter = () => highlight(true);
+    el.onblur = el.onpointerleave = () => highlight(false);
+  });
   $('baseline').hidden = !d;
   if (d) {
     $('delta').textContent = `Pinned · ${session.Models[baseline.Model].Name}   /   ${d.passed?'PASS':'FAIL'}   ·   Peak ${signed(d.delta_peak_gib)} GiB (${signed(d.delta_peak_pct)}%)   ·   Max requests ${d.delta_max_concurrency > 0 ? '+' : ''}${d.delta_max_concurrency}`;
@@ -241,8 +239,19 @@ function chart(hover) {
   const left = 48, right = w-14, top = 23, bottom = h-23;
   const tick = w < 480 ? 4 : 8;
   const count = Math.max(8,Math.min(512,Math.ceil(r.max_safe_concurrency*1.12)),r.concurrency);
-  const step = 2**Math.ceil(Math.log2(count/tick));
+  const step = count>tick*5?Math.ceil(count/tick/5)*5:Math.ceil(count/tick);
   const end = step*tick;
+  g.setAttribute('aria-valuemax',end);
+  g.setAttribute('aria-valuenow',r.concurrency);
+  g.setAttribute('aria-valuetext',fmt(r.concurrency)+' requests, '+fmt(r.peak_vram_gib)+' GiB');
+  g.onkeydown = e => {
+    const n=state.Config.Concurrency;
+    const next={ArrowUp:n+1,ArrowRight:n+1,ArrowLeft:n-1,ArrowDown:n-1,Home:1,End:end}[e.key];
+    if (typeof next!=='number') return;
+    e.preventDefault();
+    $('Concurrency').value=Math.min(end,Math.max(1,next));
+    change('Concurrency');
+  };
   const peak = n => r.weight_gib+r.overhead_gib+r.kv_per_seq_gib*n;
   const upper = Math.max(peak(end),r.total_vram_gib);
   const unit = 10**Math.floor(Math.log10(upper/4));
@@ -280,7 +289,18 @@ function chart(hover) {
   g.onclick = e => { $('Concurrency').value=position(e); change('Concurrency'); };
 }
 
+function menu(open) {
+  document.body.classList.toggle('menuOpen',open);
+  $('menu').setAttribute('aria-expanded',open);
+  $('scrim').hidden=!open;
+  document.querySelector('.stage').inert=open;
+  if (open) document.querySelector('nav .active').focus();
+  else $('menu').focus();
+}
+
 function view(compare) {
+  if (!$('scrim').hidden) menu(false);
+  $('current').textContent = compare?'Compare':'Planner';
   $('title').textContent = compare?'Compare options':'Memory planner';
   $('subtitle').textContent = compare?'Find the GPUs and precisions that fit your workload.':'Estimate GPU memory for your model and workload.';
   $('dashboard').hidden=compare;
@@ -323,6 +343,13 @@ async function init() {
     const key = e.target.dataset.key;
     if (key) { $(key).value=e.target.value; change(key); }
   };
+  $('menu').onclick = () => menu(true);
+  $('scrim').onclick = () => menu(false);
+  document.addEventListener('keydown',e => {
+    if(e.key==='Escape' && !$('scrim').hidden && !document.querySelector('dialog[open]')) menu(false);
+  });
+  matchMedia('(max-width:1150px)').onchange = () => { if (!$('scrim').hidden) menu(false); };
+  $('version').textContent = session.Version;
   $('compare').onclick = () => view(true);
   $('plan').onclick = () => view(false);
   $('reset').onclick = () => {baseline=null; state=structuredClone(session.Initial); setControls(); update();};

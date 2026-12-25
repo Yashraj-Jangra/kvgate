@@ -1,0 +1,92 @@
+.starting .online i{background:currentColor}
+.starting #activity,#startupError{margin:clamp(64px,20vh,240px) auto 0;text-align:center}
+#startupError{max-width:410px;padding:30px;overflow-wrap:anywhere}
+#startupError h2{justify-content:center}
+#retry{margin:18px auto 0}
+#activity{display:flex;align-items:center;flex-direction:column;gap:16px}
+#activity strong{font-size:16px;font-weight:600}
+.byte-scene{width:min(288px,85vw);position:relative;color:var(--blue)}
+.byte-scene svg{display:block;width:100%}
+.byte-scene img{position:absolute;left:39%;width:22%;height:auto;top:6%}
+body:not(.starting) #activity{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:5;flex-direction:row;gap:10px;padding:10px 16px 10px 10px;border-radius:12px;border:1px solid var(--edge);box-shadow:0 8px 26px #040b2226;background:var(--panel);pointer-events:none}
+body:not(.starting) #activity strong{font-size:13px;white-space:nowrap}
+body:not(.starting) .byte-scene{width:28px}
+body:not(.starting) .byte-scene svg{display:none}
+body:not(.starting) .byte-scene img{position:static;width:100%;display:block}
+@media(prefers-reduced-motion:no-preference){
+ .byte-scene img{animation:float-byte 1.25s ease-in-out 4}
+ .pulse{animation:signal 1s ease-in-out 5}
+ #dashboard,#tables,dialog[open],.baseline{animation:reveal .16s ease-out}
+ .border,select,.appearance button{transition:background-color .16s,border-color .16s,color .16s}
+}
+@keyframes float-byte{50%{transform:translateY(-7%)}}
+@keyframes signal{50%{opacity:.22}}
+@keyframes reveal{from{opacity:.55;transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+
+@media(max-width:1150px){
+ .stage{margin-left:0}
+ body:not(.menuOpen) #rail{display:none}
+ #menu,.mobileBrand{display:flex}
+ .mobileBrand{margin-right:6px}
+ .menuOpen #rail{animation:reveal var(--speed) ease-out}
+}
+@media(min-width:761px) and (max-width:930px){
+ .layout{grid-template-columns:284px minmax(0,1fr)}
+ .art{width:33%}
+ .stats small{display:block}
+ .stats .icon{display:none}
+}
+@media(max-width:930px){
+ .head{flex-wrap:wrap}
+ .stats strong{display:block;font-size:21px}
+ #legend{grid-template-columns:1fr 1fr}
+ .crumb span,.crumb{display:none}
+}
+@media(max-width:760px){
+ :root{--gap:14px;--inset:14px;--radius:14px}
+ main{padding-top:18px}
+ .bar{height:58px;gap:4px}
+ #menu{padding:0 8px}
+ #export{padding:0 10px}
+ #export span{display:none}
+ .appearance button{width:26px}
+ .intro{margin-bottom:14px}
+ .tools{gap:4px}
+ .tools button{padding:0 9px}
+ .layout{display:flex;flex-direction:column;align-items:stretch}
+ #dashboard,#results{display:contents}
+ #violations{order:-4}
+ .hero{order:-3}
+ #setup{order:-1;padding:17px}
+ .card{padding:16px}
+ .stats{padding:16px 0}
+ .stats small{display:block}
+ .stats .icon{display:none}
+ .summary{padding:18px 17px 10px}
+ .art{width:33%;right:0;top:2%;height:96%}
+ .heroText{position:relative}
+ .eyebrow{gap:8px;font-size:13px}
+ .big strong{font-size:39px}
+ .hero p{font-size:12px}
+ .alloc{padding:5px 17px 16px}
+ #legend{margin-top:10px}
+ .filters>select{margin-left:0}
+ .switch button{padding:0 7px}
+ .baseline{flex-wrap:wrap}
+ #delta{flex-basis:100%}
+ .actions{gap:6px}
+}
+@media(max-width:370px){
+ .art,.mobileBrand{display:none}
+ .stats>div{padding:0 7px}
+ .stats small{font-size:11px}
+ .stats strong{font-size:18px}
+ .switch button{font-size:12px}
+}
+@media(forced-colors:active){
+ button,.hero,#ring i,.badge{border:1px solid ButtonText}
+ .active,[aria-pressed=true]{outline:2px solid Highlight}
+ #graph path:not([fill]){stroke:CanvasText}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
