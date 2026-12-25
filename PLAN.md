@@ -82,12 +82,14 @@ Keep Byte's white pixel guardian, cobalt blue and lime antenna. Use dark navy su
 
 ### v0.5 · Workload simulation and cost
 
-- [ ] Replay anonymized traces or seeded synthetic requests with variable prompt/output lengths, multi-turn sessions, spikes, queues, batch limits, shared prefixes, cache eviction, preemption and fragmentation assumptions.
-- [ ] Show a timeline of estimated peak memory, blocked requests and cache pressure. Distinguish simulated values from observed measurements.
-- [ ] Add hourly and monthly rental budgets, idle time, electricity, purchase costs, utilization scenarios, break-even and quantization savings. Default to user-supplied prices. Date optional provider rates and FX sources for USD, INR, EUR and GBP.
-- [ ] Require throughput measurements for cost per million tokens. Report uncertainty and the sensitivity of each recommendation.
+- [x] Replay anonymized traces or seeded synthetic requests with variable prompt/output lengths, multi-turn sessions, spikes, queues, batch limits, shared prefixes, cache eviction, preemption and fragmentation assumptions.
+- [x] Show a timeline of estimated peak memory, blocked requests and cache pressure. Distinguish simulated values from observed measurements.
+- [x] Add hourly and monthly rental budgets, idle time, electricity, purchase costs, utilization scenarios, break-even and quantization savings. Default to user-supplied prices. Date optional provider rates and FX sources for USD, INR, EUR and GBP.
+- [x] Require throughput measurements for cost per million tokens. Report uncertainty and the sensitivity of each recommendation.
 
 **Exit check** — The same trace, seed, profile and prices reproduce the same result. Missing inputs yield an explanation instead of a fabricated cost or throughput.
+
+**v0.5 verification** — [Simulation guide and worked example](docs/simulation.md) · [Trace fixture](examples/trace.json) · [Scenario fixture](examples/simulation.json). The default CLI and web JSON matched, including all 96 scheduling steps. The terminal preview agreed on 60 completions, peak 21.721 GiB and at most 32 waiting. An exported numeric trace with test prices, dated FX and an example measured-rate field reproduced the same JSON through the CLI. Unpriced replay leaves costs unknown. Missing measured throughput suppresses unit cost. Budget enforcement requires a rental quote.
 
 ### v0.6 · Calibration and optional monitoring
 
