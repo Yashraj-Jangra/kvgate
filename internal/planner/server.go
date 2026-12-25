@@ -124,7 +124,14 @@ func (s *Session) bundle(in Scenario, a *Analysis) ([]byte, error) {
 			return nil, err
 		}
 	}
-	for _, format := range []string{report.FormatJSON, report.FormatMarkdown} {
+	cw, err := z.Create("check.csv")
+	if err != nil {
+		return nil, err
+	}
+	if err = report.WriteCSV(cw, a.Result, a.Diff); err != nil {
+		return nil, err
+	}
+	for _, format := range []string{report.FormatJSON, report.FormatMarkdown, report.FormatSARIF} {
 		w, err := z.Create(fmt.Sprintf("check.%s", format))
 		if err != nil {
 			return nil, err

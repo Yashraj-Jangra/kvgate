@@ -185,7 +185,7 @@ func TestHTTPAndExport(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	for _, name := range []string{"check.json", "check.markdown", "diff.json"} {
+	for _, name := range []string{"check.json", "check.markdown", "check.csv", "check.sarif", "diff.json"} {
 		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
 			t.Fatal(err)
 		}
@@ -207,7 +207,7 @@ func TestHTTPAndExport(t *testing.T) {
 		t.Fatal(err)
 	}
 	localZip, err := zip.NewReader(bytes.NewReader(output), int64(len(output)))
-	if err != nil || len(localZip.File) != 3 {
+	if err != nil || len(localZip.File) != 5 {
 		t.Fatal("only YAML and reports should be included for local inputs")
 	}
 }
