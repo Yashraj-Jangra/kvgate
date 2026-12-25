@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Added a seeded replay preview in line mode (`simulate`) and full-screen terminal panel 6.
+
 - Added interactive cost controls for user-supplied rental rates, dated FX, energy and measured output. Reports distinguish missing prices from zero.
 
 - Added the web Simulator with numeric trace import, a keyboard-accessible timeline, workload controls and downloadable JSON reports.

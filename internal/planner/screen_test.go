@@ -34,7 +34,7 @@ func TestScreenKeysAndSize(t *testing.T) {
 	if u.now.Model != 1 {
 		t.Fatal("model search")
 	}
-	for page := 0; page < 5; page++ {
+	for page := 0; page < 6; page++ {
 		u.key(fmt.Sprint(page + 1))
 		for _, w := range []int{19, 32, 45, 80, 160} {
 			for _, h := range []int{5, 10, 16, 30} {

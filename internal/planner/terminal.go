@@ -34,7 +34,7 @@ func (s *Session) Terminal(input io.Reader, out io.Writer, color bool) (bool, er
 		switch cmd {
 		case "quit", "exit", "q":
 			return passed, nil
-		case "plan", "help", "gpus", "precision", "models", "notes", "yaml":
+		case "plan", "simulate", "help", "gpus", "precision", "models", "notes", "yaml":
 			page = cmd
 		case "reset":
 			state = s.Initial
@@ -253,6 +253,10 @@ func (s *Session) draw(out io.Writer, state Scenario, a *Analysis, page, notice 
 		for _, row := range rows {
 			print("  %-19s %12.2f %12.2f %10d   %s\n", row.Name, row.Peak, row.Capacity, row.Max, status(row.Passed))
 		}
+	case "simulate":
+		for _, line := range s.preview(state, 78) {
+			print("%s\n", line)
+		}
 	case "help":
 		print("Edit by typing a command and pressing Enter. Examples\n" +
 			"  model 2          gpu l4-24gb     count 1         vram 32\n" +
@@ -260,7 +264,7 @@ func (s *Session) draw(out io.Writer, state Scenario, a *Analysis, page, notice 
 			"  overhead 2.5     output 512      block 16        params 8\n" +
 			"  prompt 128       prompt auto     limit 90        + or -\n" +
 			"  tp on/off        fullkv on/off   pin / restore / unpin\n" +
-			"  fit    reset    notes    yaml    plan    quit\n")
+			"  fit    simulate    reset    notes    yaml    plan    quit\n")
 	case "notes":
 		for _, line := range r.Assumptions {
 			print("  %s\n", plain(line))
@@ -276,7 +280,7 @@ func (s *Session) draw(out io.Writer, state Scenario, a *Analysis, page, notice 
 		print("%s   %d layers   %.1f KiB/token   %.1f MiB/request   Block %d\n", strings.ToUpper(r.AttentionType), r.NumLayers, r.KVPerTokenKiB, r.KVPerSeqMiB, r.BlockSize)
 		print("Try  requests 8   |   weights int4   |   context 4096   |   + / -\n")
 	}
-	print("\n%s\n", paint("36", "plan   models   gpus   precision   pin   restore   reset   help   q"))
+	print("\n%s\n", paint("36", "plan   models   gpus   precision   simulate   pin   restore   reset   help   q"))
 	if notice != "" {
 		print("%s\n", plain(notice))
 	}

@@ -104,14 +104,14 @@ func (u *screen) key(key string) bool {
 	switch key {
 	case "q":
 		return true
-	case "1", "2", "3", "4", "5":
+	case "1", "2", "3", "4", "5", "6":
 		u.page = int(key[0] - '1')
 		u.selected = 0
 	case "right", "\t":
-		u.page = (u.page + 1) % 5
+		u.page = (u.page + 1) % 6
 		u.selected = 0
 	case "left":
-		u.page = (u.page + 4) % 5
+		u.page = (u.page + 5) % 6
 		u.selected = 0
 	case "up", "k":
 		u.selected = max(0, u.selected-1)
@@ -218,10 +218,10 @@ func (u *screen) frame(width, height int, color bool) string {
 	} else {
 		line("1;96", "[o.o] kvgate   %s", u.s.Version)
 	}
-	tabs := []string{"1 Plan", "2 Models", "3 GPUs", "4 Weights", "5 Help"}
-	if w < 50 {
-		tabs = []string{"1", "2", "3", "4", "5"}
-		tabs[u.page] = []string{"1 Plan", "2 Models", "3 GPUs", "4 Weights", "5 Help"}[u.page]
+	tabs := []string{"1 Plan", "2 Models", "3 GPUs", "4 Weights", "5 Help", "6 Replay"}
+	if w < 60 {
+		tabs = []string{"1", "2", "3", "4", "5", "6"}
+		tabs[u.page] = []string{"1 Plan", "2 Models", "3 GPUs", "4 Weights", "5 Help", "6 Replay"}[u.page]
 	}
 	tabs[u.page] = "[" + tabs[u.page] + "]"
 	line("1;96", "%s", strings.Join(tabs, "  "))
@@ -287,8 +287,12 @@ func (u *screen) frame(width, height int, color bool) string {
 		if r.GPUCount > 1 {
 			line("93", "Busiest GPU #%d  %.2f / %.2f GiB", r.Hottest.Index, r.Hottest.PeakGiB, r.Hottest.CapacityGiB)
 		}
+	case 5:
+		for _, s := range u.s.preview(u.now, w) {
+			line("96", "%s", s)
+		}
 	case 4:
-		for _, s := range []string{"Tab or 1-5   Change panel", "/ Search   Arrows   Enter", "p Pin or unpin    f Fit", "+/- Requests   r Reset", ": Edit, then Enter", ":context 4096   :count 2", ":kv fp8    :requests 4", "e Export ZIP   q Quit", "Esc Cancel or return"} {
+		for _, s := range []string{"Tab or 1-6   Change panel", "/ Search   Arrows   Enter", "p Pin or unpin    f Fit", "+/- Requests   r Reset", ": Edit, then Enter", ":context 4096   :count 2", ":kv fp8    :requests 4", "e Export ZIP   q Quit", "Esc Cancel or return"} {
 			line("37", "%s", s)
 		}
 	default:
