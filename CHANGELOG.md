@@ -6,21 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-- Added a seeded replay preview in line mode (`simulate`) and full-screen terminal panel 6.
+## [0.5.0] - 2026-12-25
 
-- Added interactive cost controls for user-supplied rental rates, dated FX, energy and measured output. Reports distinguish missing prices from zero.
+### Added
 
-- Added the web Simulator with numeric trace import, a keyboard-accessible timeline, workload controls and downloadable JSON reports.
+- [Workload simulation](docs/simulation.md) with deterministic multi-turn bursts and numeric JSON traces. Inspect memory, waiting turns, cache pressure, prefix reuse, evictions, preemptions and fragmentation across scheduling steps.
+- `kvgate simulate` with table and JSON reports, a web Simulator with a keyboard-accessible timeline, and a seeded preview in both terminal modes.
+- Rental budgets, idle time, purchase break-even, electricity and quantization comparisons. Enter USD, INR, EUR or GBP rates and dated conversion inputs. Compare utilization, batch limits and uncertainty ranges.
+- Automated CLI and container checks for replay, hosted simulation and missing throughput.
 
-- Added `kvgate simulate` with table and JSON output, trace and scenario fixtures and reproducible sensitivity comparisons.
+### Compatibility
 
-- Added rental budgets, idle costs, electricity, purchase break-even, dated currency conversions and uncertainty ranges. Per-million output cost requires measured throughput.
-
-- Added per-step estimates for cache pressure, queued and rejected requests, evictions, preemptions and memory, including device caps and optional fragmentation.
-
-- Added bounded anonymous JSON traces and seeded multi-turn workloads with bursts and shared prefix IDs.
-
-- Started the v0.5 development cycle.
+Existing static checks and exit codes are unchanged. Simulation is offline and requires no new dependencies. Token cost requires measured fleet output throughput. User-supplied prices are optional unless enforcing a budget or comparing rental rates.
 
 ## [0.4.0] - 2026-12-25
 
