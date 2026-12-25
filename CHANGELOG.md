@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Added per-step estimates for cache pressure, queued and rejected requests, evictions, preemptions and memory, including device caps and optional fragmentation.
+
 - Added bounded anonymous JSON traces and seeded multi-turn workloads with bursts and shared prefix IDs.
 
 - Started the v0.5 development cycle.
