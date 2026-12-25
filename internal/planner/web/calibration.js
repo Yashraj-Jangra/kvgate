@@ -1,10 +1,13 @@
 'use strict';
 
+// Isolate panel state from the planner's comparison renderer.
+(() => {
+
 // These numeric fixtures mirror examples/staging.json and holdout.json.
 const demoRecording={"scope":{"model":"llama3-8b","revision":"demo-r1","engine":"vllm-0.10.0","hardware":"h100-80gb","workload":"short-turns"},"samples":[{"at":"2026-12-01T00:00:00Z","memory_gib":33,"predicted_gib":32,"cache_pct":48,"waiting":0,"running":8,"preemptions_total":1,"output_tokens_total":500,"ttft_seconds_sum":1,"ttft_seconds_count":5},{"at":"2026-12-01T00:00:02Z","memory_gib":36,"predicted_gib":34,"cache_pct":65,"waiting":2,"running":12,"preemptions_total":2,"output_tokens_total":700,"ttft_seconds_sum":1.5,"ttft_seconds_count":7},{"at":"2026-12-01T00:00:04Z","reset":true,"cache_pct":0,"running":0,"waiting":0,"preemptions_total":0,"output_tokens_total":0},{"at":"2026-12-01T00:00:06Z","memory_gib":39,"predicted_gib":36,"cache_pct":72,"waiting":3,"running":14,"preemptions_total":1,"output_tokens_total":240,"ttft_seconds":0.22}]};
 const demoHoldout={"scope":{"model":"llama3-8b","revision":"demo-r1","engine":"vllm-0.10.0","hardware":"h100-80gb","workload":"long-turns"},"samples":[{"at":"2026-12-02T00:00:00Z","memory_gib":42.5,"predicted_gib":40},{"at":"2026-12-02T00:00:05Z","memory_gib":45.5,"predicted_gib":44}]};
 let recording=null,frozenProfile=null,comparison=null,calRevision=0;
-const calKeys=['memory_gib','cache_pct','waiting','running','preemptions_total','output_tokens_total','output_tokens_per_second','ttft_seconds','ttft_seconds_sum','ttft_seconds_count','predicted_gib'];
+const calKeys=['started_unix_seconds','memory_gib','cache_pct','waiting','running','preemptions_total','output_tokens_total','output_tokens_per_second','ttft_seconds','ttft_seconds_sum','ttft_seconds_count','predicted_gib'];
 function calScopeValid(s) {
   const names=['model','revision','engine','hardware','workload'];
   return s&&Object.keys(s).length===names.length&&names.every(k=>typeof s[k]==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.:+-]{0,95}$/.test(s[k]));
@@ -25,7 +28,7 @@ function calStatus(text,error=false) {
   $('calMessage').className=error?'problem':'';
   $('calMessage').textContent=text;
 }
-function setupCalibration(){
+window.setupCalibration=function(){
   $('usePlan').onchange=refreshCalibration;
   $('demoCalibration').onclick=()=>{
     recording=demoRecording;
@@ -46,6 +49,12 @@ function setupCalibration(){
   $('clearCal').onclick=()=>{
     recording=frozenProfile=comparison=null;
     $('usePlan').checked=false;
+    $('calScope').textContent='';
+    $('calAge').textContent='';
+    $('calPoint').replaceChildren();
+    $('calWarnings').replaceChildren();
+    $('calPlot').replaceChildren();
+    $('calStats').replaceChildren();
     $('calPairs').replaceChildren();
     $('calMetrics').replaceChildren();
     refreshCalibration();
@@ -84,9 +93,9 @@ function setupCalibration(){
   };
   $('calPlot').onclick=scrub;
   $('calPlot').onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons) scrub(e);};
-}
+};
 
-async function refreshCalibration(){
+window.refreshCalibration=async function(){
   const id=++calRevision;
   $('calReport').hidden=true;
   $('calSource').textContent=(recording?
@@ -109,7 +118,7 @@ async function refreshCalibration(){
     calStatus('');
   }catch(e){if(id===calRevision)calStatus(e.message,true);}
   finally{clearTimeout(timer);}
-}
+};
 
 function drawCalibration(intervals){
   const r=comparison,p=r.profile,s=r.scope;
@@ -151,3 +160,5 @@ function inspectPair(){
   $('calPoint').innerHTML=labels.map(v=>'<span>'+escapeText(v)+'</span>').join('');
   el.setAttribute('aria-valuetext',labels.join(', '));
 }
+
+})();

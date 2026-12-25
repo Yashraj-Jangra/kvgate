@@ -43,6 +43,9 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - name: Check shared browser script declarations
+        run: cat internal/planner/web/*.js | node --check
+
       - name: Vet
         run: go vet ./...
 

@@ -83,6 +83,37 @@ async function verify(page) {
   await page.waitForFunction(()=>document.querySelector('#total').textContent==='79.46');
   await run('reset');
   await settle();
+  await run('calibration');
+  await run('demoCalibration');
+  await el('calReport').waitFor();
+  assert.match(await el('calStats').innerText(),/3 \/ 4/);
+  assert.match(await el('calMetrics').innerText(),/0\.25/);
+  await el('pairStep').press('End');
+  assert.match(await el('calPoint').innerText(),/Observed 39/);
+  const profileDownload=page.waitForEvent('download');
+  await run('saveCal');
+  const profileFile=await (await profileDownload).path();
+  const profile=JSON.parse(fs.readFileSync(profileFile,'utf8'));
+  assert.equal(profile.training.mean_residual_gib,2);
+  assert.equal(profile.training.coverage_pct,75);
+  await run('demoTest');
+  await el('calReport').waitFor();
+  assert.equal(await el('calMode').innerText(),'Held-out workload');
+  assert.match(await el('calStats').innerText(),/0\.5/);
+  await shot('docs/calibration');
+  await run('clearCal');
+  await el('calRecording').setInputFiles('examples/holdout.json');
+  await el('calReport').waitFor();
+  await el('calProfile').setInputFiles({name:'profile.json',mimeType:'application/json',buffer:fs.readFileSync(profileFile)});
+  await el('calReport').waitFor();
+  assert.equal(await el('calMode').innerText(),'Held-out workload');
+  await el('calRecording').setInputFiles({name:'private.json',mimeType:'application/json',buffer:Buffer.from('{"prompt":"private"}')});
+  await page.waitForFunction(()=>document.querySelector('#calMessage').textContent.includes('No new data'));
+  for (const width of [320,390,768,1024,1440]){
+    await page.setViewportSize({width,height:980});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+  }
+  await run('clearCal');
   await run('simulator');
   await el('simGate').waitFor();
   assert.equal(await el('simPeak').textContent(),'21.721');
