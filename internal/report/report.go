@@ -317,6 +317,7 @@ func knownRules() []sarifRule {
 		{ID: "KVG004", ShortDescription: sarifMessage{Text: "Prompt tokens exceed max_prompt_tokens"}},
 		{ID: "KVG005", ShortDescription: sarifMessage{Text: "Max safe concurrency is below min_concurrency"}},
 		{ID: "KVG006", ShortDescription: sarifMessage{Text: "Peak VRAM regression exceeds max_vram_delta_pct"}},
+		{ID: "KVG008", ShortDescription: sarifMessage{Text: "Engine allocation limit exceeded"}},
 		{ID: "KVG007", ShortDescription: sarifMessage{Text: "Offloaded weights exceed host memory budget"}},
 	}
 }

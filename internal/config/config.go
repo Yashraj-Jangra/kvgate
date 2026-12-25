@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/Yashraj-Jangra/kvgate/internal/engine"
 	"gopkg.in/yaml.v3"
 )
 
@@ -25,41 +26,42 @@ const (
 
 // Config represents a kvgate.yaml file.
 type Config struct {
-	DeviceWeightFractions []float64 `yaml:"device_weight_fractions,omitempty"`
-	DeviceOverheadGB      []float64 `yaml:"device_overhead_gb,omitempty"`
-	OverheadUncertaintyGB float64   `yaml:"overhead_uncertainty_gb,omitempty"`
-	CPUOffloadGB          float64   `yaml:"cpu_offload_gb,omitempty"`
-	CPUBudgetGB           *float64  `yaml:"cpu_budget_gb,omitempty"`
-	QuantGroupSize        int       `yaml:"quant_group_size,omitempty"`
-	QuantScaleBytes       int       `yaml:"quant_scale_bytes,omitempty"`
-	QuantZeroBytes        int       `yaml:"quant_zero_bytes,omitempty"`
-	Checkpoint            string    `yaml:"checkpoint,omitempty"`
-	ModelRevision         string    `yaml:"model_revision,omitempty"`
-	GPU                   string    `yaml:"gpu,omitempty"`
-	VRAMGB                *float64  `yaml:"vram_gb,omitempty"`
-	GPUCount              int       `yaml:"gpu_count"`
-	TensorParallel        bool      `yaml:"tensor_parallel,omitempty"`
-	FullKVCache           bool      `yaml:"full_kv_cache,omitempty"`
-	ModelConfig           string    `yaml:"model_config"`
-	ParamsB               *float64  `yaml:"params_b,omitempty"`
-	WeightDtype           string    `yaml:"weight_dtype"`
-	KVDtype               string    `yaml:"kv_dtype"`
-	MaxModelLen           int       `yaml:"max_model_len"`
-	OutputTokens          int       `yaml:"output_tokens"`
-	BlockSize             int       `yaml:"block_size"`
-	Concurrency           int       `yaml:"concurrency"`
-	PromptFile            string    `yaml:"prompt_file,omitempty"`
-	PromptFiles           []string  `yaml:"prompt_files,omitempty"`
-	ToolSchemas           []string  `yaml:"tool_schemas,omitempty"`
-	ChatTemplate          string    `yaml:"chat_template,omitempty"`
-	TokenizerFile         string    `yaml:"tokenizer_file,omitempty"`
-	PromptTokens          *int      `yaml:"prompt_tokens,omitempty"`
-	OverheadGB            *float64  `yaml:"overhead_gb"`
-	OverheadPct           *float64  `yaml:"overhead_pct"`
-	MaxVRAMPct            *float64  `yaml:"max_vram_pct,omitempty"`
-	MaxPromptTokens       *int      `yaml:"max_prompt_tokens,omitempty"`
-	MinConcurrency        *int      `yaml:"min_concurrency,omitempty"`
-	MaxVRAMDeltaPct       *float64  `yaml:"max_vram_delta_pct,omitempty"`
+	Engine                engine.Options `yaml:"engine,omitempty"`
+	DeviceWeightFractions []float64      `yaml:"device_weight_fractions,omitempty"`
+	DeviceOverheadGB      []float64      `yaml:"device_overhead_gb,omitempty"`
+	OverheadUncertaintyGB float64        `yaml:"overhead_uncertainty_gb,omitempty"`
+	CPUOffloadGB          float64        `yaml:"cpu_offload_gb,omitempty"`
+	CPUBudgetGB           *float64       `yaml:"cpu_budget_gb,omitempty"`
+	QuantGroupSize        int            `yaml:"quant_group_size,omitempty"`
+	QuantScaleBytes       int            `yaml:"quant_scale_bytes,omitempty"`
+	QuantZeroBytes        int            `yaml:"quant_zero_bytes,omitempty"`
+	Checkpoint            string         `yaml:"checkpoint,omitempty"`
+	ModelRevision         string         `yaml:"model_revision,omitempty"`
+	GPU                   string         `yaml:"gpu,omitempty"`
+	VRAMGB                *float64       `yaml:"vram_gb,omitempty"`
+	GPUCount              int            `yaml:"gpu_count"`
+	TensorParallel        bool           `yaml:"tensor_parallel,omitempty"`
+	FullKVCache           bool           `yaml:"full_kv_cache,omitempty"`
+	ModelConfig           string         `yaml:"model_config"`
+	ParamsB               *float64       `yaml:"params_b,omitempty"`
+	WeightDtype           string         `yaml:"weight_dtype"`
+	KVDtype               string         `yaml:"kv_dtype"`
+	MaxModelLen           int            `yaml:"max_model_len"`
+	OutputTokens          int            `yaml:"output_tokens"`
+	BlockSize             int            `yaml:"block_size"`
+	Concurrency           int            `yaml:"concurrency"`
+	PromptFile            string         `yaml:"prompt_file,omitempty"`
+	PromptFiles           []string       `yaml:"prompt_files,omitempty"`
+	ToolSchemas           []string       `yaml:"tool_schemas,omitempty"`
+	ChatTemplate          string         `yaml:"chat_template,omitempty"`
+	TokenizerFile         string         `yaml:"tokenizer_file,omitempty"`
+	PromptTokens          *int           `yaml:"prompt_tokens,omitempty"`
+	OverheadGB            *float64       `yaml:"overhead_gb"`
+	OverheadPct           *float64       `yaml:"overhead_pct"`
+	MaxVRAMPct            *float64       `yaml:"max_vram_pct,omitempty"`
+	MaxPromptTokens       *int           `yaml:"max_prompt_tokens,omitempty"`
+	MinConcurrency        *int           `yaml:"min_concurrency,omitempty"`
+	MaxVRAMDeltaPct       *float64       `yaml:"max_vram_delta_pct,omitempty"`
 
 	// BaseDir is the directory containing the loaded YAML file, used to resolve
 	// relative model_config and prompt_file paths.
@@ -163,6 +165,9 @@ func (c *Config) ApplyDefaults() {
 
 // Validate checks bounds and required combinations on a Config.
 func (c *Config) Validate() error {
+	if _, err := c.Engine.Resolve(); err != nil {
+		return err
+	}
 	if c.GPUCount > 4096 {
 		return fmt.Errorf("gpu_count exceeds 4096")
 	}

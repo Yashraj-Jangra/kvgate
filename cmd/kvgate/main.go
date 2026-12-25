@@ -7,8 +7,10 @@ import (
 	"os"
 	"strings"
 
+	"encoding/json"
 	"github.com/Yashraj-Jangra/kvgate/internal/budget"
 	"github.com/Yashraj-Jangra/kvgate/internal/config"
+	"github.com/Yashraj-Jangra/kvgate/internal/engine"
 	"github.com/Yashraj-Jangra/kvgate/internal/model"
 	"github.com/Yashraj-Jangra/kvgate/internal/report"
 	"github.com/Yashraj-Jangra/kvgate/internal/tokens"
@@ -34,6 +36,16 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 
 	switch args[0] {
+	case "engines":
+		if len(args) != 1 {
+			fmt.Fprintln(stderr, "usage: kvgate engines")
+			return exitError
+		}
+		if err := json.NewEncoder(stdout).Encode(engine.List()); err != nil {
+			fmt.Fprintln(stderr, err)
+			return exitError
+		}
+		return exitPass
 	case "catalog":
 		return runCatalog(args[1:], stdout, stderr)
 	case "inspect":
@@ -71,6 +83,7 @@ func printUsage(w io.Writer) {
 Usage:
   kvgate catalog search [query] | info ID | snapshot | update --url URL --sha256 HEX --output PATH
   kvgate inspect [--verify] [--format table|json] model.safetensors.index.json|model.safetensors|model.gguf
+  kvgate engines
   kvgate list   [--format table|json]
   kvgate web    [--config kvgate.yaml | --model-config path [--params-b n]] [--port 8787]
                 [--bind 127.0.0.1] [--origin https://planner.example.com]

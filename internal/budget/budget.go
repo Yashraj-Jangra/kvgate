@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/Yashraj-Jangra/kvgate/internal/config"
+	"github.com/Yashraj-Jangra/kvgate/internal/engine"
 	"github.com/Yashraj-Jangra/kvgate/internal/model"
 	"github.com/Yashraj-Jangra/kvgate/internal/tokens"
 )
@@ -117,6 +118,7 @@ type Finding struct {
 // Result contains the full deterministic VRAM breakdown and gate verdict for a
 // single configuration.
 type Result struct {
+	Engine             *engine.Profile `json:"engine,omitempty"`
 	ConfiguredDeltaPct *float64        `json:"configured_delta_pct,omitempty"`
 	Devices            []Device        `json:"devices"`
 	Hottest            Device          `json:"hottest_device"`
@@ -338,9 +340,16 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 	}
 
 	fullLayers, slidingLayers := spec.FullAndSlidingLayers()
-	if cfg.FullKVCache && slidingLayers > 0 {
+	profile, err := cfg.Engine.Resolve()
+	if err != nil {
+		return nil, err
+	}
+	if profile.ID != "" {
+		assumptions = append(assumptions, fmt.Sprintf("Engine %s %s (%s), full context reserved. Allocation cap %g%% per device. Prefix sharing %t, no assumed savings. Additional aggregate GiB for communication %g, draft model %g and LoRA pool %g. Runtime compatibility is unverified.", profile.ID, profile.Version, profile.Cache, profile.AllocationPct, cfg.Engine.PrefixSharing, cfg.Engine.CommunicationGB, cfg.Engine.DraftGB, cfg.Engine.LoRAGB))
+	}
+	if (cfg.FullKVCache || profile.ID != "") && slidingLayers > 0 {
 		fullLayers, slidingLayers = spec.NumHiddenLayers, 0
-		assumptions = append(assumptions, "full_kv_cache reserves the entire sequence for all windowed layers.")
+		assumptions = append(assumptions, "Full cache policy reserves the entire sequence for all windowed layers.")
 	}
 	bytesFor := func(n int) float64 {
 		full := float64(fullLayers) * float64(BlockRound(n, cfg.BlockSize))
@@ -361,6 +370,7 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 	overheadFixedGiB := *cfg.OverheadGB
 	overheadPct := *cfg.OverheadPct
 	overheadBytes := overheadFixedGiB*BytesPerGiB + totalVRAMBytes*(overheadPct/100.0)
+	overheadBytes += cfg.Engine.Extra() * BytesPerGiB
 	global := overheadBytes / BytesPerGiB
 	for _, buffer := range cfg.DeviceOverheadGB {
 		overheadBytes += buffer * BytesPerGiB
@@ -395,7 +405,7 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 	assumptions = append(assumptions, spec.Warnings...)
 	assumptions = append(assumptions,
 		"Units: binary GiB (1 GiB = 1024^3 bytes), matching PyTorch/vLLM reporting.",
-		fmt.Sprintf("Overhead buffer (%.2f GiB fixed + %.1f%% of VRAM + per-device buffers = %.2f GiB) is a rough estimate for device context, activations, and allocator fragmentation.",
+		fmt.Sprintf("Overhead buffer (%.2f GiB fixed + %.1f%% of VRAM + engine and per-device buffers = %.2f GiB) is a rough estimate for device context, activations, and allocator fragmentation.",
 			overheadFixedGiB, overheadPct, overheadBytes/BytesPerGiB),
 		fmt.Sprintf("KV cache rounds effective sequence length (%d -> %d) up to engine block_size=%d; prefix caching/eviction is not modeled.",
 			effectiveSeqLen, roundedSeqLen, cfg.BlockSize),
@@ -463,6 +473,13 @@ func Evaluate(cfg *config.Config, spec *model.Spec, promptEstimate tokens.Estima
 		return nil, err
 	}
 	device := res.Hottest
+	if profile.ID != "" {
+		res.Engine = &profile
+		res.Inputs = append(res.Inputs, Input{"engine", "declared", profile.ID + " " + profile.Version, "", profile.Source}, Input{"engine reserves", "assumed", fmt.Sprint(cfg.Engine.Extra()), "GiB", "communication + draft + LoRA"})
+		if profile.AllocationPct < 100 && device.UsedPct > profile.AllocationPct {
+			res.Findings = append(res.Findings, Finding{"KVG008", fmt.Sprintf("GPU %d utilization %.3f%% exceeds %s allocation %g%%. Reduce context or concurrency.", device.Index, device.UsedPct, profile.ID, profile.AllocationPct)})
+		}
+	}
 	if device.PeakGiB > device.CapacityGiB || peakBytes > totalVRAMBytes {
 		res.Findings = append(res.Findings, Finding{RuleID: "KVG001", Message: fmt.Sprintf("GPU %d peak VRAM %.4f GiB exceeds GPU budget %.4f GiB (over by %.4f GiB). Reduce concurrency or rebalance weights.", device.Index, device.PeakGiB, device.CapacityGiB, max(0, device.PeakGiB-device.CapacityGiB))})
 	}
