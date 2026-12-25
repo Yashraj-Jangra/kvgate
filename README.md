@@ -95,6 +95,8 @@ kvgate simulate --seed 42 --requests 60
 kvgate simulate --scenario examples/simulation.json --trace examples/trace.json --format json
 ```
 
+[Preview the workload simulator](docs/simulator.png)
+
 In the web **Simulator**, inspect peak GiB, blocked requests and cache pressure at each step. The default synthetic example completes 60 turns with a 21.721 GiB peak. This models changing sequence lengths. Keep using `check` for the full-context reservation gate.
 
 Enter your own rental, purchase and electricity rates to see utilization scenarios and break-even ranges. Cost per million output tokens requires measured throughput. The [simulation guide](docs/simulation.md) explains trace privacy, assumptions, cost formulas and exit codes.
@@ -222,6 +224,8 @@ See [v0.2 inputs and migration](docs/inputs.md) for local tokenizers, prompt lis
 | `max_vram_delta_pct` | unset | Fail `diff` (`KVG006`) if peak VRAM grows more than this percentage |
 
 ## Exit codes & SARIF rules
+
+The table covers static checks. For `simulate`, exit 1 means a replay failure or an exceeded rental limit. See [simulation decision rules](docs/simulation.md#automation-and-interpretation).
 
 | Exit code | Meaning |
 | --- | --- |
