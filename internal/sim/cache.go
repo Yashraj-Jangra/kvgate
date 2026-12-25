@@ -65,11 +65,13 @@ type entry struct {
 type cache struct {
 	entries map[int]*entry
 	used    float64
+	live    float64 // KV committed to requests already scheduled this step
 	evicted int
 }
 
 func (c *cache) expire(t, retain int) {
 	c.evicted = 0
+	c.live = 0
 	for id, e := range c.entries {
 		if e.refs == 0 && t-e.last > retain {
 			delete(c.entries, id)
@@ -90,6 +92,15 @@ func (c *cache) expire(t, retain int) {
 
 func (c *cache) take(q Request, t int, size, shared, limit float64) (ok, hit bool) {
 	e := c.entries[q.PrefixID]
+	// Never evict idle blocks for a turn that cannot fit. This also
+	// bounds the cost of scanning a long queue against a full batch.
+	live := size
+	if e != nil && e.refs > 0 {
+		live -= shared
+	}
+	if c.live+live > limit {
+		return false, false
+	}
 	needed := size
 	if e != nil {
 		needed -= shared
@@ -109,6 +120,7 @@ func (c *cache) take(q Request, t int, size, shared, limit float64) (ok, hit boo
 		c.evicted++
 	}
 	c.used += needed
+	c.live += live
 	hit = e != nil
 	if shared > 0 {
 		if e == nil {
@@ -123,6 +135,9 @@ func (c *cache) take(q Request, t int, size, shared, limit float64) (ok, hit boo
 func (c *cache) drop(id, t int) {
 	if e := c.entries[id]; e != nil {
 		e.refs--
+		if e.refs == 0 {
+			c.live -= e.size
+		}
 		e.last = t
 	}
 }
