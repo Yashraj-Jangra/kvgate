@@ -95,6 +95,7 @@ func newSession(loaded *config.Config) (*Session, error) {
 		s.prompt.Source = c.PromptFile
 	}
 	moe := 671.0
+	minimax, kimi := 230.0, 1000.0
 	gptOSS, gemma := 20.91, 4.3
 	for _, entry := range []Model{
 		{Name: "Llama 3 8B", File: "llama3-8b.json"},
@@ -110,6 +111,11 @@ func newSession(loaded *config.Config) (*Session, error) {
 		{Name: "GPT-2", File: "gpt2.json"},
 		{Name: "Gemma 3 4B", File: "gemma3-4b.json", ParamsB: &gemma},
 		{Name: "GPT-OSS 20B", File: "gpt-oss-20b.json", ParamsB: &gptOSS},
+		{Name: "GLM-4 9B", File: "glm4-9b.json"},
+		{Name: "MiniMax M2", File: "minimax-m2.json", ParamsB: &minimax},
+		{Name: "Kimi K2 Instruct", File: "kimi-k2.json", ParamsB: &kimi},
+		{Name: "Qwen3 Embedding 0.6B", File: "qwen3-embedding-0.6b.json"},
+		{Name: "Qwen3 Reranker 0.6B", File: "qwen3-reranker-0.6b.json"},
 	} {
 		data, err := fixtures.Files.ReadFile(entry.File)
 		if err != nil {
