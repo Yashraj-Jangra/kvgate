@@ -8,6 +8,7 @@
 <script src="/theme.js"></script>
 <link rel="stylesheet" href="/style.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script src="/transfer.js" defer></script>
 <script src="/workspace.js" defer></script>
 <script src="/app.js" defer></script>
 <link rel="stylesheet" href="/workbench.css">
@@ -77,7 +78,9 @@
  <div class="layout">
  <aside class="card" id="setup">
   <h2 data-icon="sliders">Configuration</h2>
-  <!-- import -->
+  <button id="import" data-icon="upload" title="Choose or drop a config.json up to 48 KiB">Import</button>
+  <input hidden type="file" accept=".json,application/json" id="file">
+  <p class="dropHint">Drop a model config.json to send it to this planner server. Maximum 48 KiB.</p>
   <form id="config" autocomplete="off">
    <label>Model<select id="model"></select></label>
    <div id="architecture"></div>
@@ -143,6 +146,14 @@
  </section>
  </div>
 </main></div>
+<article id="paper"></article>
+<dialog id="downloads" aria-label="Export plan">
+<div class="head"><h2>Export plan</h2><button data-dismiss data-icon="close" aria-label="Close"></button></div>
+<p>Reports include input sources, local paths and assumptions. ZIP includes the model JSON for imported and demo models. Review before sharing.</p>
+<div class="tools"><button id="zip" class="primary">ZIP bundle</button><button class="border" id="csv">CSV</button><button class="border" id="print">Print / PDF</button></div>
+<hr><h3>Share settings</h3>
+<p>Shares built-in model, hardware, precision, workload and memory settings. Excludes prompts, prompt limits, baseline, paths and files. Recipients use the demo prompt.</p>
+<input id="link" readonly aria-label="Share settings link"><button id="copy" data-icon="share">Copy link</button></dialog>
 <dialog id="naming" aria-label="Save plan"><form id="saveForm">
 <h2>Save plan</h2><label>Plan name<input id="name" maxlength="64" required pattern=".*\S.*"></label>
 <p>Available in this tab until reload. Export a ZIP for a permanent copy.</p>

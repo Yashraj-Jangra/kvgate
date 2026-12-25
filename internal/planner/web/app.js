@@ -60,6 +60,8 @@ function endActivity() {
 }
 
 function setControls() {
+  if ($('model').length>session.Models.length) $('model').remove(session.Models.length);
+  if (state.Upload) $('model').add(new Option('Imported model',session.Models.length));
   $('model').value = state.Model;
   for (const field of fields) field.value = state.Config[field.id] ?? '';
   if (state.Config.VRAMGB != null) $('GPU').value = 'custom';
@@ -85,6 +87,9 @@ function sync() {
 function change(id) {
   if (id === 'model') {
     const m = session.Models[+$('model').value];
+    if (!m) return;
+    delete state.Upload;
+    if ($('model').length>session.Models.length) $('model').remove(session.Models.length);
     $('ParamsB').value = m.ParamsB ?? '';
     $('MaxModelLen').value = m.Context;
   }
@@ -111,10 +116,10 @@ function message(text) {
   $('error').textContent = text;
 }
 
-async function post(path) {
+async function post(path,extra={}) {
   const response = await fetch('/api/'+path, {
     method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({Scenario:state, Base:baseline})
+    body: JSON.stringify({Scenario:state, Base:baseline,...extra})
   });
   if (!response.ok) throw Error(await response.text());
   return response;
@@ -183,7 +188,7 @@ function render({Result:r, Diff:d, Fit}) {
   });
   $('baseline').hidden = !d;
   if (d) {
-    $('delta').textContent = `Pinned · ${session.Models[baseline.Model].Name}   /   ${d.passed?'PASS':'FAIL'}   ·   Peak ${signed(d.delta_peak_gib)} GiB (${signed(d.delta_peak_pct)}%)   ·   Max requests ${d.delta_max_concurrency > 0 ? '+' : ''}${d.delta_max_concurrency}`;
+    $('delta').textContent = `Pinned · ${modelName(baseline)}   /   ${d.passed?'PASS':'FAIL'}   ·   Peak ${signed(d.delta_peak_gib)} GiB (${signed(d.delta_peak_pct)}%)   ·   Max requests ${d.delta_max_concurrency > 0 ? '+' : ''}${d.delta_max_concurrency}`;
   }
   const findings = (d || r).findings || [];
   $('violations').hidden = !findings.length;
@@ -354,21 +359,14 @@ async function init() {
   $('unpin').onclick = () => {baseline=null; update();};
   $('help').onclick = () => $('guide').showModal();
   $('close').onclick = () => $('guide').close();
-  $('export').onclick = async () => {
-    try {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(await (await post('export')).blob());
-      a.download = 'kvgate.zip';
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href),5000);
-    } catch (e) { message(e.message); }
-  };
+  setupTransfer();
   new ResizeObserver(() => chart()).observe($('graph'));
   analysis = initial;
   setupWorkspace();
   document.body.classList.remove('starting');
   $('sessionLabel').textContent = ['localhost','127.0.0.1','[::1]'].includes(location.hostname) ? 'Local session' : 'Planner online';
   render(initial);
+  readShare();
 }
 init().catch(e => {
   document.body.classList.add('starting');

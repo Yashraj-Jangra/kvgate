@@ -44,6 +44,18 @@ dialog .tools{margin-top:16px;justify-content:flex-end}
  #reset{font-size:0;gap:0}
 }
 
+#setup{position:relative}
+#import{position:absolute;right:11px;top:14px;color:var(--blue);gap:5px;font-size:12px}
+.dropHint,#paper{display:none}
+.drop{outline:3px dashed var(--blue)}
+.drop .dropHint{display:block;color:var(--blue)}
+#downloads h3{margin-top:14px}
+@media print{
+ body>*:not(#paper){display:none!important}
+ #paper{display:block;color:black;background:white}
+ #paper h2{margin:18px 0 10px}
+ #paper p{color:black;margin-bottom:8px;break-inside:avoid}
+}
 @keyframes float-byte{50%{transform:translateY(-7%)}}
 @keyframes signal{50%{opacity:.22}}
 @keyframes reveal{from{opacity:.55;transform:translateY(3px)}}
