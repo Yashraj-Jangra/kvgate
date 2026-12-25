@@ -1,0 +1,25 @@
+# Byte interface notes
+
+## Layout study
+
+Start with the bundled Llama 3 8B plan at 8,192 tokens and 16 requests on an H100. On wide screens the workbench keeps editing and results visible together. On narrow screens a compact result stays above the adjustable workload. Long names wrap in headings and remain selectable in the form. Avoid fixed widths for localized labels or numeric units.
+
+```text
+1440       Navigation | Title, history controls, save and export
+                      | Configuration | Estimated use and Byte
+                      |               | Memory segments and legend
+                      |               | Physical limits
+                      |               | Forecast, grid and devices
+
+320–768    Menu / brand / commands / export
+           Title and tools
+           Verdict, peak, breakdown
+           Configuration
+           Details, forecast and assumptions
+```
+
+Keyboard flow starts with the command launcher. Pick a model, open Compare, apply a device, adjust the request count and export. The same sequence must be possible with no mouse. A reduced motion preference should leave every verdict and data point available.
+
+## Baseline
+
+In a local headless Chromium sample, v0.3 rendered the sample in 476 ms and responded to a request-count edit in 60 ms. Initial decoded subresources excluding API data were 35,993 bytes. These are single-run observations, including automation overhead.
