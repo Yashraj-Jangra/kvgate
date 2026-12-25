@@ -2,7 +2,7 @@
 
 For full-screen ZIP exports, mount a dedicated writable directory with `-v "$PWD/exports:/exports" -w /exports` before the image name. Give UID 65532 write access to that directory. The `e` key creates `kvgate.zip` there and leaves any existing archive intact. Without a mount, files created inside a disposable container are lost on exit.
 
-One Linux image starts the web planner by default. The same image runs `check`, `diff`, `list`, `init`, `simulate` and `tui`. It contains the Go binary, embedded web assets, bundled planner examples and license. It runs as UID and GID 65532 with no shell, GPU, CUDA, mounted data or outbound connection required for the bundled planner.
+One Linux image starts the web planner by default. The same image runs `check`, `diff`, `list`, `init`, `simulate`, `calibrate`, `monitor` and `tui`. It contains the Go binary, embedded web assets, bundled planner examples and license. It runs as UID and GID 65532 with no shell, GPU, CUDA, mounted data or outbound connection required for the bundled planner.
 
 | Docker platform | Typical hosts |
 | --- | --- |
@@ -79,6 +79,12 @@ docker run --rm --network none "$IMAGE" list
 docker run --rm -it --network none "$IMAGE" tui
 docker run --rm -it --network none "$IMAGE" tui --fullscreen
 
+# Redacted offline observations and independent validation
+docker run --rm --network none -v "$PWD/examples:/work/examples:ro" "$IMAGE" \
+  monitor --snapshot examples/staging.prom
+docker run --rm --network none -v "$PWD/examples:/work/examples:ro" "$IMAGE" \
+  calibrate --input examples/staging.json --holdout examples/holdout.json
+
 # Seeded demo, then the checked-in numeric trace and illustrative rates
 docker run --rm --network none "$IMAGE" simulate
 docker run --rm --network none -v "$PWD/examples:/work/examples:ro" "$IMAGE" \
@@ -86,6 +92,8 @@ docker run --rm --network none -v "$PWD/examples:/work/examples:ro" "$IMAGE" \
 docker run --rm --network none -v "$PWD/examples:/work/examples:ro" -v "$PWD/testdata:/work/testdata:ro" "$IMAGE" check --config examples/kvgate.yaml
 docker run --rm --network none -v "$PWD/examples:/work/examples:ro" -v "$PWD/testdata:/work/testdata:ro" "$IMAGE" diff --base-config examples/kvgate.yaml --head-model testdata/llama2-7b-mha.json
 ```
+
+Keep the web planner separate from monitoring credentials. The [calibration workflow](calibration.md) accepts redacted JSON. For live collection, run a separate CLI container with access to the chosen metrics endpoint and pass `monitor --url`. Loopback inside a container refers to that container. For a shared Docker network use the service name. Write profiles and recordings only to a dedicated writable mount.
 
 The example diff intentionally fails the gate. Exit codes are 0 for pass, 1 for a failed budget or regression, and 2 for input or execution errors in kvgate. Use a writable mount for `init` and read-only mounts for analysis.
 

@@ -88,6 +88,17 @@ Byte appears on interactive terminals. A slow input load shows an activity indic
 
 Edits are in memory. Line mode prints YAML without writing files. Full screen writes only when you export. The native web planner binds to IPv4 loopback by default. Model estimates are static, and the planner does not probe installed hardware or check whether a particular inference engine supports a precision.
 
+## Compare predictions with measurements
+
+```sh
+kvgate monitor --input examples/staging.json
+kvgate calibrate --input examples/staging.json --holdout examples/holdout.json
+```
+
+In **Calibration**, select **Load demo** and **Test demo holdout**. The synthetic example fits a +2 GiB correction using three paired measurements, then evaluates a separate workload. The [calibration guide](docs/calibration.md) explains how to collect redacted vLLM, SGLang and device metrics, save an advisory profile and inspect age, coverage and error.
+
+Live sampling requires `monitor --url`. A monitoring outage has no effect on offline checks.
+
 ## Replay workloads and compare costs
 
 ```sh
@@ -185,6 +196,8 @@ Violations:
 ## Subcommands & flags
 
 - `kvgate list [--format table|json]` — lists device IDs and example models.
+- `kvgate monitor [--input JSON | --snapshot FILE | --url URL] [--output PATH]` inspects measurements and optionally saves a recording.
+- `kvgate calibrate --input JSON [--config YAML] [--profile JSON | --save PATH] [--holdout JSON]` compares memory estimates with measurements.
 - `kvgate simulate [--config path] [--scenario JSON] [--trace JSON | --seed N --requests N] [--format table|json]` runs an offline workload and optional cost comparison.
 - `kvgate web [--config path | --model-config path [--params-b n]] [--port 8787] [--bind 127.0.0.1] [--origin URL]` starts the web planner. See [hosting](docs/docker.md) for container and proxy settings.
 - `kvgate tui [--fullscreen] [--config path | --model-config path [--params-b n]]` — opens the terminal dashboard.
