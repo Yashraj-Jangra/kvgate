@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script src="/transfer.js" defer></script>
+<script src="/insights.js" defer></script>
 <script src="/workspace.js" defer></script>
 <script src="/app.js" defer></script>
 <link rel="stylesheet" href="/workbench.css">
@@ -22,7 +23,8 @@
   <button id="plan" class="active" data-icon="grid">Planner</button>
   <button id="compare" data-icon="compare">Compare</button>
   <button id="devices" data-icon="chip">Hardware</button>
-  <!-- analysis nav -->
+  <button id="explorer" data-icon="cube">Model explorer</button>
+  <button id="overview" data-icon="chart">Overview</button>
   <small>Library</small>
   <button id="saved" data-icon="save">Saved plans</button>
   <button id="history" data-icon="history">History</button>
@@ -140,7 +142,12 @@
    </div>
    <div id="options"></div>
   </div>
-  <!-- analysis views -->
+  <article class="card" id="_explorer" data-panel hidden><div id="dimensions"></div></article>
+  <section id="_overview" data-panel hidden>
+   <article class="card"><h2 data-icon="grid">Workload map</h2><p>Peak GiB at each context length and request count →</p>
+    <div id="matrix"></div><p id="detail" role="status"></p></article>
+   <article class="card"><h2 data-icon="chip">Device allocation</h2><div id="allocation"></div></article>
+  </section>
   <details class="card notes"><summary data-icon="info">Assumptions and calculations</summary><ul id="assumptions"></ul></details>
   <p class="foot" id="foot"></p>
  </section>

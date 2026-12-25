@@ -232,7 +232,7 @@ function showOptions() {
   if (gpu && passing.length) note += 'Smallest passing budget per device is '+fmt(passing[0].Capacity/result.gpu_count)+' GiB. ';
   note += 'Memory estimates only. Verify precision support in your serving engine.';
   $('options').innerHTML = gpu
-    ? comparison('Device comparison','GPU',shown,result.gpu_label,note)
+    ? comparison('Device comparison','GPU',shown,state.Config.GPU,note)
     : comparison('Weight precision','Weights',shown,result.weight_dtype,note);
 }
 
@@ -241,7 +241,7 @@ function comparison(title, label, rows, active, note) {
   const body = rows.map(row => {
     const selected = row.Name === active;
     const name = gpu ? row.Label+' · '+fmt(row.Capacity/result.gpu_count)+' GiB' : row.Name.toUpperCase();
-    return `<tr class="${selected?'selected':''}"><td>${name}</td><td>${row.Peak.toFixed(2)}</td><td>${fmt(row.Capacity)}</td><td>${fmt(row.Max)}</td><td><span class="badge ${row.Passed?'':'fail'}">${row.Passed?'Pass':'Fail'}</span></td><td><button data-key="${gpu?'GPU':'WeightDtype'}" value="${row.Name}" ${selected?'disabled':''}>${selected?'Active':'Apply'}</button></td></tr>`;
+    return `<tr class="${selected?'selected':''}"><td>${name}</td><td>${row.Peak.toFixed(2)}</td><td>${fmt(row.Capacity)}</td><td>${fmt(row.Max)}</td><td><span class="badge ${row.Passed?'':'fail'}">${row.Passed?'Pass':'Fail'}</span>${row.Reason?'<details><summary>Why?</summary><p>'+escapeText(row.Reason)+'</p></details>':''}</td><td><button data-key="${gpu?'GPU':'WeightDtype'}" value="${row.Name}" ${selected?'disabled':''}>${selected?'Active':'Apply'}</button></td></tr>`;
   }).join('') || '<tr><td class="empty" colspan="6">No passing options. Change the workload or clear the filter.</td></tr>';
   return `<article class="card"><div class="head"><h2>${icon(gpu?'chip':'layers')}${title}</h2></div><p>${note}</p><div class="table"><table><thead><tr><th>${label}</th><th>Peak GiB</th><th>Total GiB</th><th>Max req.</th><th>Gate</th><th></th></tr></thead><tbody>${body}</tbody></table></div></article>`;
 }

@@ -56,6 +56,21 @@ dialog .tools{margin-top:16px;justify-content:flex-end}
  #paper h2{margin:18px 0 10px}
  #paper p{color:black;margin-bottom:8px;break-inside:avoid}
 }
+[data-panel]{min-width:0;animation:reveal var(--speed) ease-out}
+#_overview{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr)}
+#matrix{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:center;text-align:center;margin:18px 0}
+#matrix button{display:block;min-height:64px;padding:2px;overflow-wrap:anywhere}
+#matrix small{display:block;color:inherit;overflow-wrap:anywhere}
+#matrix .here{outline:2px solid var(--blue);outline-offset:1px}
+.fits{background:var(--mint);color:var(--green)}
+.miss{background:var(--rose);color:var(--red)}
+#dimensions h2{overflow-wrap:anywhere}
+#dimensions section,#allocation section{margin:20px 0}
+.meter,.diagram{display:flex;background:var(--edge);height:15px;border-radius:5px;margin:10px 0;overflow:hidden}
+.meter{background:#47577a}
+.diagram i{background:repeating-linear-gradient(90deg,var(--blue) 0 11px,transparent 11px 13px)}
+td details{max-width:230px;min-width:82px;text-align:left}
+@media(max-width:760px){[data-panel]{order:-2}#matrix{gap:4px;font-size:11px}#matrix button,#matrix small{font-size:11px}}
 @keyframes float-byte{50%{transform:translateY(-7%)}}
 @keyframes signal{50%{opacity:.22}}
 @keyframes reveal{from{opacity:.55;transform:translateY(3px)}}

@@ -6,6 +6,8 @@ let cursor = -1, section = 'plan';
 const escapeText = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const modelName = scenario => scenario.Upload ? 'Imported model' : session.Models[scenario.Model].Name;
 const headings = {
+  explorer:['Model explorer','Select a model to inspect its attention and cache layout.'],
+  overview:['Overview','Find the workload boundary and inspect memory on each device.'],
   plan:['Memory planner','Size your model, cache and workload before deployment.'],
   compare:['Compare plans','Check changes against a reference and try other weight formats.'],
   devices:['Hardware','Check the current workload against each GPU budget.'],
@@ -29,6 +31,7 @@ function navigate(id) {
   $('library').hidden=!['saved','compare','history'].includes(id);
   if (!$('tables').hidden) $(id==='devices'?'hardware':'precision').click();
   drawLibrary();
+  showPanel();
   chart();
   if (!document.body.classList.contains('starting')) $('title').focus();
 }
@@ -44,6 +47,7 @@ function record() {
   $('undo').disabled=cursor<=0;
   $('redo').disabled=cursor>=timeline.length-1;
   drawLibrary();
+  showPanel();
 }
 
 function jump(index) {
