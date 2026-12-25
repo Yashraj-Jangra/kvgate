@@ -6,21 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-- Added the web Calibration panel with redacted JSON import, an interactive comparison chart, profile downloads and a held-out demo.
+## [0.6.0] - 2026-12-25
 
-- Added explicit `monitor --url` sampling with response limits, timeouts and no redirects. Offline commands never require the service.
+### Added
 
-- Added `calibrate` for measured versus predicted memory, explicit profile saving, frozen validation and optional local YAML predictions.
+- [Calibration and optional monitoring](docs/calibration.md) with redacted JSON recordings and single-target vLLM, SGLang and device metrics in Prometheus text format.
+- `kvgate monitor` for offline inspection and explicit, bounded live sampling with `--url`. Reports track memory, KV occupancy, queues, active requests, preemptions, time to first token and output rate across restarts.
+- `kvgate calibrate` for residuals, coverage, profile age and held-out comparisons. Save a scoped profile explicitly or supply a local YAML prediction.
+- A web Calibration panel with an interactive chart, keyboard controls, profile import and download, and a synthetic training and validation example.
 
-- Added offline `monitor` for JSON recordings and Prometheus text files, with optional exclusive JSON export.
+### Compatibility
 
-- Added scoped calibration profiles, coverage, residuals, age warnings and independent workload evaluation.
-
-- Added single-target Prometheus snapshot import for vLLM, SGLang and device memory with label removal and explicit units.
-
-- Added a bounded recording format with timestamps, nullable measurements and counter reset boundaries.
-
-- Started the v0.6 calibration and monitoring cycle.
+- Calibration is advisory. Existing offline commands, memory calculations and gate exit codes are unchanged. The web planner accepts redacted data files and cannot fetch a monitoring URL.
 
 ## [0.5.0] - 2026-12-25
 
