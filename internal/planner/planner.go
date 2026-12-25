@@ -170,6 +170,7 @@ type Option struct {
 	Peak, Capacity float64
 	Max            int
 	Passed         bool
+	Reason         string `json:",omitempty"`
 }
 
 type Analysis struct {
@@ -177,6 +178,7 @@ type Analysis struct {
 	GPUs, Precisions []Option
 	Diff             *budget.DiffResult `json:",omitempty"`
 	Fit              int
+	QueryHeads       int
 }
 
 func (s *Session) Analyze(in Scenario, base *Scenario) (*Analysis, error) {
@@ -184,7 +186,7 @@ func (s *Session) Analyze(in Scenario, base *Scenario) (*Analysis, error) {
 	if err != nil {
 		return nil, err
 	}
-	a := &Analysis{Result: r}
+	a := &Analysis{Result: r, QueryHeads: s.Models[in.Model].spec.NumAttentionHeads}
 	var b *budget.Result
 	delta := in.Config.MaxVRAMDeltaPct
 	if base != nil {
@@ -237,7 +239,22 @@ func (s *Session) Analyze(in Scenario, base *Scenario) (*Analysis, error) {
 			return Option{}, err
 		}
 		ok, err := passes(v)
-		return Option{Name: name, Peak: v.PeakVRAMGiB, Capacity: v.TotalVRAMGiB, Max: v.MaxSafeConcurr, Passed: ok}, err
+		row := Option{Name: name, Peak: v.PeakVRAMGiB, Capacity: v.TotalVRAMGiB, Max: v.MaxSafeConcurr, Passed: ok}
+		if err == nil && !ok {
+			findings := v.Findings
+			if b != nil {
+				d, e := budget.Diff(b, v, delta)
+				if e != nil {
+					return Option{}, e
+				}
+				findings = d.Findings
+			}
+			for _, f := range findings {
+				row.Reason += f.Message + " "
+			}
+			row.Reason = strings.TrimSpace(row.Reason)
+		}
+		return row, err
 	}
 	for _, p := range budget.ListPresets() {
 		next := in
