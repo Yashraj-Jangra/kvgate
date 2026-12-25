@@ -20,10 +20,11 @@ import (
 var assets embed.FS
 
 type request struct {
-	Rank      string
-	AllowInt8 bool
-	Scenario  Scenario
-	Base      *Scenario
+	Experiment Experiment
+	Rank       string
+	AllowInt8  bool
+	Scenario   Scenario
+	Base       *Scenario
 }
 
 func (s *Session) Handler(public *url.URL) http.Handler {
@@ -42,6 +43,9 @@ func (s *Session) Handler(public *url.URL) http.Handler {
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 128<<10))
 		dec.DisallowUnknownFields()
 		var req request
+		if r.URL.Path == "/api/simulate" {
+			req.Experiment = DefaultExperiment()
+		}
 		if err := dec.Decode(&req); err != nil || dec.Decode(new(any)) != io.EOF {
 			http.Error(w, "Check the number fields and try again.", 400)
 			return
@@ -49,6 +53,16 @@ func (s *Session) Handler(public *url.URL) http.Handler {
 		local, err := s.withModels(&req)
 		if err != nil {
 			http.Error(w, err.Error(), 400)
+			return
+		}
+		if r.URL.Path == "/api/simulate" {
+			report, err := local.Simulate(req.Scenario, req.Experiment)
+			if err != nil {
+				http.Error(w, err.Error(), 400)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(report)
 			return
 		}
 		if r.URL.Path == "/api/optimize" {
@@ -91,6 +105,7 @@ func (s *Session) Handler(public *url.URL) http.Handler {
 		json.NewEncoder(w).Encode(a)
 	}
 	mux.HandleFunc("POST /api/analyze", post)
+	mux.HandleFunc("POST /api/simulate", post)
 	mux.HandleFunc("POST /api/export", post)
 	mux.HandleFunc("POST /api/csv", post)
 	mux.HandleFunc("POST /api/grid", post)
