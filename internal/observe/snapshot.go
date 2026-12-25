@@ -29,6 +29,8 @@ func Snapshot(r io.Reader, fallback time.Time) (Sample, error) {
 		var field **float64
 		factor := 1.0
 		switch name {
+		case "process_start_time_seconds":
+			field = &s.Started
 		case "vllm:kv_cache_usage_perc", "vllm:gpu_cache_usage_perc", "sglang:token_usage":
 			field = &s.Cache
 			factor = 100

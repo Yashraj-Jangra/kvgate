@@ -21,6 +21,7 @@ type Scope struct {
 }
 
 type Sample struct {
+	Started     *float64  `json:"started_unix_seconds,omitempty"`
 	At          time.Time `json:"at"`
 	Reset       bool      `json:"reset,omitempty"`
 	Memory      *float64  `json:"memory_gib,omitempty"`
@@ -106,6 +107,9 @@ func (r Recording) Validate() error {
 				return fmt.Errorf("expected integer count at sample %d", i+1)
 			}
 		}
+		if s.Started != nil && !(*s.Started >= 0 && *s.Started <= 1e12) {
+			return fmt.Errorf("invalid process start at sample %d", i+1)
+		}
 		if !present || s.Cache != nil && *s.Cache > 100 || (s.Count == nil) != (s.Sum == nil) || s.Predicted != nil && !(*s.Predicted > 0 && *s.Predicted <= 1e12) {
 			return fmt.Errorf("check measurements, cache percent, predicted GiB and paired TTFT counters at sample %d", i+1)
 		}
@@ -127,7 +131,8 @@ func (r Recording) Intervals() []Interval {
 			continue
 		}
 		prev := r.Samples[i-1]
-		row.Reset = row.Reset || decreased(prev.Tokens, s.Tokens) || decreased(prev.Preemptions, s.Preemptions) || decreased(prev.Sum, s.Sum) || decreased(prev.Count, s.Count)
+		restarted := prev.Started != nil && s.Started != nil && *prev.Started != *s.Started
+		row.Reset = row.Reset || restarted || decreased(prev.Tokens, s.Tokens) || decreased(prev.Preemptions, s.Preemptions) || decreased(prev.Sum, s.Sum) || decreased(prev.Count, s.Count)
 		if row.Reset {
 			continue
 		}
