@@ -12,15 +12,18 @@ function calScopeValid(s) {
   const names=['model','revision','engine','hardware','workload'];
   return s&&Object.keys(s).length===names.length&&names.every(k=>typeof s[k]==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.:+-]{0,95}$/.test(s[k]));
 }
+function validTime(s) {
+  return typeof s==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|[+-]\d\d:\d\d)$/.test(s)&&Number.isFinite(Date.parse(s));
+}
 function calFileValid(data,profile) {
   if (!calScopeValid(data?.scope)) return false;
   if (profile) {
     const keys=['samples','paired','coverage_pct','mean_residual_gib','mae_gib','rmse_gib','max_absolute_gib'];
-    return data.schema===1&&Object.keys(data).length===4&&Number.isFinite(Date.parse(data.last_observation))&&
+    return data.schema===1&&Object.keys(data).length===4&&validTime(data.last_observation)&&
       data.training&&Object.keys(data.training).length===keys.length&&keys.every(k=>Number.isFinite(data.training[k]));
   }
   return Object.keys(data).length===2&&Array.isArray(data.samples)&&data.samples.length>0&&data.samples.length<=1024&&
-    data.samples.every(row=>row&&typeof row.at==='string'&&Number.isFinite(Date.parse(row.at))&&Object.entries(row).every(([k,v])=>
+    data.samples.every(row=>row&&validTime(row.at)&&Object.entries(row).every(([k,v])=>
       k==='at'||(k==='reset'?typeof v==='boolean':calKeys.includes(k)&&(v===null||Number.isFinite(v)))));
 }
 
@@ -41,10 +44,6 @@ window.setupCalibration=function(){
     recording=demoHoldout;
     refreshCalibration();
   };
-  $('testCal').onclick=()=>{
-    frozenProfile=comparison.profile;
-    $('calRecording').click();
-  };
   $('newFit').onclick=()=>{frozenProfile=null;refreshCalibration();};
   $('clearCal').onclick=()=>{
     recording=frozenProfile=comparison=null;
@@ -59,7 +58,7 @@ window.setupCalibration=function(){
     $('calMetrics').replaceChildren();
     refreshCalibration();
   };
-  for (const [button,file,profile] of [['chooseRecording','calRecording',false],['chooseProfile','calProfile',true]]) {
+  for (const [button,file,profile] of [['chooseRecording','calRecording',false],['chooseProfile','calProfile',true],['testCal','calHoldout',false]]) {
     $(button).onclick=()=>$(file).click();
     $(file).onchange=async()=>{
       const f=$(file).files[0];
@@ -70,7 +69,10 @@ window.setupCalibration=function(){
         const data=JSON.parse(await f.text());
         if (!calFileValid(data,profile)) throw Error();
         if (profile) frozenProfile=data;
-        else recording=data;
+        else {
+          if (file==='calHoldout') frozenProfile=comparison.profile;
+          recording=data;
+        }
         refreshCalibration();
       } catch {
         calStatus('Import failed. Check the redacted JSON format, required IDs and 1 MB size limit. No new data was sent.',true);
@@ -98,6 +100,7 @@ window.setupCalibration=function(){
 window.refreshCalibration=async function(){
   const id=++calRevision;
   $('calReport').hidden=true;
+  $('newFit').hidden=!frozenProfile;
   $('calSource').textContent=(recording?
     (recording===demoRecording||recording===demoHoldout?'Synthetic demo · ':'')+recording.scope.workload+' · '+recording.samples.length+' samples':
     'Import redacted JSON from kvgate monitor or try the synthetic demo.')+
@@ -125,7 +128,6 @@ function drawCalibration(intervals){
   $('calMode').textContent=r.mode==='training'?'Training fit':r.mode==='held-out workload'?'Held-out workload':'Same workload';
   $('calScope').textContent=[s.model,s.revision,s.engine,s.hardware,s.workload].join(' · ');
   $('demoTest').hidden=recording!==demoRecording||!!frozenProfile;
-  $('newFit').hidden=!frozenProfile;
   $('calStats').innerHTML=[['Offset · GiB',signed(p.training.mean_residual_gib)],['Paired samples',r.raw.paired+' / '+r.raw.samples],
     ['Raw MAE · GiB',fmt(r.raw.mae_gib)],['Adjusted MAE · GiB',fmt(r.adjusted.mae_gib)]]
     .map(([name,value])=>`<div><small>${name}</small><strong>${value}</strong></div>`).join('');

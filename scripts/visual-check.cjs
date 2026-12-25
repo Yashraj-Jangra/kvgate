@@ -96,6 +96,11 @@ async function verify(page) {
   const profile=JSON.parse(fs.readFileSync(profileFile,'utf8'));
   assert.equal(profile.training.mean_residual_gib,2);
   assert.equal(profile.training.coverage_pct,75);
+  const invalidTime=JSON.parse(fs.readFileSync('examples/holdout.json','utf8'));
+  invalidTime.samples[0].at='2026-12-01 (private)';
+  await el('calHoldout').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(invalidTime))});
+  await page.waitForFunction(()=>document.querySelector('#calMessage').textContent.includes('No new data'));
+  assert.equal(await el('newFit').isVisible(),false);
   await run('demoTest');
   await el('calReport').waitFor();
   assert.equal(await el('calMode').innerText(),'Held-out workload');

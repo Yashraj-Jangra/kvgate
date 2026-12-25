@@ -160,8 +160,10 @@
     <div class="tools">
      <button class="primary" id="chooseRecording" data-icon="upload">Recording</button>
      <button class="border" id="chooseProfile">Load profile</button>
+     <button id="newFit" hidden>Fit current recording</button>
      <button id="clearCal">Clear</button>
     </div>
+    <input hidden type="file" id="calHoldout" accept="application/json,.json">
     <input hidden type="file" id="calRecording" accept="application/json,.json">
     <input hidden type="file" id="calProfile" accept="application/json,.json">
     <p>Only use a trusted server. Numeric samples and redacted IDs are sent for comparison. This page keeps them in memory until cleared or reloaded.</p>
@@ -176,7 +178,7 @@
      <div id="calStats"></div>
      <p id="calAge"></p>
      <div id="calWarnings"></div>
-     <div class="tools"><button class="border" id="testCal">Test another workload</button><button id="demoTest" hidden>Test demo holdout</button><button id="newFit">Fit current recording</button></div>
+     <div class="tools"><button class="border" id="testCal">Test another workload</button><button id="demoTest" hidden>Test demo holdout</button></div>
     </article>
     <article class="card">
      <div class="head"><h2 data-icon="chart">Memory comparison</h2><small>GiB per paired sample</small></div>
