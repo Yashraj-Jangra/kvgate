@@ -11,6 +11,7 @@
 <script src="/transfer.js" defer></script>
 <script src="/insights.js" defer></script>
 <script src="/commands.js" defer></script>
+<script src="/costs.js" defer></script>
 <script src="/simulator.js" defer></script>
 <link rel="stylesheet" href="/simulator.css">
 <script src="/workspace.js" defer></script>
@@ -167,6 +168,17 @@
       <p>Disable preemption to reserve final cache space on admission. Fragmentation reduces usable cache after the model and overhead.</p>
      </details>
     </form>
+    <details id="priceSetup"><summary>Rental, electricity and cost limits</summary>
+     <form id="costForm" autocomplete="off">
+      <p>Enter costs per device. Budgets and measured output cover the whole deployment. Leave unknown values blank.</p>
+      <div id="moneyFields" class="simFields"></div>
+      <div class="simChecks"><label><input type="checkbox" name="only_bill_active"> Bill rental only during active hours</label></div>
+      <details><summary>Provider and exchange rate</summary>
+       <p>For a conversion, enter display units per input unit, a source and the date. No live prices are fetched.</p>
+       <div class="simFields" id="fxFields"></div>
+      </details>
+     </form>
+    </details>
     <p class="simHint">Uses the configured model, device, precision and context. Workload counts replace the static prompt, output reserve and concurrency.</p>
    </article>
    <div id="simMessage" role="status"></div>
@@ -185,6 +197,9 @@
       <div id="inspectStep" role="status"></div>
       <details><summary>All steps</summary><div id="simRows" class="table"></div></details>
      </div>
+    </article>
+    <article class="card"><div class="head"><h2 id="moneyTitle">Monthly costs</h2><button class="border" id="editCosts">Edit rates</button></div>
+     <p id="moneyBasis"></p><div id="rentalRows" class="table"></div><div id="costBands"></div>
     </article>
     <article class="card"><h2 data-icon="compare">Same workload, different settings</h2><p id="simWeights"></p><div id="simAlternatives" class="table"></div></article>
     <details class="card notes"><summary data-icon="info">Simulation assumptions</summary><ul id="simNotes"></ul></details>

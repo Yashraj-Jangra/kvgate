@@ -9,6 +9,12 @@
 #_simulator .simFields input{color:var(--fg)}
 .simChecks{display:flex;gap:4px 20px;margin-bottom:10px}
 .simChecks input{vertical-align:middle;accent-color:var(--blue)}
+#costBands{margin-top:16px}
+#costBands details{border-top:1px solid var(--line);padding:5px 0}
+#costBands p{margin-top:6px}
+#costBands dl div:nth-child(odd){background:var(--well)}
+#costBands dd{max-width:60%;overflow-wrap:anywhere}
+#priceSetup{border-top:1px solid var(--line);padding-top:7px}
 .simHint{font-size:12px}
 #simMessage{color:var(--sub);overflow-wrap:anywhere}
 #simMessage:empty{display:none}

@@ -14,6 +14,11 @@ function fieldsFor(id,defaults) {
     `<label>${simLabels[k]}<input name="${k}" type="number" step="${k==='fragment_pct'?'any':1}" min="0" value="${v}" required></label>`).join('');
 }
 function setupSimulation() {
+  setupCosts();
+  $('editCosts').onclick=()=>{
+    $('priceSetup').open=true;
+    $('costForm').elements.rental_per_hour.focus();
+  };
   fieldsFor('coreFields',{seed:42,count:60,spike:6,batch:16,steps:96});
   fieldsFor('lengthFields',{turns:2,prefix:128,prompt_min:256,prompt_max:2048,output_min:32,output_max:384});
   fieldsFor('cacheFields',{queue:64,decode:32,fragment_pct:0,retain:4});
@@ -75,6 +80,7 @@ function queueReplay() {
     input[generatorKeys.has(el.name)?'generator':'profile'][el.name]=el.type==='checkbox'?el.checked:Number(el.value);
   }
   if (traceData) input.trace=traceData;
+  try { pricingInput(input); } catch(e) { simError(e.message); return; }
   const current=()=>id===simID&&rev===pending&&section==='simulator';
   simTimer=setTimeout(async()=>{
     const delay=setTimeout(()=>{if(current()) $('simMessage').textContent='Replaying workload…';},180);
@@ -97,6 +103,7 @@ function simTable(head,rows) {
 }
 
 function drawReplay(run) {
+  drawCosts(run);
   const a=run.replay,points=a.timeline;
   $('simPeak').textContent=a.peak_gib.toFixed(3);
   $('simGate').className='badge'+(run.passed?'':' fail');
