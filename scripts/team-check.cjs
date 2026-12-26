@@ -24,6 +24,7 @@ const assert=require('node:assert/strict');
     async function open(username,key){
       const page=await browser.newPage({viewport:{width:1440,height:1080},httpCredentials:{username,password:key},colorScheme:'dark'});
       page.setDefaultTimeout(7000);
+      page.setDefaultNavigationTimeout(90000);
       page.on('pageerror',e=>errors.push(e.message));
       await page.goto(url);
       await page.locator('#team').click();

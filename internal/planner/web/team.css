@@ -7,7 +7,7 @@
 #teamIdentity,#teamHint,.teamItem small,#teamStatus{font-size:13px;line-height:1.6;color:var(--sub)}
 #teamIdentity{margin:0 0 15px}
 #teamHint{margin:14px 0 0}
-#teamName:placeholder-shown:not(:focus){border-color:var(--edge)}
+#teamName:placeholder-shown:not(:focus){border-color:var(--edge)!important}
 #teamSave label{margin:0}
 #teamStatus.problem,.removeTeam{color:var(--red)}
 .teamItem{align-items:center;justify-content:space-between;border-top:1px solid var(--edge);padding:16px 0}
