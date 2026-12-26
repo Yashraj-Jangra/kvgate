@@ -143,6 +143,13 @@ Keep Byte's white pixel guardian, cobalt blue and lime antenna. Use dark navy su
 
 ### v0.9 · Hardening and public beta
 
+**Delivery order**
+
+1. Bound local reads, test invalid and large inputs and verify terminal fallbacks across operating systems.
+2. Establish a synthetic, privacy-safe corpus. Measure startup, resident memory and parsing on Linux and compare candidate results with a recorded reference.
+3. Run a sandboxed demo, automated browser accessibility checks and contributor setup from a clean checkout. Review dependency updates and run the team race suite.
+4. Publish a commit-pinned candidate on main, invite feedback and record issues, upgrade checks, limitations and rollback steps before promotion. Keep the public release tag separate.
+
 - [ ] Maintain an anonymized benchmark corpus and publish reproducible prediction-error, startup, peak RAM and parsing benchmarks. Set regression thresholds from measured baselines.
 - [ ] Exercise large and hostile input fixtures, race checks, cross-platform terminal behavior, browser accessibility, dependency updates, sandboxed demos and contributor onboarding.
 - [ ] Run a documented release candidate cycle with user feedback, migration notes, known limitations and triaged blockers.
