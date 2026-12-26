@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {Client,APIError} from '@kvgate/client';
+const api = new Client(process.argv[2]);
+const plan = {model:'llama3-8b'};
+assert.equal((await api.health()).status,'ok');
+assert.equal((await api.models(0,1)).next_offset,1);
+assert.equal((await api.hardware(1)).offset,1);
+assert.equal((await api.check(plan)).peak_vram_gib,Number(process.argv[3]));
+assert.equal((await api.diff(plan,{...plan,gpu:'t4-16gb'})).passed,false);
+assert.equal((await api.optimize(plan)).best.passed,true);
+assert.equal((await api.simulate(plan)).replay.finished,60);
+await assert.rejects(api.check({model:'unknown'}),e=>e instanceof APIError && e.status===422 && e.code==='invalid_plan');
+console.log('TypeScript SDK passed');

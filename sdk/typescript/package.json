@@ -1,0 +1,17 @@
+{
+  "name": "@kvgate/client",
+  "version": "0.0.0",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "Apache-2.0",
+  "description": "Dependency-free TypeScript client for the kvgate v1 API"
+}
