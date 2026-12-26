@@ -6,17 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-- Added signed distribution bundles with native CLI archives, SDKs, checksums, SPDX inventories and package definitions for tagged releases.
+## [0.8.0] - 2026-12-26
 
-- Extended the composite Action with batch gating, SARIF upload, one updated PR status comment and optional Slack notifications.
+### Added
 
-- Added multi-target gates with required targets, stricter organization limits and historical peak comparisons.
+- OpenAPI 3.1 contract for the v1 budget API, typed JSON errors, pagination, request limits and installable Python and TypeScript clients.
+- Multi-target `kvgate gate` with required targets, organization limits, peak snapshots, historical drift and SARIF locations.
+- Composite Action with a reusable PR status comment, optional Slack notifications and code scanning uploads. Included GitLab and Jenkins examples.
+- Seven native CLI builds with licenses, SPDX inventories, checksums and GitHub build provenance. Tagged builds include Homebrew, Scoop and WinGet definitions.
 
-- Added installable Python and TypeScript SDKs tested against the running server.
+### Compatibility
 
-- Exposed versioned check, diff, optimize, simulate, models, hardware and health endpoints with typed JSON errors.
-
-- Started v0.8 integrations and distribution.
+- Existing CLI commands, exit codes, planner endpoints and team storage remain available. The new API accepts bundled model IDs and numeric settings. It never reads caller-selected server files.
+- The Action retains check and diff modes. Opt-in PR comments now link to the job summary and update a single bot-owned comment.
 
 ## [0.7.0] - 2026-12-26
 
