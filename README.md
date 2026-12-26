@@ -9,16 +9,20 @@ CPU-only, offline-first planner and CI gate for LLM VRAM and KV-cache budgets. E
 
 [Product and engineering plan](PLAN.md) · [Architecture and formulas](docs/architecture.md) · [Project brief](PROJECT_BRIEF.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
+## Install a native build
+
+[Download and verify the CLI](docs/distribution.md) for Linux, macOS or Windows. The guide covers signed checksums, dependencies, SDK files, package definitions and upgrading from v0.7.
+
 ## Run with Docker
 
-The Linux image includes the Byte web UI, terminal dashboard and CLI. Docker selects AMD64, ARM64 or ARMv7 automatically. After the [CI workflow](.github/workflows/ci.yml) publishes the package and grants pull access, run
+The Linux image includes the Byte web UI, terminal dashboard and CLI. Docker selects AMD64, ARM64 or ARMv7 automatically. Pull and run the public image
 
 ```sh
 docker pull ghcr.io/yashraj-jangra/kvgate:latest
 docker run -d --name kvgate --restart unless-stopped --read-only -p 127.0.0.1:8787:8787 ghcr.io/yashraj-jangra/kvgate:latest
 ```
 
-Open [the planner](http://127.0.0.1:8787/). From a checkout, `docker compose up -d` runs the same image with restricted privileges. Before the first publication, build locally with `docker build -t kvgate:local .` and use `kvgate:local` in place of the registry image.
+Open [the planner](http://127.0.0.1:8787/). From a checkout, `docker compose up -d` runs the same image with restricted privileges. To build locally, use `docker build -t kvgate:local .` and use `kvgate:local` in place of the registry image.
 
 See the [Docker hosting guide](docs/docker.md) for a domain with HTTPS, custom ports, mounted models, CLI and TUI usage, upgrades and first-time GHCR setup. The default planner is stateless and unauthenticated. Keep it on loopback or behind an authenticated proxy.
 
