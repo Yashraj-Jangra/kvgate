@@ -36,6 +36,7 @@ func (s *Session) Handler(public *url.URL) http.Handler {
 func (s *Session) HostedHandler(public *url.URL, wrap func(http.Handler) http.Handler, ready func() error) http.Handler {
 	var requests atomic.Uint64
 	mux := http.NewServeMux()
+	api := s.apiV1(ready)
 	mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
 		fmt.Fprintf(w, "# TYPE kvgate_requests_total counter\nkvgate_requests_total %d\n# TYPE kvgate_up gauge\nkvgate_up 1\n", requests.Load())
@@ -126,9 +127,15 @@ func (s *Session) HostedHandler(public *url.URL, wrap func(http.Handler) http.Ha
 	mux.HandleFunc("POST /api/csv", post)
 	mux.HandleFunc("POST /api/grid", post)
 	mux.HandleFunc("POST /api/optimize", post)
-	var handler http.Handler = mux
+	var handler http.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/api/v1/") {
+			api(w, r)
+			return
+		}
+		mux.ServeHTTP(w, r)
+	})
 	if wrap != nil {
-		handler = wrap(mux)
+		handler = wrap(handler)
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet && r.URL.Path == "/readyz" {
@@ -153,6 +160,10 @@ func (s *Session) HostedHandler(public *url.URL, wrap func(http.Handler) http.Ha
 		}
 		origin := r.Header.Get("Origin")
 		if !allowed || (origin != "" && origin != public.Scheme+"://"+host) || r.Header.Get("Sec-Fetch-Site") == "cross-site" {
+			if strings.HasPrefix(r.URL.Path, "/api/v1/") {
+				APIError(w, 403, "origin", "Unexpected host or origin.")
+				return
+			}
 			http.Error(w, "unexpected host or origin (check KVGATE_ORIGIN)", http.StatusForbidden)
 			return
 		}

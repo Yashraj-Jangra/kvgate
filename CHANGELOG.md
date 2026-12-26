@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Exposed versioned check, diff, optimize, simulate, models, hardware and health endpoints with typed JSON errors.
+
 - Started v0.8 integrations and distribution.
 
 ## [0.7.0] - 2026-12-26

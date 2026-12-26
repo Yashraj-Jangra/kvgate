@@ -46,6 +46,10 @@ func TestProtectedRoutes(t *testing.T) {
 	}
 	request("/healthz", "", "", 200)
 	request("/readyz", "", "", 200)
+	if !strings.Contains(request("/api/v1/health", "", "", 401), "authentication") {
+		t.Fatal("expected typed auth error")
+	}
+	request("/api/v1/models", guest, "", 200)
 	request("/metrics", guest, "", 403)
 	request("/metrics", admin, "", 200)
 	request("/api/team", admin, "no header", 403)

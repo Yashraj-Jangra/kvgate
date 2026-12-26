@@ -28,6 +28,10 @@ func (s *Store) Handler(public *url.URL, session *planner.Session, a Access) htt
 			m, ok := a.auth(r)
 			if !ok {
 				w.Header().Set("WWW-Authenticate", `Basic realm="kvgate"`)
+				if strings.HasPrefix(r.URL.Path, "/api/v1/") {
+					planner.APIError(w, 401, "authentication", "Authentication required.")
+					return
+				}
 				http.Error(w, "authentication required", 401)
 				return
 			}
