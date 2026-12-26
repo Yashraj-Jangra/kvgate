@@ -122,6 +122,13 @@ Keep Byte's white pixel guardian, cobalt blue and lime antenna. Use dark navy su
 
 ### v0.8 · Integrations and distribution
 
+**Delivery order**
+
+1. Publish a bounded, versioned OpenAPI contract for the built-in planner. Check CLI parity, pagination, error responses and team authentication before packaging Python and TypeScript clients.
+2. Add repeatable multi-target gates, centrally supplied policy limits, baseline drift and SARIF. Run the composite Action in a clean consumer checkout. Test comment updates and optional delivery with synthetic events and no external messages.
+3. Build reproducible native archives, dependency inventories and SDK packages. Attest checksums with GitHub Actions, verify signatures and test public pull and recovery. Generate package manager manifests using release URLs and artifact digests.
+4. Run cross-platform tests, document upgrade and verification steps and verify the published commit from a clean environment.
+
 - [ ] Design an OpenAPI contract for `/api/v1` check, diff, optimize, simulate, models, hardware and health. Add bounded requests, typed errors, pagination, version policy and contract tests before publishing Python and TypeScript SDKs.
 - [ ] Test the composite Action in a consumer repository. Add one updated PR comment, multi-target gates, historical drift, SARIF integration, organization policies, GitLab CI, Jenkins and optional Slack notifications.
 - [ ] Publish native archives with licenses, checksums, SBOMs and signed provenance. Verify public container pulls in a clean client. Prepare Homebrew, Scoop and Winget packages after stable artifact URLs exist.
