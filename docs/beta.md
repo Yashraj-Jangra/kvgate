@@ -4,9 +4,15 @@
 
 The beta focuses on web and terminal usability, following maintainer feedback. Use the built-in workload. Keep private prompts, credentials and local project data out of issue reports. The [beta form](https://github.com/Yashraj-Jangra/kvgate/issues/new?template=beta.yml) asks for the version, reproduction steps and user impact.
 
+### Review outcome
+
+[Candidate 1](https://github.com/Yashraj-Jangra/kvgate/actions/runs/51978728607) passed cross-platform tests, the team race suite, a separate consumer checkout, sandboxed containers, accessibility checks and signed distribution. The Linux CI runner measured 2.38 ms median startup, 7,212 KiB peak resident memory, 1.24 ms per parse and 0.6933 GiB synthetic mean absolute error. Compare these with the [local baseline](../benchmarks/README.md).
+
+The maintainer prioritized web and terminal usability. A clean Windows clone passed the offline build and checks with a populated Go cache. Browser checks exercised both themes, mobile navigation, keyboard focus, reduced motion, error states and team workflows. The Linux pseudo-terminal rehearsal passed resizing from 80 × 24 to 32 × 10 and 19 × 5, editing, cancellation, exit and terminal restoration. Plain output also passed in `NO_COLOR` and dumb terminals. The issue tracker had no open reports at review time. No unresolved promotion blockers were identified. Broader independent user testing remains open.
+
 ### Rehearsal
 
-1. Use the candidate commit to select `ghcr.io/yashraj-jangra/kvgate:sha-<full-commit>`. Follow the [download checks](distribution.md) for the matching signed CLI bundle. Check `kvgate version` before comparing reports.
+1. Use the candidate commit to select `ghcr.io/yashraj-jangra/kvgate:sha-5f298d15eaebde3d0a6dfb50349432c498d48b57`. Follow the [download checks](distribution.md) for the matching signed CLI bundle. Check `kvgate version` before comparing reports.
 2. From a clean checkout run the [contributor quick start](../CONTRIBUTING.md). Both the v0.8.0 and candidate CLI should pass `examples/kvgate.yaml` at about 33.46 GiB. One GiB equals 1024^3 bytes. The example uses estimated model parameters, a heuristic prompt and 2.5 GiB of fixed overhead.
 3. In the [web planner](interface.md), use Enter, arrow keys and Escape in the mobile drawer. Check focus when moving to Compare, and try both themes and reduced motion. Run the browser tests with the built-in session only.
 4. In the terminal try `pin`, `requests 80`, `restore` and `q`. Check that the failure and recovery remain visible without color. Test a narrow edit with `:` in fullscreen. Run the isolated Docker exercise and review the [CPU report](../benchmarks/README.md).

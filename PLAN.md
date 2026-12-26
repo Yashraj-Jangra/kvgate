@@ -150,9 +150,11 @@ Keep Byte's white pixel guardian, cobalt blue and lime antenna. Use dark navy su
 3. Run a sandboxed demo, automated browser accessibility checks and contributor setup from a clean checkout. Review dependency updates and run the team race suite.
 4. Publish a commit-pinned candidate on main, invite feedback and record issues, upgrade checks, limitations and rollback steps before promotion. Keep the public release tag separate.
 
-- [ ] Maintain an anonymized benchmark corpus and publish reproducible prediction-error, startup, peak RAM and parsing benchmarks. Set regression thresholds from measured baselines.
-- [ ] Exercise large and hostile input fixtures, race checks, cross-platform terminal behavior, browser accessibility, dependency updates, sandboxed demos and contributor onboarding.
-- [ ] Run a documented release candidate cycle with user feedback, migration notes, known limitations and triaged blockers.
+- [x] Maintain an anonymized benchmark corpus and publish reproducible prediction-error, startup, peak RAM and parsing benchmarks. Set regression thresholds from measured baselines.
+- [x] Exercise large and hostile input fixtures, race checks, cross-platform terminal behavior, browser accessibility, dependency updates, sandboxed demos and contributor onboarding.
+- [x] Run a documented release candidate cycle with user feedback, migration notes, known limitations and triaged blockers.
+
+**v0.9 verification** — [Candidate review and migration](docs/beta.md) · [CPU measurements](benchmarks/README.md) · [Terminal and web checks](docs/interface.md) · [Candidate CI](https://github.com/Yashraj-Jangra/kvgate/actions/runs/51978728607). The corpus contains only synthetic examples. The review incorporates maintainer usability feedback. Real device calibration and independent accessibility testing remain open.
 
 ### v1.0 · Stable release
 
