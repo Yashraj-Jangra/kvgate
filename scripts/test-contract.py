@@ -66,6 +66,7 @@ def check_server(url, binary):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("binary", type=Path)
+    parser.add_argument("--sdks", type=Path)
     args = parser.parse_args()
     binary = str(args.binary.resolve())
     env = {k: v for k, v in os.environ.items() if not k.startswith("KVGATE_")}
@@ -74,5 +75,8 @@ if __name__ == "__main__":
             url = server.stdout.readline().split()[2]
             peak = check_server(url, binary)
             print(f"Contract and CLI parity passed at {peak} GiB")
+            if args.sdks:
+                subprocess.run([sys.executable, args.sdks / "test-python.py", url, str(peak)], check=True)
+                subprocess.run(["node", args.sdks / "test-typescript.mjs", url, str(peak)], check=True)
         finally:
             server.terminate()
