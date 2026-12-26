@@ -1,0 +1,33 @@
+name: Public beta feedback
+description: Report usability or compatibility issues with a synthetic example.
+title: "[Beta] "
+body:
+  - type: markdown
+    attributes:
+      value: Please use sample data only. Remove credentials and private prompts. Report security issues through SECURITY.md.
+  - type: input
+    id: build
+    attributes:
+      label: Version or image digest
+      description: Run kvgate version and include the commit if known.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS, CPU, browser or terminal and screen size
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps using the bundled demo or examples
+      description: Include keys, focus changes and any relevant accessibility preferences.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected result, actual result and impact
+    validations:
+      required: true
