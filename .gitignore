@@ -24,3 +24,4 @@ Thumbs.db
 *.sqlite*
 /team-data/
 /team-access.json
+/deploy/access/

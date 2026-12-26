@@ -1,0 +1,7 @@
+image: ghcr.io/yashraj-jangra/kvgate:latest
+origin: http://127.0.0.1:8787
+team:
+  enabled: false
+  # Supply names of existing resources, never credentials.
+  secret: ""
+  claim: ""

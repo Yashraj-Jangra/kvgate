@@ -1,0 +1,79 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  ports:
+    - name: http
+      port: 8787
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: planner
+          image: {{ .Values.image | quote }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: 8787
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          env:
+            - name: KVGATE_ORIGIN
+              value: {{ .Values.origin | quote }}
+          {{- if .Values.team.enabled }}
+            - name: KVGATE_DB
+              value: /data/projects.db
+            - name: KVGATE_TEAM_FILE
+              value: /run/team/access.json
+          volumeMounts:
+            - name: projects
+              mountPath: /data
+            - name: access
+              mountPath: /run/team
+              readOnly: true
+      volumes:
+        - name: projects
+          persistentVolumeClaim:
+            claimName: {{ required "provide team.claim" .Values.team.claim | quote }}
+        - name: access
+          secret:
+            secretName: {{ required "provide team.secret" .Values.team.secret | quote }}
+            defaultMode: 0440
+          {{- end }}

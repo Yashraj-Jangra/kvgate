@@ -1,0 +1,24 @@
+services:
+  kvgate:
+    image: ${KVGATE_IMAGE:-ghcr.io/yashraj-jangra/kvgate:latest}
+    restart: unless-stopped
+    environment:
+      KVGATE_ORIGIN: ${KVGATE_ORIGIN:-http://127.0.0.1:${KVGATE_PORT:-8787}}
+      KVGATE_DB: /data/projects.db
+      KVGATE_TEAM_FILE: /run/team/access.json
+    volumes:
+      - projects:/data
+      - type: bind
+        source: ${KVGATE_ACCESS_DIR:-./access}
+        target: /run/team
+        read_only: true
+        bind:
+          create_host_path: false
+    ports:
+      - "127.0.0.1:${KVGATE_PORT:-8787}:8787"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  projects: {}

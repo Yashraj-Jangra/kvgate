@@ -108,6 +108,9 @@ jobs:
       - name: Validate Compose and test each Linux image
         run: |
           docker compose config -q
+          docker compose -f deploy/team.compose.yaml config -q
+          docker run --rm --network none -v "$PWD:/src:ro" -w /src --entrypoint /bin/bash \
+            alpine/helm:3.19.0@sha256:aef9b56f64e866207d9591d0abd8f6d767b36aadd12edf68f8a719716d9d29c9 .github/scripts/test-chart.sh
           for platform in linux/amd64 linux/arm64 linux/arm/v7; do
             docker buildx build --platform "$platform" --load -t kvgate:ci .
             bash .github/scripts/test-image.sh kvgate:ci "$platform"
