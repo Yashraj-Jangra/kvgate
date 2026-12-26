@@ -6,17 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-- Added a Projects workspace for sharing plans, advisory calibration profiles and reusable budget policies with revision history.
+## [0.7.0] - 2026-12-26
 
-- Added `team init`, `key`, `backup`, `restore`, `rollback` and `migrate` to team-enabled builds.
+### Added
 
-- Added authenticated team endpoints, administrator-only metrics in team mode, and a database readiness probe.
+- [Team projects](docs/teams.md) with explicit saves, revision history and sharing for built-in plans, calibration profiles and reusable budget policies.
+- Administrator, editor and read-only guest roles, project-scoped API keys and authentication through a trusted SSO proxy. An audit log records project changes.
+- Optional SQLite storage with retention, verified backups, restore to a new file and reversible schema migrations. Use `kvgate team --help` in the official image or a build with `-tags teams`.
+- [Hosting recipes](docs/hosting.md) for Compose, Helm, Portainer and Unraid. Added readiness, Prometheus metrics and multi-architecture recovery tests.
 
-- Added project grants, scoped keys, trusted proxy identities, version history and an audit trail for writes.
+### Compatibility
 
-- Added opt-in SQLite storage with transactional schema upgrades and downgrade support.
-
-- Started v0.7 self-hosting and teams. Existing sessions remain stateless by default.
+- Existing servers remain stateless and unauthenticated by default. Set both `KVGATE_DB` and `KVGATE_TEAM_FILE` to enable team mode. Team mode uses the built-in catalog. No automatic migration of local browser plans occurs.
+- The default CLI excludes SQLite. Core offline checks, budget formulas and gate exit codes are unchanged.
 
 ## [0.6.0] - 2026-12-25
 
