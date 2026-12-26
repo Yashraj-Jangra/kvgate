@@ -11,7 +11,9 @@ ARG TARGETVARIANT
 RUN --mount=type=cache,target=/root/.cache/go-build \
     if [ "$TARGETARCH" = arm ]; then export GOARM="${TARGETVARIANT#v}"; fi && \
     CGO_ENABLED=0 GOOS="$TARGETOS" GOARCH="$TARGETARCH" \
-    go build -mod=readonly -trimpath -buildvcs=false -ldflags="-s -w" -o /out/kvgate ./cmd/kvgate
+    go build -tags teams -mod=readonly -trimpath -buildvcs=false -ldflags="-s -w" -o /out/kvgate ./cmd/kvgate
+
+RUN mkdir -p /empty-data
 
 FROM scratch
 LABEL org.opencontainers.image.title="kvgate" \
@@ -19,6 +21,7 @@ LABEL org.opencontainers.image.title="kvgate" \
       org.opencontainers.image.licenses="Apache-2.0"
 COPY --from=build /out/kvgate /kvgate
 COPY LICENSE /LICENSE
+COPY --from=build --chown=65532:65532 /empty-data/ /data/
 WORKDIR /work
 USER 65532:65532
 EXPOSE 8787
