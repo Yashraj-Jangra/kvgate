@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Started v0.7 self-hosting and teams. Existing sessions remain stateless by default.
+
 ## [0.6.0] - 2026-12-25
 
 ### Added

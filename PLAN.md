@@ -104,6 +104,14 @@ Keep Byte's white pixel guardian, cobalt blue and lime antenna. Use dark navy su
 
 ### v0.7 · Self-hosting and teams
 
+**Delivery order**
+
+1. Keep the default server stateless. Add an optional Go build tag for SQLite and include it in multi-platform images. Exercise upgrades, safe backups, clean restore and schema rollback with real files.
+2. Load operator-managed credentials and project grants. Gate the full planner behind authentication in team mode. Verify guest restrictions, scoped keys, proxy SSO, project isolation and invalid configurations.
+3. Add explicit saves for built-in plans, calibration profiles and reusable threshold policies, with version history, deletion, audit events and bounded retention. Expose them in the planner.
+4. Add readiness, aggregate metrics, persistent deployment examples and operational guides. Exercise read-only filesystems, restart, recovery and rollback on AMD64, ARM64 and ARMv7.
+5. Verify native and browser workflows, update documentation, publish main and check the public image revision.
+
 - [ ] Keep stateless mode as the default. Add optional SQLite projects, profiles, history, backup/restore, tested migrations and rollback.
 - [ ] Add authenticated team mode, read-only guests, scoped API keys, admin controls, SSO integration, audit events, retention and shared policy bundles.
 - [ ] Add readiness, Prometheus metrics, deployment environment reference, proxy examples, Helm, Portainer and Unraid guides. Test read-only containers, persistent volumes and recovery on supported architectures.
