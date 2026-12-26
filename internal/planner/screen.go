@@ -204,7 +204,7 @@ func (u *screen) frame(width, height int, color bool) string {
 		gate, tone = "FAIL", "1;91"
 	}
 	if width < 32 || height < 10 {
-		return clip(fmt.Sprintf("%s %.2f GiB | resize or q", gate, r.PeakVRAMGiB), w)
+		return clip(fmt.Sprintf("%s q:quit %.2f GiB | resize", gate, r.PeakVRAMGiB), w)
 	}
 	wide := height >= 24 && w >= 76
 	if wide {
@@ -314,12 +314,23 @@ func (u *screen) frame(width, height int, color bool) string {
 		lines = append(lines, "")
 	}
 	if u.mode != "" {
-		line("1;96", "%s %s_", u.mode, u.query)
+		query := u.query
+		if room := w - len(u.mode) - 2; len(query) > room {
+			query = "<" + query[len(query)-room+1:]
+		}
+		line("1;96", "%s %s_", u.mode, query)
 	} else if u.notice != "" {
 		line("93", "%s", u.notice)
 	} else {
 		line("90", "%s", strings.Repeat("-", w))
 	}
-	line("1;97", "? Help  q Quit  / Find  e ZIP  p Pin  f Fit  +/- Requests  : Edit")
+	switch {
+	case u.mode != "":
+		line("1;97", "Enter Apply   Esc Cancel")
+	case w < 65:
+		line("1;97", "? Help  q Quit  / Find  : Edit")
+	default:
+		line("1;97", "? Help  q Quit  / Find  e ZIP  p Pin  f Fit  +/- Requests  : Edit")
+	}
 	return strings.Join(lines, "\r\n")
 }

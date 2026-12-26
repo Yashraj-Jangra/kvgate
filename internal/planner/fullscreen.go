@@ -17,7 +17,7 @@ import (
 func (s *Session) Fullscreen(input io.Reader, output io.Writer, color bool) (bool, error) {
 	in, ok := input.(*os.File)
 	out, okOut := output.(*os.File)
-	if !ok || !okOut || os.Getenv("TERM") == "dumb" || !term.IsTerminal(int(in.Fd())) || !term.IsTerminal(int(out.Fd())) {
+	if !ok || !okOut || os.Getenv("NO_COLOR") != "" || os.Getenv("TERM") == "dumb" || !term.IsTerminal(int(in.Fd())) || !term.IsTerminal(int(out.Fd())) {
 		return s.Terminal(input, output, false)
 	}
 	u, err := newScreen(s)

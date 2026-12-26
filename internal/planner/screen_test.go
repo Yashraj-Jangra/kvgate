@@ -53,6 +53,17 @@ func TestScreenKeysAndSize(t *testing.T) {
 	if !strings.Contains(u.frame(80, 24, true), "\x1b[") {
 		t.Fatal("no color")
 	}
+	u.key("1")
+	if !strings.Contains(u.frame(19, 5, false), "q:quit") {
+		t.Fatal("hidden quit hint")
+	}
+	u.key(":")
+	u.query = strings.Repeat("a", 48) + "end"
+	small := u.frame(32, 10, false)
+	if !strings.Contains(small, "end_") || !strings.Contains(small, "Esc Cancel") {
+		t.Fatal(small)
+	}
+	u.key("esc")
 	if !u.key("q") {
 		t.Fatal("quit")
 	}
