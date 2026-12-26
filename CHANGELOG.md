@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Added multi-target gates with required targets, stricter organization limits and historical peak comparisons.
+
 - Added installable Python and TypeScript SDKs tested against the running server.
 
 - Exposed versioned check, diff, optimize, simulate, models, hardware and health endpoints with typed JSON errors.

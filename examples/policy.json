@@ -1,0 +1,5 @@
+{
+  "required_targets": ["chat", "serving"],
+  "max_vram_pct": 85,
+  "min_concurrency": 4
+}

@@ -1,0 +1,6 @@
+{
+  "targets": [
+    {"name": "chat", "config": "kvgate.yaml"},
+    {"name": "serving", "config": "serve.yaml"}
+  ]
+}
