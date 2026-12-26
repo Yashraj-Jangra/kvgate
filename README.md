@@ -207,6 +207,7 @@ Violations:
 
 ## Subcommands & flags
 
+- `kvgate gate --targets FILE [--policy FILE] [--baseline FILE] [--snapshot FILE] [--format table|json|markdown|sarif]` checks up to 32 named budgets.
 - `kvgate list [--format table|json]` — lists device IDs and example models.
 - `kvgate monitor [--input JSON | --snapshot FILE | --url URL] [--output PATH]` inspects measurements and optionally saves a recording.
 - `kvgate calibrate --input JSON [--config YAML] [--profile JSON | --save PATH] [--holdout JSON]` compares memory estimates with measurements.
@@ -278,6 +279,8 @@ kvgate inspect --format json examples/model.safetensors.index.json
 The synthetic example declares 1.500 GiB across three tensors in two shards. Replace it with a local [Hugging Face checkpoint index](https://huggingface.co/docs/transformers/main/en/big_models). By default the command reads only the index (up to 16 MiB) and never opens or downloads the shards. It reports the declared byte count in `metadata.total_size` and counts names in `weight_map`. Run `kvgate inspect --verify path/to/model.safetensors.index.json` when the actual shards are present. Inspect a standalone file with `kvgate inspect model.gguf` or `kvgate inspect model.safetensors`. These measure payload size independently of runtime memory. Use `check` for a budget verdict. Inspection exits 0 on success and 2 on invalid input.
 
 ## GitHub Action
+
+See [CI integrations](docs/integrations.md) for multi-target checks, historical comparisons, organization limits, PR comments, SARIF upload, Slack, GitLab and Jenkins.
 
 ```yaml
 - uses: Yashraj-Jangra/kvgate@main
