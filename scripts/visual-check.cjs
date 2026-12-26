@@ -211,7 +211,9 @@ async function verify(page) {
   }
   // 1440 physical pixels at 200% browser zoom expose 720 CSS pixels.
   const zoomed=await page.context().browser().newPage({viewport:{width:720,height:490},deviceScaleFactor:2});
-  await zoomed.goto(url);
+  // A cold second browser context can take longer on a busy host.
+  await zoomed.goto(url,{timeout:90000});
+  await zoomed.waitForFunction(()=>document.querySelector('#total').textContent==='33.46');
   await zoomed.locator('#verdict').waitFor();
   assert.equal(await zoomed.evaluate(()=>document.documentElement.scrollWidth),720);
   await zoomed.close();
