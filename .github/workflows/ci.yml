@@ -137,6 +137,7 @@ jobs:
           for platform in linux/amd64 linux/arm64 linux/arm/v7; do
             docker buildx build --platform "$platform" --load -t kvgate:ci .
             bash .github/scripts/test-image.sh kvgate:ci "$platform"
+            if [[ "$platform" == linux/amd64 ]]; then bash scripts/demo.sh kvgate:ci; fi
             bash .github/scripts/test-team.sh kvgate:ci "$platform"
           done
 

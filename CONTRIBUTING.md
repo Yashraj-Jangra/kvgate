@@ -4,6 +4,14 @@ Thanks for taking a look at `kvgate`. Early contributions, real Hugging Face `co
 
 Read the [community guidelines](CODE_OF_CONDUCT.md) and [active plan](PLAN.md). Pick one open item and describe a small reproducible change. Good first contributions include a focused fixture, clearer error guidance or a keyboard accessibility fix. Report security concerns [privately](SECURITY.md).
 
+## Try a clean checkout
+
+Use a fresh clone and the repository root. Follow the development setup below to cache dependencies first. Run `go run ./cmd/kvgate check --config examples/kvgate.yaml` and look for a passing budget near 33.46 GiB. In `go run ./cmd/kvgate tui`, enter `pin`, `requests 80`, `restore` and `q` on separate lines. Expect a failure followed by a return to the original passing budget.
+
+For an isolated Docker rehearsal, pull `ghcr.io/yashraj-jangra/kvgate:latest` once and run `bash scripts/demo.sh`. You can pass a local image name or digest as the first argument. The script uses only built-in examples, no mounts or published ports, a read-only filesystem, a non-root user and no external network. It runs the terminal exercise and checks web readiness inside the container before stopping. See [Docker resource limits](https://docs.docker.com/engine/containers/resource_constraints/) for host requirements.
+
+Run [accessibility checks](docs/interface.md) after web changes and the [benchmark recipe](benchmarks/README.md) after core changes. Use the [beta feedback form](https://github.com/Yashraj-Jangra/kvgate/issues/new?template=beta.yml) for reproducible issues. Include your CLI version, platform and synthetic steps. Omit private prompts and keys.
+
 ## Development setup
 
 - Go `1.25+` with `gopkg.in/yaml.v3`, `golang.org/x/term` and `golang.org/x/sys`. Browser checks are optional and documented in [the interface notes](docs/interface.md).
