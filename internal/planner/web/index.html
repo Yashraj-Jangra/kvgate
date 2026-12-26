@@ -17,6 +17,8 @@
 <script src="/simulator.js" defer></script>
 <link rel="stylesheet" href="/simulator.css">
 <script src="/workspace.js" defer></script>
+<link rel="stylesheet" href="/team.css">
+<script src="/team.js" defer></script>
 <script src="/app.js" defer></script>
 <link rel="stylesheet" href="/workbench.css">
 </head>
@@ -36,6 +38,7 @@
   <button id="overview" data-icon="chart">Overview</button>
   <small>Library</small>
   <button id="saved" data-icon="save">Saved plans</button>
+  <button id="team" data-icon="users" hidden>Projects</button>
   <button id="history" data-icon="history">History</button>
   <button id="settings" data-icon="gear">Settings</button>
  </nav>
@@ -153,6 +156,29 @@
    </div>
    <div id="options"></div>
   </div>
+  <section id="_team" data-panel hidden>
+   <article class="card">
+    <div class="head"><h2 data-icon="users">Team workspace</h2><button class="border" id="teamRefresh">Refresh</button></div>
+    <p id="teamIdentity"></p>
+    <div class="teamRow">
+     <label>Project<select id="teamProject"></select></label>
+     <button class="border" id="teamCreate" hidden>New project</button>
+     <button id="teamDrop" class="removeTeam" hidden>Delete project</button>
+    </div>
+    <form class="teamRow" id="teamSave" hidden>
+     <label>Save current<select id="teamKind"><option value="plan">Plan</option><option value="profile">Calibration profile</option><option value="policy" id="policyOption">Budget policy</option></select></label>
+     <label>Item name<input id="teamName" placeholder="e.g. production" maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{0,63}" required></label>
+     <button class="primary" id="teamSubmit" data-icon="save">Save to project</button>
+    </form>
+    <p id="teamHint"></p>
+    <div role="status" id="teamStatus"></div>
+   </article>
+   <article class="card" id="teamShelf" hidden>
+    <div class="head"><h2 data-icon="folder" id="teamTitle">Shared items</h2><button class="border" id="teamBack" hidden>All items</button></div>
+    <div id="teamItems"></div>
+   </article>
+   <article class="card" id="teamLog" hidden><details><summary>Admin · Recent changes across projects</summary><div id="teamEvents" class="table"></div></details></article>
+  </section>
   <section id="_calibration" data-panel hidden>
    <article class="card">
     <div class="head"><h2 data-icon="sliders">Observation source</h2><button id="demoCalibration" class="border">Load demo</button></div>
@@ -257,7 +283,7 @@
    <hr><h3>Component preview</h3>
    <label>Example state<select id="pose"><option value="success">Success</option><option value="loading">Loading</option><option value="empty">Empty</option><option value="error">Error</option></select></label>
    <div class="example"><img id="sample" width="152" height="112" alt=""><p id="sampleText" role="status"></p></div>
-   <p>Only appearance is remembered. Import sends model JSON to the server running this page. Use a trusted server. Reload to clear plans and history.</p>
+   <p>Appearance is remembered. Import sends model JSON to the planner server. Reload clears tab history. Items explicitly saved to a team project persist.</p>
   </article>
   <article class="card" id="_optimize" data-panel hidden>
    <h2 data-icon="bolt">Deployment choices</h2>

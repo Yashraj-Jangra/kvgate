@@ -366,9 +366,11 @@ async function init() {
   setupTransfer();
   new ResizeObserver(() => chart()).observe($('graph'));
   analysis = initial;
+  const isTeam=response.headers.get('X-Kvgate-Team')==='1';
+  if (isTeam) window.setupTeam();
   setupWorkspace();
   document.body.classList.remove('starting');
-  $('sessionLabel').textContent = ['localhost','127.0.0.1','[::1]'].includes(location.hostname) ? 'Local session' : 'Planner online';
+  $('sessionLabel').textContent = isTeam?'Team session':['localhost','127.0.0.1','[::1]'].includes(location.hostname) ? 'Local session' : 'Planner online';
   render(initial);
   readShare();
 }

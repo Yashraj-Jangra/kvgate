@@ -21,6 +21,7 @@ const headings = {
 
 function navigate(id) {
   section = id;
+  if (id==='team') window.refreshTeam();
   if (!$('scrim').hidden) menu(false);
   for (const button of document.querySelectorAll('nav button')) {
     button.classList.toggle('active',button.id===id);

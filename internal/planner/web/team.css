@@ -1,0 +1,22 @@
+#_team{display:grid;gap:18px;min-width:0}
+#_team .card{min-width:0;overflow-wrap:anywhere}
+.teamRow,.teamItem{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.teamRow label{flex:1 1 150px;min-width:0}
+.teamRow button{min-height:40px}
+#teamSave{border-top:1px solid var(--edge);margin-top:18px;padding-top:16px}
+#teamIdentity,#teamHint,.teamItem small,#teamStatus{font-size:13px;line-height:1.6;color:var(--sub)}
+#teamIdentity{margin:0 0 15px}
+#teamHint{margin:14px 0 0}
+#teamName:placeholder-shown:not(:focus){border-color:var(--edge)}
+#teamSave label{margin:0}
+#teamStatus.problem,.removeTeam{color:var(--red)}
+.teamItem{align-items:center;justify-content:space-between;border-top:1px solid var(--edge);padding:16px 0}
+.teamItem>div:first-child{flex:1 1 240px;min-width:0}
+.teamItem strong{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:15px}
+.teamItem strong span{font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:4px 8px;background:var(--tint);color:var(--blue);border-radius:6px}
+.teamItem small{display:block;margin-top:7px}
+#teamItems{color:var(--sub);font-size:14px}
+#teamItems strong{color:var(--fg)}
+#teamEvents{max-height:360px;overflow:auto}
+#_team .tools{flex-wrap:wrap;display:flex;gap:4px}
+@media(max-width:520px){.teamRow label{flex-basis:100%}.teamRow{gap:6px}.teamItem button{padding:6px 9px}}

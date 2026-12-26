@@ -31,6 +31,8 @@ function calStatus(text,error=false) {
   $('calMessage').className=error?'problem':'';
   $('calMessage').textContent=text;
 }
+window.currentTeamProfile=()=>frozenProfile||(!$('calReport').hidden&&comparison?.profile);
+window.useTeamProfile=profile=>{frozenProfile=profile;};
 window.setupCalibration=function(){
   $('usePlan').onchange=refreshCalibration;
   $('demoCalibration').onclick=()=>{
