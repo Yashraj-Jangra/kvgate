@@ -27,6 +27,10 @@ Work in order within a dependency chain. Independent design and documentation wo
 
 ## Visual direction
 
+**Next design review** · [Responsive redesign plan](docs/ui-redesign.md) · [Local interactive concept](docs/planner-concept.html)
+
+- [ ] Redesign the web workspaces for phones, tablets and desktops. Preserve Byte, refresh both palettes and the SVG artwork, and check the terminal companion. Track the individual steps and acceptance tests in the redesign plan. The existing design checks below describe the previous release.
+
 Keep Byte's white pixel guardian, cobalt blue and lime antenna. Use dark navy surfaces, restrained borders, legible secondary text and tabular numerals. Reserve lime for the primary action or active location. Label pass, fail and unknown with words and distinct icons. A busy dashboard should still make the decision, peak GiB and limiting factor obvious.
 
 | Surface | Artwork and interaction | Acceptance check |
