@@ -12,6 +12,8 @@ NODE_PATH="$PWD/dist/a11y/node_modules" node scripts/accessibility.cjs ./kvgate
 
 ## Compact navigation
 
+On Linux run `python3 scripts/test-terminal.py ./kvgate` against a built executable. The test uses a private pseudo-terminal and checks live resizing, long edits, cancellation, plain modes and restored settings on exit.
+
 Open the mobile menu with Enter. Up and Down move between visible destinations, Home and End jump to the edges, and Tab stays in the open drawer. Escape returns focus to the menu button. Selecting a workspace moves focus to its heading.
 
 In a narrow full-screen terminal, press `?` for help, `:` to edit and Escape to cancel. Long commands scroll to keep the cursor in view. Set `NO_COLOR=1` or `TERM=dumb` for plain text and line commands.
