@@ -117,8 +117,60 @@ jobs:
             bash .github/scripts/test-team.sh kvgate:ci "$platform"
           done
 
+  consumer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: tool
+          persist-credentials: false
+      - name: Initialize an independent consumer repository
+        run: |
+          git init -q -b main
+          cp -r tool/{examples,testdata} .
+          git add examples testdata
+          git -c user.name=consumer -c user.email=test@example.invalid commit -qm fixture
+          node tool/scripts/test-notify.mjs
+      - name: Exercise the checked-out Action from the consumer workspace
+        id: budgets
+        uses: ./tool
+        with:
+          mode: gate
+          targets: examples/targets.json
+          policy: examples/policy.json
+          format: json
+      - name: Check baseline and CLI agreement
+        env:
+          REPORT: ${{ steps.budgets.outputs.summary-file }}
+          SNAPSHOT: ${{ steps.budgets.outputs.snapshot-file }}
+        run: |
+          test "${{ steps.budgets.outputs.status }}" = pass
+          jq -e '.passed and (.targets | length == 2)' "$REPORT"
+          peak=$("$KVGATE_GATE_DIR/kvgate" check --config examples/kvgate.yaml --format json | jq .peak_vram_gib)
+          jq -e --argjson peak "$peak" '.peaks_gib.chat == $peak' "$SNAPSHOT"
+          cp "$SNAPSHOT" previous.json
+      - uses: ./tool
+        id: drift
+        with:
+          mode: gate
+          targets: examples/targets.json
+          baseline: previous.json
+          format: sarif
+      - name: Verify SARIF and compare a deliberate regression
+        env:
+          SARIF: ${{ steps.drift.outputs.summary-file }}
+        run: |
+          jq -e '.runs[0].properties.passed' "$SARIF"
+          echo '{"schema":1,"peaks_gib":{"chat":10,"serving":20}}' > previous.json
+          set +e
+          "$KVGATE_GATE_DIR/kvgate" gate --targets examples/targets.json --baseline previous.json --format sarif > drift.sarif
+          rc=$?
+          set -e
+          test "$rc" = 1
+          jq -e '.runs[0].results[0].ruleId == "KVG006"' drift.sarif
+
   publish:
-    needs: [test, compatibility, containers]
+    needs: [test, compatibility, containers, consumer]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
