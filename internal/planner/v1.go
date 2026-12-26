@@ -26,6 +26,7 @@ type inputRule struct {
 	Properties                         map[string]inputRule
 	Required                           []string
 	Enum                               []string
+	MinLength, MaxLength               int
 	Minimum, Maximum, ExclusiveMinimum *float64
 }
 
@@ -86,7 +87,8 @@ func (rule inputRule) accept(d *json.Decoder) bool {
 		return e == nil && end == json.Delim('}')
 	case "string":
 		s, ok := v.(string)
-		return ok && len(s) > 0 && len(s) <= 128
+		length := utf8.RuneCountInString(s)
+		return ok && length >= rule.MinLength && length <= rule.MaxLength
 	case "boolean":
 		_, ok := v.(bool)
 		return ok

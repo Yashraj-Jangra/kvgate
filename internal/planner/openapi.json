@@ -425,10 +425,14 @@
         "properties": {
           "model": {
             "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
             "description": "Model ID from GET models"
           },
           "gpu": {
             "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
             "default": "h100-80gb"
           },
           "gpu_count": {
