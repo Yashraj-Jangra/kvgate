@@ -17,3 +17,10 @@ coverage.txt
 .env.*
 .DS_Store
 Thumbs.db
+
+# Hosted team data and credentials
+*.db
+*.db-*
+*.sqlite*
+/team-data/
+/team-access.json

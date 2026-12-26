@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Added `team init`, `key`, `backup`, `restore`, `rollback` and `migrate` to team-enabled builds.
+
 - Added authenticated team endpoints, administrator-only metrics in team mode, and a database readiness probe.
 
 - Added project grants, scoped keys, trusted proxy identities, version history and an audit trail for writes.

@@ -189,7 +189,24 @@ func runPlanner(mode string, args []string, stdin io.Reader, out, stderr io.Writ
 			return fail(err)
 		}
 	}
-	srv := http.Server{Handler: s.Handler(public), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: time.Minute}
+	handler := s.Handler(public)
+	db, hasDB := os.LookupEnv("KVGATE_DB")
+	access, hasFile := os.LookupEnv("KVGATE_TEAM_FILE")
+	if hasDB || hasFile {
+		if db == "" || access == "" || *path != "" || *modelPath != "" {
+			return fail(fmt.Errorf("team mode requires KVGATE_DB and KVGATE_TEAM_FILE with the built-in catalog"))
+		}
+		if public.Scheme != "https" && public.Hostname() != "127.0.0.1" && public.Hostname() != "localhost" {
+			return fail(fmt.Errorf("team access requires HTTPS or a loopback origin"))
+		}
+		var closeTeam func()
+		handler, closeTeam, err = teamHandler(s, public, db, access, stderr)
+		if err != nil {
+			return fail(err)
+		}
+		defer closeTeam()
+	}
+	srv := http.Server{Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: time.Minute}
 	fmt.Fprintf(out, "kvgate planner  %s/  (Ctrl+C to stop)\n", public)
 	if err := srv.Serve(ln); err != nil && err != http.ErrServerClosed {
 		return fail(err)

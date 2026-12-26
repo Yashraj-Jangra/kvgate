@@ -36,6 +36,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 
 	switch args[0] {
+	case "team":
+		return runTeam(args[1:], stdout, stderr)
 	case "calibrate":
 		return runCalibrate(args[1:], stdout, stderr)
 	case "monitor":
@@ -100,6 +102,7 @@ Usage:
   kvgate optimize --config PATH [--rank headroom|cost|precision|capacity] [--export PATH]
   kvgate generate --config PATH --target vllm|ollama|compose --model ID [--validate PATH]
   kvgate list   [--format table|json]
+  kvgate team --help  (optional teams build or Docker)
   kvgate web    [--config kvgate.yaml | --model-config path [--params-b n]] [--port 8787]
                 [--bind 127.0.0.1] [--origin https://planner.example.com]
   kvgate tui    [--fullscreen] [--config kvgate.yaml | --model-config path [--params-b n]]
