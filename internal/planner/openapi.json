@@ -1,0 +1,959 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "kvgate budget API",
+    "version": "1.0.0",
+    "description": "Built-in models only. POST JSON up to 64 KiB. 1 GiB = 1024^3 bytes. Authentication is required in team mode."
+  },
+  "security": [
+    {},
+    {
+      "key": []
+    },
+    {
+      "basic": []
+    }
+  ],
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Success including a valid negative verdict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "api_version": {
+                      "const": "v1"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Health"
+                    }
+                  },
+                  "required": [
+                    "api_version",
+                    "version",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, unsupported method, authentication, or service failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models": {
+      "get": {
+        "operationId": "models",
+        "responses": {
+          "200": {
+            "description": "Success including a valid negative verdict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "api_version": {
+                      "const": "v1"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Models"
+                    }
+                  },
+                  "required": [
+                    "api_version",
+                    "version",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, unsupported method, authentication, or service failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/hardware": {
+      "get": {
+        "operationId": "hardware",
+        "responses": {
+          "200": {
+            "description": "Success including a valid negative verdict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "api_version": {
+                      "const": "v1"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Hardware"
+                    }
+                  },
+                  "required": [
+                    "api_version",
+                    "version",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, unsupported method, authentication, or service failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/check": {
+      "post": {
+        "operationId": "check",
+        "responses": {
+          "200": {
+            "description": "Success including a valid negative verdict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "api_version": {
+                      "const": "v1"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Verdict"
+                    }
+                  },
+                  "required": [
+                    "api_version",
+                    "version",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, unsupported method, authentication, or service failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Check"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diff": {
+      "post": {
+        "operationId": "diff",
+        "responses": {
+          "200": {
+            "description": "Success including a valid negative verdict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "api_version": {
+                      "const": "v1"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Difference"
+                    }
+                  },
+                  "required": [
+                    "api_version",
+                    "version",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, unsupported method, authentication, or service failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Diff"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/optimize": {
+      "post": {
+        "operationId": "optimize",
+        "responses": {
+          "200": {
+            "description": "Success including a valid negative verdict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "api_version": {
+                      "const": "v1"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Choices"
+                    }
+                  },
+                  "required": [
+                    "api_version",
+                    "version",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, unsupported method, authentication, or service failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Optimize"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/simulate": {
+      "post": {
+        "operationId": "simulate",
+        "responses": {
+          "200": {
+            "description": "Success including a valid negative verdict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "api_version": {
+                      "const": "v1"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Simulation"
+                    }
+                  },
+                  "required": [
+                    "api_version",
+                    "version",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, unsupported method, authentication, or service failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Simulate"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "key": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "basic": {
+        "type": "http",
+        "scheme": "basic"
+      }
+    },
+    "schemas": {
+      "Plan": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Model ID from GET models"
+          },
+          "gpu": {
+            "type": "string",
+            "default": "h100-80gb"
+          },
+          "gpu_count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "tensor_parallel": {
+            "type": "boolean"
+          },
+          "weight_dtype": {
+            "enum": [
+              "bf16",
+              "fp16",
+              "fp32",
+              "fp8",
+              "int8",
+              "int4"
+            ]
+          },
+          "kv_dtype": {
+            "enum": [
+              "bf16",
+              "fp16",
+              "fp8",
+              "int8"
+            ]
+          },
+          "max_model_len": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "concurrency": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "output_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "prompt_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "block_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65536
+          },
+          "overhead_gib": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "overhead_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 95
+          },
+          "max_vram_pct": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100
+          },
+          "min_concurrency": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "max_prompt_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "max_vram_delta_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "model"
+        ],
+        "additionalProperties": false
+      },
+      "Check": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "additionalProperties": false
+      },
+      "Diff": {
+        "type": "object",
+        "properties": {
+          "base": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "head": {
+            "$ref": "#/components/schemas/Plan"
+          }
+        },
+        "required": [
+          "base",
+          "head"
+        ],
+        "additionalProperties": false
+      },
+      "Optimize": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "rank": {
+            "enum": [
+              "capacity",
+              "headroom",
+              "precision"
+            ]
+          },
+          "allow_int8": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "additionalProperties": false
+      },
+      "Simulate": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "requests": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 512
+          },
+          "steps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2048
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "additionalProperties": false
+      },
+      "Verdict": {
+        "type": "object",
+        "properties": {
+          "passed": {
+            "type": "boolean"
+          },
+          "peak_vram_gib": {
+            "type": "number"
+          },
+          "overhead_gib": {
+            "type": "number"
+          },
+          "params_estimated": {
+            "type": "boolean"
+          },
+          "headroom_gib": {
+            "type": "number"
+          },
+          "concurrency": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "prompt": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "passed",
+          "peak_vram_gib",
+          "overhead_gib",
+          "params_estimated",
+          "headroom_gib",
+          "concurrency",
+          "assumptions",
+          "prompt"
+        ],
+        "additionalProperties": true
+      },
+      "Difference": {
+        "type": "object",
+        "properties": {
+          "passed": {
+            "type": "boolean"
+          },
+          "base": {
+            "$ref": "#/components/schemas/Verdict"
+          },
+          "head": {
+            "$ref": "#/components/schemas/Verdict"
+          },
+          "delta_peak_gib": {
+            "type": "number"
+          },
+          "delta_peak_pct": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "passed",
+          "base",
+          "head",
+          "delta_peak_gib",
+          "delta_peak_pct"
+        ],
+        "additionalProperties": true
+      },
+      "Choices": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "gpu": {
+                  "type": "string"
+                },
+                "peak_gib": {
+                  "type": "number"
+                },
+                "gpu_count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 128
+                }
+              },
+              "required": [
+                "gpu",
+                "peak_gib",
+                "gpu_count"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "rejected": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "gpu": {
+                  "type": "string"
+                },
+                "peak_gib": {
+                  "type": "number"
+                },
+                "gpu_count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 128
+                }
+              },
+              "required": [
+                "gpu",
+                "peak_gib",
+                "gpu_count"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "rank": {
+            "type": "string"
+          },
+          "best": {
+            "$ref": "#/components/schemas/Verdict"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accepted",
+          "rejected",
+          "rank",
+          "notes"
+        ],
+        "additionalProperties": true
+      },
+      "Simulation": {
+        "type": "object",
+        "properties": {
+          "passed": {
+            "type": "boolean"
+          },
+          "requests": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 512
+          },
+          "replay": {
+            "type": "object",
+            "properties": {
+              "peak_gib": {
+                "type": "number"
+              },
+              "finished": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "rejected": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "timeline": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            },
+            "required": [
+              "peak_gib",
+              "finished",
+              "rejected",
+              "timeline"
+            ],
+            "additionalProperties": true
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "passed",
+          "requests",
+          "replay",
+          "assumptions"
+        ],
+        "additionalProperties": true
+      },
+      "Models": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "context": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000
+                },
+                "params_b": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "context",
+                "params_b"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "next_offset": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "offset",
+          "total",
+          "next_offset"
+        ],
+        "additionalProperties": false
+      },
+      "Hardware": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "vram_gib": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "vram_gib",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "next_offset": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "offset",
+          "total",
+          "next_offset"
+        ],
+        "additionalProperties": false
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

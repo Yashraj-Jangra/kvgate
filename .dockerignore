@@ -8,6 +8,7 @@
 !internal/
 !internal/*/
 !internal/*/*.go
+!internal/planner/openapi.json
 !internal/planner/web/
 !internal/planner/web/*.html
 !internal/planner/web/*.css
