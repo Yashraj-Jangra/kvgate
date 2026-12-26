@@ -1,5 +1,15 @@
 # Byte interface notes
 
+## Automated accessibility checks
+
+Run the following from the repository root with the CLI already built. [Playwright](https://playwright.dev/docs/accessibility-testing) starts a fresh Chromium session against an isolated loopback server. The test strips team configuration, rejects external requests and runs axe-core on every offline workspace at 1440 × 980 plus the planner at 390 × 844, in light and dark themes with reduced motion. It fails on detected WCAG 2.0 or 2.1 A and AA violations. Manual keyboard and assistive technology checks are still needed.
+
+```sh
+npm install --prefix dist/a11y --ignore-scripts playwright-core@1.61.0 axe-core@4.11.1
+node dist/a11y/node_modules/playwright-core/cli.js install chromium --only-shell
+NODE_PATH="$PWD/dist/a11y/node_modules" node scripts/accessibility.cjs ./kvgate
+```
+
 ## Layout study
 
 Start with the bundled Llama 3 8B plan at 8,192 tokens and 16 requests on an H100. On wide screens the workbench keeps editing and results visible together. On narrow screens a compact result stays above the adjustable workload. Long names wrap in headings and remain selectable in the form. Avoid fixed widths for localized labels or numeric units.

@@ -65,6 +65,13 @@ jobs:
             exit 1
           fi
 
+      - name: Audit keyboard-accessible workspaces in both themes
+        run: |
+          npm install --prefix "$RUNNER_TEMP/a11y" --ignore-scripts --no-audit --no-fund playwright-core@1.61.0 axe-core@4.11.1
+          export NODE_PATH="$RUNNER_TEMP/a11y/node_modules"
+          node "$NODE_PATH/playwright-core/cli.js" install chromium --only-shell
+          node scripts/accessibility.cjs ./kvgate
+
       - name: Smoke check (pass)
         run: ./kvgate check --config examples/kvgate.yaml --format table
 
