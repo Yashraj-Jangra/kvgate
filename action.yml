@@ -6,9 +6,24 @@ branding:
 
 inputs:
   mode:
-    description: "Subcommand to run: diff or check"
+    description: "Subcommand to run: diff, check or gate"
     required: false
     default: "diff"
+  targets:
+    description: "JSON targets manifest for gate mode"
+    default: ""
+  policy:
+    description: "Trusted policy JSON for gate mode"
+    default: ""
+  baseline:
+    description: "Historical snapshot JSON for gate mode"
+    default: ""
+  upload-sarif:
+    description: "Upload format=sarif to GitHub code scanning"
+    default: "false"
+  slack-webhook:
+    description: "Optional Slack incoming webhook secret for run status"
+    default: ""
   config:
     description: "Path to kvgate.yaml (used for check mode)"
     required: false
@@ -54,7 +69,7 @@ inputs:
     required: false
     default: "1.27"
   comment:
-    description: "Post/append the summary as a PR comment when running on pull_request"
+    description: "Update one bot-owned status comment and link to the summary"
     required: false
     default: "false"
 
@@ -65,6 +80,9 @@ outputs:
   status:
     description: "Gate status: pass, fail, or error"
     value: ${{ steps.run.outputs.status }}
+  snapshot-file:
+    description: "Peak history snapshot from gate mode"
+    value: ${{ steps.run.outputs.snapshot-file }}
   summary-file:
     description: "Path to the rendered report file"
     value: ${{ steps.run.outputs.summary-file }}
@@ -82,14 +100,18 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        mkdir -p "${RUNNER_TEMP}/kvgate"
-        (cd "${{ github.action_path }}" && go build -o "${RUNNER_TEMP}/kvgate/kvgate" ./cmd/kvgate)
+        DIR=$(mktemp -d "${RUNNER_TEMP}/kvgate.XXXXXXXX")
+        echo "KVGATE_GATE_DIR=${DIR}" >> "${GITHUB_ENV}"
+        (cd "${GITHUB_ACTION_PATH}" && GOWORK=off go build -mod=readonly -o "${DIR}/kvgate" ./cmd/kvgate)
 
     - name: Run kvgate
       id: run
       shell: bash
       env:
         MODE: ${{ inputs.mode }}
+        TARGETS: ${{ inputs.targets }}
+        POLICY: ${{ inputs.policy }}
+        BASELINE: ${{ inputs.baseline }}
         CFG: ${{ inputs.config }}
         MODEL_CFG: ${{ inputs.model-config }}
         PROMPT: ${{ inputs.prompt }}
@@ -102,11 +124,24 @@ runs:
         FORMAT: ${{ inputs.format }}
       run: |
         set +e
-        BIN="${RUNNER_TEMP}/kvgate/kvgate"
-        OUT="${RUNNER_TEMP}/kvgate/report.${FORMAT}"
+        BIN="${KVGATE_GATE_DIR}/kvgate"
+        case "$FORMAT" in
+          table|json|markdown|sarif) ;;
+          *) echo "Unsupported format" >&2; exit 2 ;;
+        esac
+        if [[ "${MODE}" != gate && -n "${TARGETS}${POLICY}${BASELINE}" ]]; then
+          echo "Targets, policy and baseline require gate mode" >&2
+          exit 2
+        fi
+        OUT="${KVGATE_GATE_DIR}/report.${FORMAT}"
         ARGS=()
 
-        if [[ "${MODE}" == "check" ]]; then
+        if [[ "${MODE}" == "gate" ]]; then
+          SNAPSHOT="${KVGATE_GATE_DIR}/peaks.json"
+          ARGS+=(gate --targets "$TARGETS" --format "$FORMAT" --snapshot "$SNAPSHOT")
+          [[ -n "$POLICY" ]] && ARGS+=(--policy "$POLICY")
+          [[ -n "$BASELINE" ]] && ARGS+=(--baseline "$BASELINE")
+        elif [[ "${MODE}" == "check" ]]; then
           ARGS+=(check --config "${CFG}" --format "${FORMAT}")
           [[ -n "${MODEL_CFG}" ]] && ARGS+=(--model-config "${MODEL_CFG}")
           [[ -n "${PROMPT}" ]] && ARGS+=(--prompt "${PROMPT}")
@@ -119,7 +154,7 @@ runs:
           [[ -n "${BASE_PROMPT}" ]] && ARGS+=(--base-prompt "${BASE_PROMPT}")
           [[ -n "${HEAD_PROMPT}" ]] && ARGS+=(--head-prompt "${HEAD_PROMPT}")
         else
-          echo "kvgate action: invalid mode '${MODE}' (expected check or diff)" >&2
+          echo "kvgate action: invalid mode '${MODE}' (expected check, diff or gate)" >&2
           echo "exit-code=2" >> "${GITHUB_OUTPUT}"
           echo "status=error" >> "${GITHUB_OUTPUT}"
           exit 2
@@ -128,6 +163,9 @@ runs:
         "${BIN}" "${ARGS[@]}" > "${OUT}"
         RC=$?
 
+        if [[ "$MODE" == gate && -f "$SNAPSHOT" ]]; then
+          echo "snapshot-file=$SNAPSHOT" >> "$GITHUB_OUTPUT"
+        fi
         STATUS="error"
         if [[ "${RC}" -eq 0 ]]; then
           STATUS="pass"
@@ -141,7 +179,7 @@ runs:
           echo "summary-file=${OUT}"
         } >> "${GITHUB_OUTPUT}"
 
-        if [[ -f "${OUT}" ]]; then
+        if [[ -s "${OUT}" && $(wc -c < "$OUT") -lt 900000 ]]; then
           if [[ "${FORMAT}" == "markdown" ]]; then
             cat "${OUT}" >> "${GITHUB_STEP_SUMMARY}"
           else
@@ -156,14 +194,19 @@ runs:
 
         exit "${RC}"
 
-    - name: Comment on PR
-      if: ${{ always() && inputs.comment == 'true' && github.event_name == 'pull_request' && inputs.format == 'markdown' }}
+    - name: Upload SARIF
+      if: ${{ always() && inputs.upload-sarif == 'true' && inputs.format == 'sarif' && steps.run.outputs.status != 'error' && steps.run.outputs.summary-file != '' }}
+      uses: github/codeql-action/upload-sarif@1ae25a2e63a270ed588caaa7e9f2d4e9e29179c2 # v4
+      with:
+        sarif_file: ${{ steps.run.outputs.summary-file }}
+        category: kvgate
+    - name: Notify integrations
+      if: ${{ always() && (inputs.comment == 'true' || inputs.slack-webhook != '') }}
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
-        SUMMARY_FILE: ${{ steps.run.outputs.summary-file }}
-      run: |
-        set -euo pipefail
-        if [[ -f "${SUMMARY_FILE}" ]]; then
-          gh pr comment "${{ github.event.pull_request.number }}" --body-file "${SUMMARY_FILE}"
-        fi
+        STATUS: ${{ steps.run.outputs.status || 'error' }}
+        COMMENT: ${{ inputs.comment }}
+        PR: ${{ github.event.pull_request.number }}
+        SLACK_WEBHOOK: ${{ inputs.slack-webhook }}
+      run: node "$GITHUB_ACTION_PATH/scripts/notify.mjs"

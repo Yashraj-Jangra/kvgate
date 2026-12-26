@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Extended the composite Action with batch gating, SARIF upload, one updated PR status comment and optional Slack notifications.
+
 - Added multi-target gates with required targets, stricter organization limits and historical peak comparisons.
 
 - Added installable Python and TypeScript SDKs tested against the running server.
