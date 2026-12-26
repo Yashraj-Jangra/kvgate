@@ -4,11 +4,11 @@ pipeline {
   stages {
     stage('VRAM budgets') {
       steps {
-        sh 'kvgate gate --targets examples/targets.json --policy examples/policy.json --snapshot peaks.json --format sarif > budgets.sarif'
+        sh 'kvgate gate --targets examples/targets.json --policy examples/policy.json --snapshot "peaks-$BUILD_NUMBER.json" --format sarif > budgets.sarif'
       }
       post {
         always {
-          archiveArtifacts artifacts: 'budgets.sarif,peaks.json', allowEmptyArchive: true
+          archiveArtifacts artifacts: "budgets.sarif,peaks-${env.BUILD_NUMBER}.json", allowEmptyArchive: true
         }
       }
     }
