@@ -169,6 +169,15 @@ jobs:
           test "$rc" = 1
           jq -e '.runs[0].results[0].ruleId == "KVG006"' drift.sarif
 
+  distribution:
+    needs: [test, compatibility, containers, consumer]
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      packages: write
+    uses: ./.github/workflows/distribution.yml
+
   publish:
     needs: [test, compatibility, containers, consumer]
     if: github.event_name == 'push'
