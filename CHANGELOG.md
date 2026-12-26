@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Added project grants, scoped keys, trusted proxy identities, version history and an audit trail for writes.
+
 - Added opt-in SQLite storage with transactional schema upgrades and downgrade support.
 
 - Started v0.7 self-hosting and teams. Existing sessions remain stateless by default.
