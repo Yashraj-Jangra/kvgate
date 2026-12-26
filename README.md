@@ -28,6 +28,10 @@ The image includes optional [team mode](docs/teams.md) with guest, editor and ad
 
 [Preview Projects](docs/projects.png) · [Compose, Helm, Portainer, Unraid and SSO](docs/hosting.md) · [Backup and restore](docs/teams.md#backup-recovery-and-schema-changes)
 
+## API and client libraries
+
+Start `kvgate web` and use the [v1 API and SDK guide](docs/api.md) for check, diff, optimize, simulate, model and hardware catalogs and readiness. The [OpenAPI contract](internal/planner/openapi.json) is also served at `/api/v1/openapi.json`. The API uses built-in model IDs, numeric settings and the existing planner authentication rules.
+
 ## Interactive planners
 
 Explore a workload locally with the same memory estimates and gate rules as the CLI. Both interfaces include 18 example models and 22 device budgets in the [offline catalog](docs/catalog.md). See [compatibility, data sources and limits](docs/compatibility.md). No frontend build, GPU or external service is required.
