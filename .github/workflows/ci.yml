@@ -219,13 +219,19 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Only promote a stable main build
+        id: channel
+        run: |
+          if grep -Eq '^const Current = "[0-9]+\.[0-9]+\.[0-9]+"$' internal/version/version.go; then
+            echo 'stable=true' >> "$GITHUB_OUTPUT"
+          fi
       - uses: docker/metadata-action@v6
         id: meta
         with:
           images: ghcr.io/${{ github.repository }}
           flavor: latest=false
           tags: |
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' && steps.channel.outputs.stable == 'true' }}
             type=ref,event=tag
             type=sha,format=long
       - uses: docker/build-push-action@v7
