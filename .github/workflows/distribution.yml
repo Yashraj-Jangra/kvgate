@@ -121,9 +121,14 @@ jobs:
           cd out
           sha256sum -c SHA256SUMS
           gh attestation verify SHA256SUMS --repo "$GITHUB_REPOSITORY" --bundle provenance.json --source-digest "$GITHUB_SHA"
-      - uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6 # v1.2.4
-        with:
-          version: '1.5.0'
+      - name: Install ORAS 1.5.0 from the pinned Linux archive
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o oras.tar.gz https://github.com/oras-project/oras/releases/download/v1.5.0/oras_1.5.0_linux_amd64.tar.gz
+          echo 'a3f9600ede822fa0eacc1160cb27243c1253f62cf2ddada7bebe203c551e6bb6  oras.tar.gz' | sha256sum -c -
+          mkdir oras-bin
+          tar -xzf oras.tar.gz -C oras-bin oras
+          echo "$RUNNER_TEMP/oras-bin" >> "$GITHUB_PATH"
       - name: Publish a public download bundle and check an anonymous client
         env:
           GH_TOKEN: ${{ github.token }}
