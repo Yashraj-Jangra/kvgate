@@ -112,11 +112,13 @@ Keep Byte's white pixel guardian, cobalt blue and lime antenna. Use dark navy su
 4. Add readiness, aggregate metrics, persistent deployment examples and operational guides. Exercise read-only filesystems, restart, recovery and rollback on AMD64, ARM64 and ARMv7.
 5. Verify native and browser workflows, update documentation, publish main and check the public image revision.
 
-- [ ] Keep stateless mode as the default. Add optional SQLite projects, profiles, history, backup/restore, tested migrations and rollback.
-- [ ] Add authenticated team mode, read-only guests, scoped API keys, admin controls, SSO integration, audit events, retention and shared policy bundles.
-- [ ] Add readiness, Prometheus metrics, deployment environment reference, proxy examples, Helm, Portainer and Unraid guides. Test read-only containers, persistent volumes and recovery on supported architectures.
+- [x] Keep stateless mode as the default. Add optional SQLite projects, profiles, history, backup/restore, tested migrations and rollback.
+- [x] Add authenticated team mode, read-only guests, scoped API keys, admin controls, SSO integration, audit events, retention and shared policy bundles.
+- [x] Add readiness, Prometheus metrics, deployment environment reference, proxy examples, Helm, Portainer and Unraid guides. Test read-only containers, persistent volumes and recovery on supported architectures.
 
 **Exit check** — Restore a backup to a clean instance, verify project isolation and demonstrate an upgrade rollback. Document trust boundaries and data deletion.
+
+**v0.7 verification** — Real SQLite files and a read-only AMD64 container passed backup, restart, clean restore and the schema 2 → 1 → 2 round trip. Guest and editor tests cover project isolation. Browser tests exercise both roles of administrator and guest, shared profiles and policy application. CI repeats the container lifecycle under ARM64 and ARMv7 emulation. Helm templates are linted and rendered in both modes. Live identity-provider, cluster, Portainer and Unraid deployment checks remain operator-specific. See [recovery and data deletion](docs/teams.md) and [hosting](docs/hosting.md).
 
 ### v0.8 · Integrations and distribution
 
