@@ -20,7 +20,13 @@ docker run -d --name kvgate --restart unless-stopped --read-only -p 127.0.0.1:87
 
 Open [the planner](http://127.0.0.1:8787/). From a checkout, `docker compose up -d` runs the same image with restricted privileges. Before the first publication, build locally with `docker build -t kvgate:local .` and use `kvgate:local` in place of the registry image.
 
-See the [Docker hosting guide](docs/docker.md) for a domain with HTTPS, custom ports, mounted models, CLI and TUI usage, upgrades and first-time GHCR setup. The planner has no built-in sign-in. Keep it on loopback or put it behind an authenticated proxy.
+See the [Docker hosting guide](docs/docker.md) for a domain with HTTPS, custom ports, mounted models, CLI and TUI usage, upgrades and first-time GHCR setup. The default planner is stateless and unauthenticated. Keep it on loopback or behind an authenticated proxy.
+
+### Team projects
+
+The image includes optional [team mode](docs/teams.md) with guest, editor and administrator roles. Use **Projects** to save plans, share budget policies and compare calibration profiles. The regular Save button stays local to the current tab.
+
+[Preview Projects](docs/projects.png) · [Compose, Helm, Portainer, Unraid and SSO](docs/hosting.md) · [Backup and restore](docs/teams.md#backup-recovery-and-schema-changes)
 
 ## Interactive planners
 
@@ -130,7 +136,7 @@ The [optimizer](docs/optimize.md) keeps the original context, concurrency and pr
 ## Quick start
 
 ```powershell
-# Build from source (Go 1.25+, yaml.v3, x/term and x/sys)
+# Build from source (Go 1.25+, add -tags teams for SQLite)
 go build -o kvgate.exe ./cmd/kvgate
 
 # Write a starter config

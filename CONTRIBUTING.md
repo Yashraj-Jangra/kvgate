@@ -11,6 +11,8 @@ Read the [community guidelines](CODE_OF_CONDUCT.md) and [active plan](PLAN.md). 
 
 ```bash
 go vet ./...
+go vet -tags teams ./...
+go test -tags teams -count=1 ./...
 go test -count=1 ./...
 go build -o kvgate ./cmd/kvgate
 ```
@@ -37,6 +39,8 @@ go build -o kvgate ./cmd/kvgate
 - Share only examples, artwork and data you have permission to contribute under the project's [Apache 2.0 license](LICENSE). Include attribution, license and revision for third-party material.
 
 ## Planner interaction checks
+
+For team UI changes, build with `go build -tags teams -o kvgate ./cmd/kvgate` and run `node scripts/team-check.cjs ./kvgate` with the same Playwright setup. This starts an isolated server and deletes its temporary test data. Add `--capture` for the Projects preview.
 
 Run `go run ./cmd/kvgate web` and open the printed URL. Use browser network throttling to observe Byte on slow starts and the compact status on recalculation. Restore normal speed and confirm there is no artificial pause.
 

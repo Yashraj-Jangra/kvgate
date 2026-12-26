@@ -25,7 +25,9 @@ curl -fsS http://127.0.0.1:8787/healthz
 
 Open [the planner](http://127.0.0.1:8787/). The health endpoint returns `ok`. Use `docker stop kvgate` and `docker start kvgate` to stop and restart it. Choose either this container or Compose to avoid a port conflict.
 
-The image listens on all IPv4 interfaces **inside the container**. The [published port](https://docs.docker.com/engine/network/port-publishing/) is restricted to the Docker host. Keep Docker current and use a trusted container network. The planner has no accounts or authentication. Anyone who can access it can view the session, submit estimates and export reports, including configured paths. Use a trusted proxy for remote access.
+The image listens on all IPv4 interfaces **inside the container**. The [published port](https://docs.docker.com/engine/network/port-publishing/) is restricted to the Docker host. Keep Docker current and use a trusted container network. The default stateless planner has no authentication. Anyone who can access it can view the session, submit estimates and export reports, including configured paths. Use a trusted proxy for remote access.
+
+For persistent projects and authentication, see [team setup and recovery](teams.md) and [deployment recipes](hosting.md). The image includes team support. The default Compose file keeps storage off.
 
 ## Compose and updates
 
