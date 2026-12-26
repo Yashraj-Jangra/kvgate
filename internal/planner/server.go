@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync/atomic"
 
 	"github.com/Yashraj-Jangra/kvgate/internal/report"
 	"github.com/Yashraj-Jangra/kvgate/testdata"
@@ -28,7 +29,17 @@ type request struct {
 }
 
 func (s *Session) Handler(public *url.URL) http.Handler {
+	return s.HostedHandler(public, nil, nil)
+}
+
+// HostedHandler runs optional authentication inside the existing origin guard.
+func (s *Session) HostedHandler(public *url.URL, wrap func(http.Handler) http.Handler, ready func() error) http.Handler {
+	var requests atomic.Uint64
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+		fmt.Fprintf(w, "# TYPE kvgate_requests_total counter\nkvgate_requests_total %d\n# TYPE kvgate_up gauge\nkvgate_up 1\n", requests.Load())
+	})
 	web, _ := fs.Sub(assets, "web")
 	mux.Handle("GET /", http.FileServerFS(web))
 	mux.HandleFunc("GET /api/session", func(w http.ResponseWriter, r *http.Request) {
@@ -115,7 +126,20 @@ func (s *Session) Handler(public *url.URL) http.Handler {
 	mux.HandleFunc("POST /api/csv", post)
 	mux.HandleFunc("POST /api/grid", post)
 	mux.HandleFunc("POST /api/optimize", post)
+	var handler http.Handler = mux
+	if wrap != nil {
+		handler = wrap(mux)
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet && r.URL.Path == "/readyz" {
+			w.Header().Set("Cache-Control", "no-store")
+			if ready != nil && ready() != nil {
+				http.Error(w, "not ready", 503)
+				return
+			}
+			fmt.Fprintln(w, "ready")
+			return
+		}
 		// The container probes its own loopback port, even behind a TLS proxy.
 		if r.Method == http.MethodGet && r.URL.Path == "/healthz" {
 			w.Header().Set("Cache-Control", "no-store")
@@ -135,7 +159,10 @@ func (s *Session) Handler(public *url.URL) http.Handler {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'")
-		mux.ServeHTTP(w, r)
+		if r.URL.Path != "/metrics" {
+			requests.Add(1)
+		}
+		handler.ServeHTTP(w, r)
 	})
 }
 
