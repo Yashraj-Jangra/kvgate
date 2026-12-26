@@ -129,11 +129,17 @@ Keep Byte's white pixel guardian, cobalt blue and lime antenna. Use dark navy su
 3. Build reproducible native archives, dependency inventories and SDK packages. Attest checksums with GitHub Actions, verify signatures and test public pull and recovery. Generate package manager manifests using release URLs and artifact digests.
 4. Run cross-platform tests, document upgrade and verification steps and verify the published commit from a clean environment.
 
-- [ ] Design an OpenAPI contract for `/api/v1` check, diff, optimize, simulate, models, hardware and health. Add bounded requests, typed errors, pagination, version policy and contract tests before publishing Python and TypeScript SDKs.
-- [ ] Test the composite Action in a consumer repository. Add one updated PR comment, multi-target gates, historical drift, SARIF integration, organization policies, GitLab CI, Jenkins and optional Slack notifications.
-- [ ] Publish native archives with licenses, checksums, SBOMs and signed provenance. Verify public container pulls in a clean client. Prepare Homebrew, Scoop and Winget packages after stable artifact URLs exist.
+- [x] Design an OpenAPI contract for `/api/v1` check, diff, optimize, simulate, models, hardware and health. Add bounded requests, typed errors, pagination, version policy and contract tests before publishing Python and TypeScript SDKs.
+- [x] Test the composite Action in a consumer repository. Add one updated PR comment, multi-target gates, historical drift, SARIF integration, organization policies, GitLab CI, Jenkins and optional Slack notifications.
+- [x] Publish native archives with licenses, checksums, SBOMs and signed provenance. Verify public container pulls in a clean client. Prepare Homebrew, Scoop and Winget packages after stable artifact URLs exist.
 
 **Exit check** — A clean consumer can reproduce a local verdict through CLI, API and CI. Check upgrade paths, signatures and anonymous downloads independently.
+
+**v0.8 verification**
+
+- [Cross-platform CI](https://github.com/Yashraj-Jangra/kvgate/actions/runs/51974245670) ran a separate consumer checkout and installed the [Python and TypeScript clients](docs/api.md). Both the published v0.7.0 and v0.8.0 Windows builds passed the example at 33.46 GiB (1 GiB = 1024^3 bytes). API and CLI checks agreed on the unrounded peak.
+- [Release verification](docs/distribution.md) covered the original v0.7.0 tag, signed checksums, the 17-file v0.8 manifest, anonymous GHCR downloads, all three Linux image platforms and team backup and restore. Tagged builds generate package definitions for review. External catalog submissions remain separate.
+- [CI integrations](docs/integrations.md) include GitLab and Jenkins examples. GitHub Actions ran the consumer gate. The notification tests used mock PR and Slack endpoints. No live notifications were sent.
 
 ### v0.9 · Hardening and public beta
 
