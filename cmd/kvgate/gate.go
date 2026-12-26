@@ -159,7 +159,7 @@ func runGate(args []string, out, stderr io.Writer) int {
 	policy := fs.String("policy", "", "trusted organization limits in JSON")
 	baseline := fs.String("baseline", "", "prior JSON snapshot for drift comparisons")
 	save := fs.String("snapshot", "", "new path for a compact peak snapshot")
-	format := fs.String("format", "table", "table, markdown or json")
+	format := fs.String("format", "table", "table, markdown, json or sarif")
 	if e := fs.Parse(args); e != nil {
 		if e == flag.ErrHelp {
 			return exitPass
@@ -171,8 +171,8 @@ func runGate(args []string, out, stderr io.Writer) int {
 		return fail(fmt.Errorf("expected --targets FILE"))
 	}
 	f, e := report.ValidateFormat(*format)
-	if e != nil || f == report.FormatSARIF {
-		return fail(fmt.Errorf("expected table, markdown or json"))
+	if e != nil {
+		return fail(e)
 	}
 	g, e := evaluateGate(*manifest, *policy, *baseline)
 	if e != nil {
@@ -187,7 +187,15 @@ func runGate(args []string, out, stderr io.Writer) int {
 			return fail(e)
 		}
 	}
-	if f == report.FormatJSON {
+	if f == report.FormatSARIF {
+		targets := make([]report.GateTarget, 0, len(g.Targets))
+		for _, row := range g.Targets {
+			targets = append(targets, report.GateTarget{Name: row.Name, Path: row.Config, Result: row.Report, Growth: row.Growth})
+		}
+		if e = report.WriteGateSARIF(out, targets, g.Passed); e != nil {
+			return fail(e)
+		}
+	} else if f == report.FormatJSON {
 		if e = json.NewEncoder(out).Encode(g); e != nil {
 			return fail(e)
 		}

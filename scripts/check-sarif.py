@@ -9,6 +9,8 @@ import jsonschema
 
 def validate(schema, binary):
     validator = jsonschema.Draft7Validator(schema)
+    batch = subprocess.check_output([binary, "gate", "--targets", "examples/targets.json", "--format", "sarif"])
+    validator.validate(json.loads(batch))
     for command, config_flag, model_flag in (
         ("check", "--config", "--model-config"),
         ("diff", "--base-config", "--head-model"),

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"net/url"
 	"strings"
 	"unicode"
 
@@ -300,9 +301,10 @@ type sarifRule struct {
 }
 
 type sarifResult struct {
-	RuleID  string       `json:"ruleId"`
-	Level   string       `json:"level"`
-	Message sarifMessage `json:"message"`
+	Locations []map[string]any `json:"locations,omitempty"`
+	RuleID    string           `json:"ruleId"`
+	Level     string           `json:"level"`
+	Message   sarifMessage     `json:"message"`
 }
 
 type sarifMessage struct {
@@ -332,6 +334,30 @@ func writeSARIF(w io.Writer, mode string, findings []budget.Finding, props map[s
 			Message: sarifMessage{Text: f.Message},
 		})
 	}
+	return renderSARIF(w, results, props)
+}
+
+type GateTarget struct {
+	Name, Path string
+	Result     *budget.Result
+	Growth     *float64
+}
+
+// WriteGateSARIF keeps one driver for the entire batch and links findings to YAML.
+func WriteGateSARIF(w io.Writer, targets []GateTarget, passed bool) error {
+	results := []sarifResult{}
+	props := map[string]any{"mode": "gate", "passed": passed, "units": "1 GiB = 1024^3 bytes", "targets": targets}
+	for _, t := range targets {
+		uri := (&url.URL{Path: t.Path}).String()
+		loc := map[string]any{"physicalLocation": map[string]any{"artifactLocation": map[string]string{"uri": uri}, "region": map[string]int{"startLine": 1}}}
+		for _, f := range t.Result.Findings {
+			results = append(results, sarifResult{RuleID: f.RuleID, Level: "error", Message: sarifMessage{Text: t.Name + " · " + f.Message}, Locations: []map[string]any{loc}})
+		}
+	}
+	return renderSARIF(w, results, props)
+}
+
+func renderSARIF(w io.Writer, results []sarifResult, props map[string]any) error {
 	doc := sarifLog{
 		Schema:  sarifSchema,
 		Version: sarifVer,

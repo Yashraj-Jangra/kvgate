@@ -42,6 +42,10 @@ func TestMultiGate(t *testing.T) {
 	if !strings.Contains(b.String(), "KVG006") {
 		t.Fatal("drift")
 	}
+	check(1, "--baseline", old, "--policy", strict, "--format", "sarif")
+	if !json.Valid(b.Bytes()) || !strings.Contains(b.String(), "physicalLocation") {
+		t.Fatal("missing SARIF location")
+	}
 	check(2, "--policy", put("missing", `{"required_targets":["new"]}`))
 	check(1, "--policy", put("cap", `{"max_vram_pct":10}`))
 	check(2, "--policy", put("bad", `{"max_vram_pct":101}`))
