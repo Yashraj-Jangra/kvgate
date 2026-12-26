@@ -23,6 +23,7 @@ jobs:
         with:
           go-version: stable
       - run: go test -count=1 ./...
+      - run: go test -tags teams -count=1 ./internal/team ./cmd/kvgate
       - run: go build -o kvgate.exe ./cmd/kvgate
       - run: ./kvgate.exe list --format json
       - run: ./kvgate.exe check --config examples/kvgate.yaml
@@ -50,7 +51,7 @@ jobs:
         run: go vet ./...
 
       - name: Test
-        run: go test -race -count=1 ./...
+        run: go test -tags teams -race -count=1 ./...
 
       - name: Build
         run: go build -o kvgate ./cmd/kvgate
@@ -110,6 +111,7 @@ jobs:
           for platform in linux/amd64 linux/arm64 linux/arm/v7; do
             docker buildx build --platform "$platform" --load -t kvgate:ci .
             bash .github/scripts/test-image.sh kvgate:ci "$platform"
+            bash .github/scripts/test-team.sh kvgate:ci "$platform"
           done
 
   publish:
