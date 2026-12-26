@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>kvgate · Planner design preview</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--paper:#f5f7fc;--surface:#fff;--ink:#16243b;--muted:#53647d;--edge:#dbe2f0;--accent:#2349d8;}
+[data-theme=dark]{color-scheme:dark;--paper:#0b1425;--surface:#121e32;--ink:#eaf0ff;--muted:#abbbd3;--edge:#30435f;--accent:#92acff;}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#0b1425;color:white}
+nav,main{max-width:1184px;margin:auto;padding:0 clamp(14px,4vw,44px)}
+nav,.row,.heading{display:flex;align-items:center;gap:12px}
+nav{min-height:68px}
+nav img{width:119px}
+nav span{color:#abbbd3;border-left:1px solid #41506a;padding-left:16px}
+button{min-height:44px;cursor:pointer;padding:0 14px;border-radius:10px;border:1px solid var(--muted);color:inherit;background:transparent;font:inherit;font-size:14px;font-weight:650}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#theme{margin-left:auto;border-color:#617291;display:flex;gap:8px;align-items:center}
+#theme:focus-visible{outline-color:#b5f568}
+#theme:before{content:"";width:14px;height:14px;border-radius:50%;border:1px solid;background:linear-gradient(90deg,white 50%,transparent 50%)}
+.heading{justify-content:space-between;margin:34px 0 20px}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:clamp(24px,3vw,36px);line-height:1.15;letter-spacing:-.045em}
+h2{font-size:19px;letter-spacing:-.02em}
+small,nav span,dt,footer,summary{font-size:14px}
+small,dt,footer{color:var(--muted)}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(290px,1fr) minmax(0,1.92fr)}
+article,section{background:var(--surface);border:1px solid var(--edge);border-radius:18px;padding:24px}
+article{grid-area:1/2;border:0;color:white;position:relative;overflow:hidden;background:radial-gradient(ellipse at 100% 0%,#3156df,transparent 66%),linear-gradient(120deg,#122a85,#193bb7)}
+article:before{content:"";position:absolute;inset:0;background:radial-gradient(#ffffff35 1px,transparent 1px) 0 0/15px 15px;mask-image:linear-gradient(90deg,transparent 30%,black)}
+article>*{position:relative}
+.art{position:absolute;top:5%;right:0;width:min(44%,315px)}
+#status{color:#0b1425;background:#b5f568;font-weight:700;font-size:14px;padding:5px 11px;border-radius:16px}
+.fail #status{background:#ffc1c8}
+.amount{font-size:19px;font-weight:500}
+strong{font-size:clamp(42px,4.6vw,64px);font-weight:700;letter-spacing:-.055em}
+.bar{margin-top:34px;display:flex;height:16px;border-radius:5px;background:repeating-linear-gradient(115deg,#ffffff26 0 4px,#ffffff45 4px 8px)}
+.bar i{border-right:2px solid #193bb7}
+.bar i:first-child{background:#a6beff;border-radius:5px 0 0 5px;width:18.697%}
+.bar i:nth-child(2){background:#57e3f3;width:20%}
+.bar i:last-child{background:#ffc47d;width:3.125%}
+.fail .bar i:first-child{width:15.347%}
+.fail .bar i:nth-child(2){width:82.088%}
+.fail .bar i:last-child{width:2.565%;border:0}
+.fail .bar:after{content:"";position:absolute;inset:-4px 0 -4px 82.087%;border-left:3px solid white;background:repeating-linear-gradient(115deg,#771832aa 0 3px,transparent 3px 7px)}
+article dl{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+article dt{color:white}
+article dt:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:#a6beff}
+article div:nth-child(2) dt:before{background:#57e3f3}
+article div:nth-child(3) dt:before{background:#ffc47d}
+dd{font-weight:650}
+section{grid-area:1/1}
+section dl>div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:12px 0;border-bottom:1px solid var(--edge)}
+section dd{text-align:right}
+section p{font-size:14px;margin:16px 0 8px}
+.row button{flex:1}
+[aria-pressed=true]{background:var(--accent);color:var(--surface);border-color:transparent}
+details{margin-top:20px;padding:0 22px;background:var(--surface);border:1px solid var(--edge);border-radius:14px}
+summary{padding:16px 0;cursor:pointer;font-weight:650}
+details p{padding-bottom:18px}
+footer{padding:18px 0 32px}
+@media(max-width:920px){
+.grid{grid-template-columns:1fr;gap:14px}
+article,section{grid-area:auto;padding:18px}
+.heading{margin:20px 0 14px}
+.art{max-width:235px}
+.bar{margin-top:18px}
+}
+@media(max-width:600px){
+nav{min-height:60px}nav img{width:104px}
+nav span,.heading small{display:none}
+article,section{padding:16px;border-radius:14px}
+.heading{margin:16px 0 12px}
+.art{width:28%;top:6px}
+.amount{font-size:16px}
+strong{font-size:38px}
+article dl{gap:5px;margin-top:9px}
+article dd,article dt{font-size:13px}
+article dt:before{width:7px;height:7px;margin-right:4px}
+.bar{height:11px;margin-top:13px}
+section dl>div{padding:7px 0}
+}
+@media(max-width:370px){.art{display:none}article dt:before{display:none}.row{gap:6px}button{padding:0 9px}}
+@media(max-height:600px) and (max-width:600px){
+.heading{margin:10px 0}
+section p{margin:9px 0 5px}
+section dl>div{padding:5px 0}
+.grid{gap:10px}
+}
+@media(max-height:420px){
+.heading{margin:8px 0}
+h1{font-size:20px}
+article{padding:12px 16px}
+article dl,.art{display:none}
+strong{font-size:30px}
+.bar{margin-top:8px}
+}
+</style>
+<header><nav aria-label="Preview"><img src="../internal/planner/web/kvgate-dark.svg" alt="kvgate"><span>Design preview</span><button id="theme">Dark theme</button></nav></header>
+<main>
+<div class="heading"><h1>Memory planner</h1><small>Example workload · 8,192 tokens · BF16</small></div>
+<div class="grid">
+<article aria-label="Estimated memory" aria-live="polite" aria-atomic="true">
+<img class="art" src="../internal/planner/web/stack.svg" alt="">
+<span id="status">✓ Within budget</span>
+<p class="amount"><strong id="peak">33.46</strong> / 80 GiB</p>
+<p id="margin">46.54 GiB free · 41.8% used</p>
+<div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+<dl><div><dt>Weights</dt><dd>14.96 GiB</dd></div><div><dt>KV cache</dt><dd id="cache">16.00 GiB</dd></div><div><dt>Overhead</dt><dd>2.50 GiB</dd></div></dl>
+</article>
+<section aria-label="Example workload">
+<h2>Workload</h2>
+<dl><div><dt>Model</dt><dd>Llama 3 8B</dd></div><div><dt>GPU</dt><dd>1 × H100 80 GiB</dd></div><div><dt>Context</dt><dd>8,192 tokens</dd></div></dl>
+<p id="requests">Concurrent requests</p>
+<div class="row" role="group" aria-labelledby="requests"><button aria-pressed="true">16 requests</button><button aria-pressed="false">80 requests</button></div>
+</section>
+</div>
+<details><summary>Assumptions and limits</summary><p>1 GiB = 1024³ bytes. Estimated 8.03B parameters, BF16 weights and KV, heuristic prompt estimate, 2.50 GiB fixed overhead and 0% additional overhead. The physical limit is 62 requests. Configured policy thresholds may be stricter.</p></details>
+<footer>Design preview · Two fixed demo results from kvgate v0.9.0. Switch the request count to compare outcomes.</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+function theme(dark){
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ el('theme').textContent=dark?'Light theme':'Dark theme';
+}
+theme(matchMedia('(prefers-color-scheme: dark)').matches);
+el('theme').onclick=()=>theme(document.documentElement.dataset.theme!=='dark');
+const buttons=document.querySelectorAll('.row button');
+buttons.forEach((button,i)=>button.onclick=()=>{
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+ document.body.classList.toggle('fail',i===1);
+ el('peak').textContent=i?'97.46':'33.46';
+ el('status').textContent=i?'× Over budget':'✓ Within budget';
+ el('margin').textContent=i?'17.46 GiB over · 121.8% used':'46.54 GiB free · 41.8% used';
+ el('cache').textContent=i?'80.00 GiB':'16.00 GiB';
+});
+</script>
+</html>
