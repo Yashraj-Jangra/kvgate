@@ -1,6 +1,6 @@
 # Install a verified build
 
-Pick a [tagged release](https://github.com/Yashraj-Jangra/kvgate/releases) for a stable download. For the v0.8 API, SDKs and multi-target gates, use a successful v0.8 main build or a subsequent release containing those features. The v0.7.0 tag predates them.
+Pick a [tagged release](https://github.com/Yashraj-Jangra/kvgate/releases) for a stable download. The [v0.8.0 release](https://github.com/Yashraj-Jangra/kvgate/releases/tag/v0.8.0) includes the API, SDKs and multi-target gates. For v0.9 changes see the [migration notes](beta.md). The v0.7.0 tag predates them.
 
 | System | Archive suffix |
 | --- | --- |
@@ -20,6 +20,16 @@ repo=Yashraj-Jangra/kvgate
 commit=f37d67c41da91615868000489a77314cab027a5d
 gh release download v0.7.0 --repo "$repo" --dir release-070
 cd release-070
+```
+
+For the v0.8.0 release, use the same procedure with the application commit that triggered the [tag build](https://github.com/Yashraj-Jangra/kvgate/actions/runs/51976846471).
+
+```sh
+set -e
+repo=Yashraj-Jangra/kvgate
+commit=5852943ba8744ca91dce717649469fc8292136fa
+gh release download v0.8.0 --repo "$repo" --dir release-080
+cd release-080
 ```
 
 For a main build, use a reviewed checkout at the exact commit with a successful distribution job. From the repository root, use [ORAS](https://oras.land/docs/commands/oras_pull/) to pull the public bundle without a registry login.
