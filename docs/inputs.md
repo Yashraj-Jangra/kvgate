@@ -1,4 +1,8 @@
-# Offline inputs in v0.2
+# Offline inputs
+
+## File limits from v0.9
+
+A single YAML budget can be up to 1 MiB, a Hugging Face configuration up to 16 MiB and a prompt override up to 32 MiB. Configured prompt components share their existing 32 MiB allowance. One MiB equals 1024² bytes. At the limit the entire file is decoded. Above it the CLI returns exit 2 without truncation. Keep model weights outside configuration files. For very long prompts, pass an exact token count through the YAML configuration.
 
 ## Reproducible reports
 

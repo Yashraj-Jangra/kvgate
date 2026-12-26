@@ -1,10 +1,11 @@
 package model
 
 import (
+	"github.com/Yashraj-Jangra/kvgate/internal/localfile"
+
 	"encoding/json"
 	"fmt"
 	"math"
-	"os"
 	"path/filepath"
 	"strings"
 	"unicode/utf8"
@@ -101,7 +102,7 @@ type Spec struct {
 
 // LoadFile reads and parses a Hugging Face config.json file from disk.
 func LoadFile(path string) (*Spec, error) {
-	data, err := os.ReadFile(path)
+	data, err := localfile.Read(path, localfile.Model)
 	if err != nil {
 		return nil, fmt.Errorf("read model config %q: %w", path, err)
 	}

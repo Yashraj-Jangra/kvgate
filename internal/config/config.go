@@ -1,10 +1,11 @@
 package config
 
 import (
+	"github.com/Yashraj-Jangra/kvgate/internal/localfile"
+
 	"fmt"
 	"io"
 	"math"
-	"os"
 	"path/filepath"
 	"strings"
 
@@ -71,7 +72,7 @@ type Config struct {
 // LoadFile reads, parses, applies defaults, resolves relative paths, and
 // validates a kvgate YAML config file.
 func LoadFile(path string) (*Config, error) {
-	data, err := os.ReadFile(path)
+	data, err := localfile.Read(path, localfile.YAML)
 	if err != nil {
 		return nil, fmt.Errorf("read config %q: %w", path, err)
 	}

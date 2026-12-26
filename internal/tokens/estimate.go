@@ -1,9 +1,10 @@
 package tokens
 
 import (
+	"github.com/Yashraj-Jangra/kvgate/internal/localfile"
+
 	"fmt"
 	"math"
-	"os"
 	"unicode"
 	"unicode/utf8"
 )
@@ -50,7 +51,7 @@ func FromExact(count int) (Estimate, error) {
 
 // EstimateFile reads a UTF-8 prompt or tool-schema file and estimates its token count.
 func EstimateFile(path string) (Estimate, error) {
-	data, err := os.ReadFile(path)
+	data, err := localfile.Read(path, localfile.Prompt)
 	if err != nil {
 		return Estimate{}, fmt.Errorf("read prompt file %q: %w", path, err)
 	}
