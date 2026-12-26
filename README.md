@@ -7,7 +7,7 @@
 
 CPU-only, offline-first planner and CI gate for LLM VRAM and KV-cache budgets. Estimate memory before deployment and check whether changes to your model, precision, context or prompts exceed configured limits.
 
-[Product and engineering plan](PLAN.md) · [Architecture and formulas](docs/architecture.md) · [Project brief](PROJECT_BRIEF.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+[Public beta and migration notes](docs/beta.md) · [CPU benchmarks](benchmarks/README.md) · [Product and engineering plan](PLAN.md) · [Architecture and formulas](docs/architecture.md) · [Project brief](PROJECT_BRIEF.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
 ## Install a native build
 

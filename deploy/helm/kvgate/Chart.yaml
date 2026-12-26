@@ -2,5 +2,5 @@ apiVersion: v2
 name: kvgate
 description: Single-instance kvgate planner with optional team storage
 type: application
-version: 0.8.0
-appVersion: "0.8.0"
+version: 0.9.0-rc.1
+appVersion: "0.9.0-rc.1"

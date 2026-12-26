@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Add keyboard controls and focus return to the mobile drawer. Audit all built-in offline workspaces with Chromium and axe-core.
+- Publish a synthetic benchmark corpus, CPU regression reports, an isolated Docker demo and a beta feedback template. Update the terminal dependency within the Go 1.25 baseline.
+
 - Keep the TUI edit cursor and exit hints visible on small screens. `NO_COLOR` selects plain line mode even with `--fullscreen`.
 
 - Bound local YAML, model metadata and prompt overrides. Oversized inputs return exit 2. See [input limits](docs/inputs.md).
