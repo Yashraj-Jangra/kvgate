@@ -310,6 +310,7 @@ function chart(hover) {
 function menu(open) {
   document.body.classList.toggle('menuOpen',open);
   $('menu').setAttribute('aria-expanded',open);
+  document.querySelector('.skip').inert=open;
   $('scrim').hidden=!open;
   document.querySelector('.stage').inert=open;
   if (open) document.querySelector('nav .active').focus();
@@ -352,7 +353,23 @@ async function init() {
   $('menu').onclick = () => menu(true);
   $('scrim').onclick = () => menu(false);
   document.addEventListener('keydown',e => {
-    if(e.key==='Escape' && !$('scrim').hidden && !document.querySelector('dialog[open]')) menu(false);
+    if ($('scrim').hidden || document.querySelector('dialog[open]')) return;
+    if (e.key==='Escape') { menu(false); return; }
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
+    const items=[...$('rail').querySelectorAll('button:not(:disabled)')].filter(b=>b.getClientRects().length);
+    const i=items.indexOf(document.activeElement);
+    if (e.key==='Tab') {
+      if (i<0 || i===(e.shiftKey ? 0 : items.length-1)) {
+        e.preventDefault();
+        items[e.shiftKey ? items.length-1 : 0].focus();
+      }
+      return;
+    }
+    const target={ArrowDown:(i+1)%items.length, ArrowUp:(i+items.length-1)%items.length, Home:0, End:items.length-1}[e.key];
+    if (Number.isInteger(target)) {
+      e.preventDefault();
+      items[target].focus();
+    }
   });
   matchMedia('(max-width:1150px)').onchange = () => { if (!$('scrim').hidden) menu(false); };
   $('version').textContent = session.Version;

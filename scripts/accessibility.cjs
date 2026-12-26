@@ -23,6 +23,28 @@ async function audit() {
         if (view==='mobile') {
           await page.locator('#plan').click();
           await page.setViewportSize({width:390,height:844});
+          const key = k => page.keyboard.press(k);
+          const focused = async id => assert.equal(await page.evaluate(()=>document.activeElement.id),id);
+          await page.locator('#menu').focus();
+          await key('Enter');
+          await focused('plan');
+          await key('ArrowDown');
+          await focused('compare');
+          await key('End');
+          await focused('help');
+          await key('Tab');
+          await focused('plan');
+          await key('Shift+Tab');
+          await focused('help');
+          await key('Escape');
+          await focused('menu');
+          await key('Enter');
+          await key('ArrowDown');
+          await key('Enter');
+          await focused('title');
+          assert.equal(await page.locator('#compare').getAttribute('aria-current'),'page');
+          await page.locator('#menu').click();
+          await page.locator('#plan').click();
         } else if(view!=='plan') {
           await page.locator('#'+view).focus();
           await page.keyboard.press('Enter');

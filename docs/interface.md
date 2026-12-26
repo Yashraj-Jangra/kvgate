@@ -10,6 +10,12 @@ node dist/a11y/node_modules/playwright-core/cli.js install chromium --only-shell
 NODE_PATH="$PWD/dist/a11y/node_modules" node scripts/accessibility.cjs ./kvgate
 ```
 
+## Compact navigation
+
+Open the mobile menu with Enter. Up and Down move between visible destinations, Home and End jump to the edges, and Tab stays in the open drawer. Escape returns focus to the menu button. Selecting a workspace moves focus to its heading.
+
+In a narrow full-screen terminal, press `?` for help, `:` to edit and Escape to cancel. Long commands scroll to keep the cursor in view. Set `NO_COLOR=1` or `TERM=dumb` for plain text and line commands.
+
 ## Layout study
 
 Start with the bundled Llama 3 8B plan at 8,192 tokens and 16 requests on an H100. On wide screens the workbench keeps editing and results visible together. On narrow screens a compact result stays above the adjustable workload. Long names wrap in headings and remain selectable in the form. Avoid fixed widths for localized labels or numeric units.
