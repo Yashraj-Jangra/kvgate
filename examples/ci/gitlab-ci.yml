@@ -1,0 +1,11 @@
+# Copy into the consumer repository. Pin the CLI version for production.
+kvgate:
+  # Select a runner with the verified native CLI installed on PATH.
+  tags: [kvgate]
+  script:
+    - kvgate gate --targets examples/targets.json --policy examples/policy.json --snapshot peaks.json --format sarif > budgets.sarif
+  artifacts:
+    when: always
+    paths:
+      - budgets.sarif
+      - peaks.json
