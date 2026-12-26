@@ -72,6 +72,22 @@ jobs:
           node "$NODE_PATH/playwright-core/cli.js" install chromium --only-shell
           node scripts/accessibility.cjs ./kvgate
 
+      - name: Check CPU performance and synthetic predictions
+        env:
+          GOMAXPROCS: "2"
+          CGO_ENABLED: "0"
+        run: |
+          python3 -B scripts/test-benchmark.py
+          go build -trimpath -o "$RUNNER_TEMP/cli" ./cmd/kvgate
+          go test -trimpath -c -o "$RUNNER_TEMP/model.test" ./internal/model
+          python3 scripts/benchmark.py "$RUNNER_TEMP/cli" "$RUNNER_TEMP/model.test" --baseline benchmarks/baseline.json --output "$RUNNER_TEMP/metrics.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: cpu-benchmarks
+          path: ${{ runner.temp }}/metrics.json
+          if-no-files-found: warn
+
       - name: Smoke check (pass)
         run: ./kvgate check --config examples/kvgate.yaml --format table
 

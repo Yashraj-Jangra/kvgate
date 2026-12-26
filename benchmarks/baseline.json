@@ -1,0 +1,22 @@
+{
+  "version": "kvgate v0.9.0-dev",
+  "architecture": "x86_64",
+  "synthetic_predictions_gib": {
+    "kvgate": 33.45752716064453,
+    "serve": 19.95752716064453,
+    "tensor-parallel": 100.87051010131836,
+    "placement": 22.856237471103668
+  },
+  "metrics": {
+    "synthetic_mae_gib": 0.6933131068944931,
+    "startup_ms": 5.056033,
+    "peak_rss_kib": 8748,
+    "parse_ns": 1284040
+  },
+  "limit_factors": {
+    "synthetic_mae_gib": 1.01,
+    "startup_ms": 4,
+    "peak_rss_kib": 2,
+    "parse_ns": 3
+  }
+}
