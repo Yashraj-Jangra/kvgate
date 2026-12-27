@@ -307,6 +307,9 @@ kbd{font:11px system-ui;border:1px solid var(--edge);padding:2px 5px;border-radi
 #_settings select{max-width:22rem}
 @media(forced-colors:active){
  button,.hero,#ring i,.badge{border:1px solid ButtonText}
+ #ring.over:after{border-left:3px dashed Highlight}
+ input[type=range]{appearance:auto;background:none;accent-color:auto}
+ input[type=range]::-webkit-slider-thumb{appearance:auto;border:0;box-shadow:none}
  .active,[aria-pressed=true]{outline:2px solid Highlight}
  #graph path:not([fill]){stroke:CanvasText}
 }

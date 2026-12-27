@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Keep slider tracks and the capacity boundary visible with forced system colors.
+
 - Load project scripts and styles only for team sessions.
 
 - Illustrate weights, KV blocks and overhead in Help. Keep Byte visible in compact navigation, loading, recovery and empty states.

@@ -57,6 +57,13 @@ async function audit() {
         if (issues.length) console.log(theme,view,JSON.stringify(issues));
         count += issues.length;
       }
+      await page.emulateMedia({forcedColors:'active'});
+      await page.locator('#model').focus();
+      assert.ok(await page.locator('.modelChoice label').evaluate(el=>getComputedStyle(el).outlineStyle!=='none'));
+      const slider=page.locator('input[type=range]:visible').first();
+      assert.equal(await slider.evaluate(el=>getComputedStyle(el).appearance),'auto');
+      await slider.press('ArrowRight');
+      await page.waitForFunction(()=>document.querySelector('#total').textContent==='34.46');
       await page.close();
     }
     assert.equal(count,0,'WCAG A/AA violations in browser checks');
