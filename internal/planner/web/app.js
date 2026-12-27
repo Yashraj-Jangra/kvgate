@@ -241,6 +241,7 @@ function render({Result:r, Diff:d, Fit}) {
   record();
 }
 
+let optionOrder = '';
 function showOptions() {
   if (!analysis) return;
   const gpu = $('hardware').getAttribute('aria-pressed') === 'true';
@@ -254,10 +255,25 @@ function showOptions() {
   $('options').innerHTML = gpu
     ? comparison('Device comparison','GPU',shown,state.Config.GPU,note)
     : comparison('Weight precision','Weights',shown,result.weight_dtype,note);
+  $('options').querySelector('.order').value=optionOrder;
 }
 
 function comparison(title, label, rows, active, note) {
   const gpu = label === 'GPU';
+  const columns = {Peak:'Peak GiB', Capacity:'Total GiB', Max:'Max requests'};
+  const [field,direction] = optionOrder.split(' ');
+  const header = Object.entries(columns).map(([key,text]) => {
+    const current = field===key;
+    const next = current && direction==='descending' ? '' :
+      key+(current?' descending':' ascending');
+    const arrow = current ? (direction==='ascending'?'↑':'↓') : '↕';
+    return `<th scope="col"${current?' aria-sort="'+direction+'"':''}><button data-order="${next}" data-field="${key}">${text}<span aria-hidden="true">${arrow}</span></button></th>`;
+  }).join('');
+  const choices = Object.entries(columns).map(([key,text]) =>
+    `<option value="${key} ascending">${text} ↑</option><option value="${key} descending">${text} ↓</option>`
+  ).join('');
+  // The catalog and precision lists also feed the editor. Sort only a copy.
+  if (field) rows = [...rows].sort((a,b)=>(a[field]-b[field])*(direction==='ascending'?1:-1));
   const body = rows.map(row => {
     const selected = row.Name === active;
     const name = gpu ? row.Label+' · '+fmt(row.Capacity/result.gpu_count)+' GiB' : row.Name.toUpperCase();
@@ -272,7 +288,9 @@ function comparison(title, label, rows, active, note) {
       <td><button data-key="${gpu?'GPU':'WeightDtype'}" value="${row.Name}" ${selected?'disabled':''}>${selected?'Active':'Apply'}<span class="sr"> ${escapeText(name)}</span></button></td>
     </tr>`;
   }).join('') || '<tr><td class="empty" colspan="6">No passing options. Change the workload or clear the filter.</td></tr>';
-  return `<article class="card"><div class="head"><h2>${icon(gpu?'chip':'layers')}${title}</h2></div><p>${note}</p><div class="table options"><table><caption class="sr">${title}. Peak differences are relative to the current plan.</caption><thead><tr><th>${label}</th><th>Peak GiB</th><th>Total GiB</th><th>Max req.</th><th>Gate</th><th>Plan</th></tr></thead><tbody>${body}</tbody></table></div></article>`;
+  return `<article class="card"><div class="head"><h2>${icon(gpu?'chip':'layers')}${title}</h2></div><p>${note}</p>
+    <select class="order" aria-label="Sort comparison"><option value="">Default order</option>${choices}</select>
+    <div class="table options"><table><caption class="sr">${title}. Peak differences are relative to the current plan.</caption><thead><tr><th>${label}</th>${header}<th>Gate</th><th>Plan</th></tr></thead><tbody>${body}</tbody></table></div></article>`;
 }
 
 function chart(hover) {
@@ -408,7 +426,20 @@ async function init() {
     showOptions();
   };
   $('vendor').onchange = $('passing').onchange = showOptions;
+  $('options').onchange = e => {
+    if (!e.target.matches('.order')) return;
+    optionOrder=e.target.value;
+    showOptions();
+    $('options').querySelector('.order').focus();
+  };
   $('tables').onclick = e => {
+    const button = e.target.closest('[data-order]');
+    if (button) {
+      optionOrder=button.dataset.order;
+      showOptions();
+      $('options').querySelector('[data-field="'+button.dataset.field+'"]').focus();
+      return;
+    }
     const key = e.target.dataset.key;
     if (key) { $(key).value=e.target.value; change(key); }
   };

@@ -157,9 +157,21 @@ async function verify(page) {
   await settle();
   assert.equal(await el('Concurrency').inputValue(),'62');
   await shot('docs/compare');
+  const sortCapacity=page.locator('[data-order="Capacity ascending"]');
+  await sortCapacity.press('Enter');
+  await page.locator('[data-order="Capacity descending"]').press('Enter');
+  assert.ok(await page.locator('th[aria-sort=descending] button').evaluate(b=>b===document.activeElement));
+  const capacities=await page.locator('.options tbody tr td:nth-child(3)').allInnerTexts();
+  const budgets=capacities.map(x=>Number(x.replaceAll(',','')));
+  assert.ok(budgets.every(Number.isFinite));
+  assert.deepEqual(budgets,[...budgets].sort((a,b)=>b-a));
+  await press('Enter');
+  assert.equal(await page.locator('.options th[aria-sort]').count(),0);
   for(const id of ['precision','hardware']){
     await run(id);
     await resize({width:320,height:750});
+    await page.locator('#options .order').selectOption('Peak ascending');
+    assert.equal(await page.locator('#options .order').inputValue(),'Peak ascending');
     const options=page.locator('.options');
     assert.ok(await options.evaluate(e=>e.scrollWidth<=e.clientWidth));
     assert.match(await options.locator('tbody tr').first().innerText(),/Peak GiB/);

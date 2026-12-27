@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Sort comparison results by peak, capacity or maximum requests with keyboard-accessible headers and a phone selector.
+
 - Keep slider tracks and the capacity boundary visible with forced system colors.
 
 - Load project scripts and styles only for team sessions.
