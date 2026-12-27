@@ -27,7 +27,7 @@ Work in order within a dependency chain. Independent design and documentation wo
 
 ## Visual direction
 
-**Next design review** · [Responsive redesign plan](docs/ui-redesign.md) · [Local interactive concept](docs/planner-concept.html)
+**v0.10 · Responsive design in progress** · [Responsive redesign plan](docs/ui-redesign.md) · [Local interactive concept](docs/planner-concept.html)
 
 - [ ] Redesign the web workspaces for phones, tablets and desktops. Preserve Byte, refresh both palettes and the SVG artwork, and check the terminal companion. Track the individual steps and acceptance tests in the redesign plan. The existing design checks below describe the previous release.
 

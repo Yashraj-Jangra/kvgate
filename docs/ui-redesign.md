@@ -54,7 +54,7 @@ Use 120–180 ms focus, drawer and panel transitions. Stop activity indicators o
 
 ## Implementation order
 
-Keep the existing planner usable after every step. Make a focused commit per checked change and update the changelog with shipped behavior. Decide the release number when implementation starts.
+Keep the existing planner usable after every step. Make a focused commit per checked change and update the changelog with shipped behavior. Development version is `0.10.0-dev`. Keep the milestone open until the production checks below pass.
 
 - [ ] **Baseline and shell** — Extend `scripts/visual-check.cjs` with element bounds and focus checks before changing `style.css` and `workbench.css`. Consolidate repeated breakpoint rules, spacing and typography. Add touch, zoom, drawer, theme, command palette and long-name tests. Preserve actions and shortcuts.
 - [ ] **Planner** — Build the responsive result and editor in `index.html`, `app.js` and `workspace.js`. Connect the evaluator, chart and accessible legend. Include pass, physical overflow, threshold-only failure, invalid input, waiting and stale results. Check pin, edit, restore and export before moving on.

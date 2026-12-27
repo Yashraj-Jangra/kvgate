@@ -1,6 +1,6 @@
 // Run against the built-in demo, never a server with private inputs.
 const assert = require('node:assert/strict');
-const {chromium} = require('playwright-core');
+const browserType = require('playwright-core')[process.env.ENGINE || 'chromium'];
 const fs = require('node:fs');
 const url = process.argv[2] || 'http://127.0.0.1:8787/';
 
@@ -27,6 +27,18 @@ async function verify(page) {
   console.log('Startup ms',Date.now()-start,'decoded bytes',await page.evaluate(()=>performance.getEntriesByType('resource').filter(x=>!x.name.includes('/api')).reduce((a,x)=>a+x.decodedBodySize,0)));
   assert.equal(await el('model').locator('option').count(),18);
   await shot('docs/planner');
+  for (const [width,height] of [[320,568],[390,844],[568,320],[760,900],[761,900],[820,1024],[1024,768],[1151,768],[1440,900],[1920,1080]]) {
+    await page.setViewportSize({width,height});
+    const metrics=await page.evaluate(()=>{
+      const box=id=>document.getElementById(id).getBoundingClientRect();
+      return {width:document.documentElement.scrollWidth,model:box('model').width,
+        gpu:box('GPU').bottom,requests:box('Concurrency').bottom,peak:box('total').top};
+    });
+    assert.equal(metrics.width,width);
+    assert.ok(metrics.peak<height && metrics.model>=220,JSON.stringify(metrics));
+    if(process.env.BOUNDS) console.log(width,metrics);
+  }
+  await page.setViewportSize({width:1440,height:980});
   const edit=Date.now();
   await el('Concurrency').fill('17');
   await settle();
@@ -239,7 +251,7 @@ async function verify(page) {
 }
 
 (async()=>{
-  const browser=await chromium.launch();
+  const browser=await browserType.launch();
   try {
     fs.mkdirSync('dist',{recursive:true});
     await verify(await browser.newPage({viewport:{width:1440,height:980},colorScheme:'light',hasTouch:true}));
