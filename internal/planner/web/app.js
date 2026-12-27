@@ -307,6 +307,43 @@ function chart(hover) {
   g.onclick = e => { $('Concurrency').value=position(e); change('Concurrency'); };
 }
 
+function setupNavigation() {
+  const compact=matchMedia('(max-width:930px)');
+  const quick=$('quick'), trigger=quick.querySelector('summary');
+  const theme=document.querySelector('.appearance');
+  const tools=document.querySelector('.intro .tools');
+  const place=()=>{
+    const focused=document.activeElement;
+    const host=quick.querySelector('div');
+    if (compact.matches) {
+      host.append(theme,tools);
+      if (host.contains(focused)) quick.open=true;
+    } else {
+      $('export').before(theme);
+      document.querySelector('.intro').append(tools);
+      quick.open=false;
+    }
+    if (focused===trigger && !compact.matches) $('launch').focus();
+    else if (focused!==document.body) focused.focus({preventScroll:true});
+  };
+  compact.addEventListener('change',place);
+  place();
+  for (const event of ['pointerdown','focusin']) document.addEventListener(event,e=>{
+    if (quick.open && !quick.contains(e.target)) quick.open=false;
+  });
+  quick.addEventListener('keydown',e=>{
+    if (e.key==='Escape') {
+      quick.open=false;
+      trigger.focus();
+    }
+  });
+  $('collapse').onclick=()=>{
+    const folded=document.body.classList.toggle('folded');
+    $('collapse').setAttribute('aria-expanded',String(!folded));
+    $('collapse').setAttribute('aria-label',folded?'Show sidebar':'Hide sidebar');
+  };
+}
+
 function menu(open) {
   document.body.classList.toggle('menuOpen',open);
   $('menu').setAttribute('aria-expanded',open);
@@ -350,6 +387,7 @@ async function init() {
     const key = e.target.dataset.key;
     if (key) { $(key).value=e.target.value; change(key); }
   };
+  setupNavigation();
   $('menu').onclick = () => menu(true);
   $('scrim').onclick = () => menu(false);
   document.addEventListener('keydown',e => {

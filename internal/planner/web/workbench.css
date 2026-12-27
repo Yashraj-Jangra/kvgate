@@ -43,7 +43,6 @@ dialog .tools{margin-top:16px;justify-content:flex-end}
  .tools{flex-wrap:wrap}
  .tools button{font-size:12px}
  #pin,#save{padding:0 6px}
- #reset{font-size:0;gap:0}
 }
 
 #setup{position:relative}
@@ -101,19 +100,63 @@ kbd{font:11px system-ui;border:1px solid var(--edge);padding:2px 5px;border-radi
 #_settings h3,#_settings .passing{margin:14px 0}
 .example{padding:22px;margin:16px 0;background:var(--well);text-align:center;border-radius:12px}
 .quiet *,.quiet *::after,.quiet *::before{animation:none!important;transition:none!important}
-@media(max-width:1000px){#launch span,#launch kbd{display:none}}
-@media(max-width:430px){#launch{padding:0 7px}.mobileBrand{display:none}}
 @keyframes float-byte{50%{transform:translateY(-7%)}}
 @keyframes signal{50%{opacity:.22}}
 @keyframes reveal{from{opacity:.55;transform:translateY(3px)}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 
+/* The header keeps one set of actions. On compact screens the controls
+   move into the disclosure, preserving the same command handlers. */
+.bar{padding-inline:var(--inset);height:72px}
+#collapse{display:none}
+#quick{display:none;position:relative}
+#quick summary{width:44px;justify-content:center;letter-spacing:2px}
+#quick summary:after{display:none}
+#quick>div{position:absolute;z-index:6;right:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:12px;width:min(268px,calc(100vw - 32px));max-height:calc(100dvh - 80px);overflow:auto;box-shadow:0 14px 48px #050d2833}
+#quick .tools{display:grid;grid-template-columns:1fr 1fr;margin-top:10px;gap:6px}
+#quick .tools button{width:100%;padding:0 5px;margin:0}
+#quick #pin{grid-column:1/-1}
+#quick .appearance button{flex:1;min-height:44px}
+#quick .tools :is(#undo,#redo):after{content:attr(aria-label)}
+:where(button,input,select,summary){scroll-margin-block:20px}
+@media(min-width:1151px){
+ #collapse{display:flex;width:40px;padding:0}
+ .folded #rail{display:none}
+ .folded .stage{margin-left:0}
+ .folded .mobileBrand{display:block}
+}
 @media(max-width:1150px){
  .stage{margin-left:0}
  body:not(.menuOpen) #rail{display:none}
  #menu,.mobileBrand{display:flex}
- .mobileBrand{margin-right:6px}
  .menuOpen #rail{animation:reveal var(--speed) ease-out}
+ #menu{width:44px;padding:0}
+}
+@media(max-width:1000px){#launch span,#launch kbd{display:none}}
+@media(max-width:930px){
+ #quick{display:block}
+ .intro p,.crumb{display:none}
+ .bar{height:60px;gap:6px}
+ .actions{gap:6px}
+ #export{padding:0 12px}
+ #export span{display:none}
+ #launch{padding:0;width:44px}
+ main{padding-top:16px}
+ .intro{margin-bottom:14px}
+ h1{font-size:clamp(23px,4vw,30px)}
+}
+@media(max-width:1150px),(pointer:coarse){
+ button,summary,td button,#rail button,.appearance button{min-height:44px}
+ .appearance button{width:44px}
+ select,input:not([type=checkbox],[type=range]),.control input[type=number]{height:44px;font-size:16px}
+ input[type=range]{height:40px;margin-top:2px}
+ input[type=range]::-webkit-slider-thumb{width:20px;height:20px}
+ #import{top:7px}
+}
+@media(max-width:370px){
+ .bar{padding-inline:6px;gap:2px}
+ .actions{gap:4px}
+ #export{font-size:0;gap:0;width:44px}
 }
 @media(min-width:761px) and (max-width:930px){
  .layout{grid-template-columns:284px minmax(0,1fr)}
@@ -129,15 +172,6 @@ kbd{font:11px system-ui;border:1px solid var(--edge);padding:2px 5px;border-radi
 }
 @media(max-width:760px){
  :root{--gap:14px;--inset:14px;--radius:14px}
- main{padding-top:18px}
- .bar{height:58px;gap:4px}
- #menu{padding:0 8px}
- #export{padding:0 10px}
- #export span{display:none}
- .appearance button{width:26px}
- .intro{margin-bottom:14px}
- .tools{gap:4px}
- .tools button{padding:0 9px}
  .layout{display:flex;flex-direction:column;align-items:stretch}
  #dashboard,#results{display:contents}
  #violations{order:-4}
@@ -162,7 +196,7 @@ kbd{font:11px system-ui;border:1px solid var(--edge);padding:2px 5px;border-radi
  .actions{gap:6px}
 }
 @media(max-width:370px){
- .art,.mobileBrand{display:none}
+ .art{display:none}
  .stats>div{padding:0 7px}
  .stats small{font-size:11px}
  .stats strong{font-size:18px}

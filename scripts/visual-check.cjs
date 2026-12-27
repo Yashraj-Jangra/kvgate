@@ -9,6 +9,11 @@ async function verify(page) {
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(8000);
   const el=id=>page.locator('#'+id);
+  const resize=async size=>{
+    await page.setViewportSize(size);
+    // Let media-query listeners finish moving the toolbar before measuring it.
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+  };
   const press=k=>page.keyboard.press(k);
   const run=async id=>{
     await el(id).focus();
@@ -28,7 +33,7 @@ async function verify(page) {
   assert.equal(await el('model').locator('option').count(),18);
   await shot('docs/planner');
   for (const [width,height] of [[320,568],[390,844],[568,320],[760,900],[761,900],[820,1024],[1024,768],[1151,768],[1440,900],[1920,1080]]) {
-    await page.setViewportSize({width,height});
+    await resize({width,height});
     const metrics=await page.evaluate(()=>{
       const box=id=>document.getElementById(id).getBoundingClientRect();
       return {width:document.documentElement.scrollWidth,model:box('model').width,
@@ -38,7 +43,18 @@ async function verify(page) {
     assert.ok(metrics.peak<height && metrics.model>=220,JSON.stringify(metrics));
     if(process.env.BOUNDS) console.log(width,metrics);
   }
-  await page.setViewportSize({width:1440,height:980});
+  await resize({width:1440,height:980});
+  await run('collapse');
+  assert.equal(await el('rail').isVisible(),false);
+  await run('collapse');
+  await resize({width:390,height:844});
+  await page.locator('#quick summary').tap();
+  await page.locator('[value=dark]').tap();
+  await page.locator('#quick [value=light]').focus();
+  await press('Escape');
+  assert.ok(await page.locator('#quick summary').evaluate(e=>e===document.activeElement));
+  await resize({width:1440,height:980});
+  await page.locator('[value=light]').click();
   const edit=Date.now();
   await el('Concurrency').fill('17');
   await settle();
@@ -120,9 +136,9 @@ async function verify(page) {
   if (process.argv.includes('--capture')) {
     const size=page.viewportSize();
     const height=await el('calReport').evaluate(node=>Math.ceil(node.getBoundingClientRect().bottom+scrollY)+32);
-    await page.setViewportSize({width:size.width,height});
+    await resize({width:size.width,height});
     await shot('docs/calibration');
-    await page.setViewportSize(size);
+    await resize(size);
   }
   await run('clearCal');
   await el('calRecording').setInputFiles('examples/holdout.json');
@@ -133,7 +149,7 @@ async function verify(page) {
   await el('calRecording').setInputFiles({name:'private.json',mimeType:'application/json',buffer:Buffer.from('{"prompt":"private"}')});
   await page.waitForFunction(()=>document.querySelector('#calMessage').textContent.includes('No new data'));
   for (const width of [320,390,768,1024,1440]){
-    await page.setViewportSize({width,height:980});
+    await resize({width,height:980});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
   }
   await run('clearCal');
@@ -178,7 +194,7 @@ async function verify(page) {
   await run('seeded');
   await el('simResults').waitFor();
   for (const width of [320,390,768,1024,1440]) {
-    await page.setViewportSize({width,height:980});
+    await resize({width,height:980});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
   }
   await run('overview');
@@ -217,7 +233,7 @@ async function verify(page) {
     document.querySelector('#perUnit').textContent='Gibibytes par requête';
   });
   for (const width of [1440,1024,768,720,390,320]) {
-    await page.setViewportSize({width,height:930});
+    await resize({width,height:930});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
     if (width===390) await shot('dist/narrow');
   }
@@ -229,13 +245,13 @@ async function verify(page) {
   await zoomed.locator('#verdict').waitFor();
   assert.equal(await zoomed.evaluate(()=>document.documentElement.scrollWidth),720);
   await zoomed.close();
-  await page.setViewportSize({width:390,height:930});
+  await resize({width:390,height:930});
   await page.locator('#menu').tap();
   await page.locator('#overview').tap();
   await page.locator('#matrix .miss').first().waitFor();
   await page.locator('#matrix .miss').first().tap();
   await el('violations').waitFor();
-  await page.setViewportSize({width:1440,height:980});
+  await resize({width:1440,height:980});
   let resume;
   const blocked=new Promise(resolve=>{resume=resolve;});
   await page.route('**/api/analyze',async route=>{await blocked;await route.continue();},{times:1});

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Memory planner · kvgate</title>
-<meta name="theme-color" content="#1339ef">
+<meta name="theme-color" content="#f5f7fc">
 <script src="/theme.js"></script>
 <link rel="stylesheet" href="/style.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -50,6 +50,7 @@
 <button id="scrim" aria-label="Close navigation" hidden></button>
 <div class="stage">
 <div class="bar">
+ <button id="collapse" aria-label="Hide sidebar" aria-expanded="true" aria-controls="rail" data-icon="menu"></button>
  <button id="menu" aria-label="Open navigation" aria-expanded="false" aria-controls="rail" data-icon="menu"></button>
  <img class="mobileBrand" src="/favicon.svg" alt="kvgate" width="32" height="32">
  <div class="crumb"><span data-icon="folder">Workspace</span><span>/</span><b id="current">Planner</b></div>
@@ -61,7 +62,8 @@
   <button value="system" aria-label="Follow system theme" title="Follow system theme" data-icon="monitor"></button>
  </div>
 
-  <button class="primary" id="export" data-icon="download">Export<span> plan</span></button>
+  <details id="quick"><summary aria-label="Appearance and plan actions">•••</summary><div></div></details>
+  <button class="primary" id="export" aria-label="Export plan" data-icon="download">Export<span> plan</span></button>
  </div>
 </div>
 <main>

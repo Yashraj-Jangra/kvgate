@@ -14,7 +14,7 @@
   function apply() {
     const dark = preference === 'system' ? system.matches : preference === 'dark';
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    bar.content = dark ? '#0e1525' : '#1339ef';
+    bar.content = dark ? '#0b1425' : '#f5f7fc';
   }
   apply();
   system.addEventListener('change', apply);
