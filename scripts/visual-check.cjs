@@ -53,7 +53,11 @@ async function verify(page) {
   await resize({width:390,height:844});
   await el('MaxModelLen').evaluate(e=>e.scrollIntoView({block:'start'}));
   await el('summaryLink').waitFor();
-  await el('summaryLink').tap();
+  // Scroll-into-view on a sticky element can scroll it back to its static
+  // position in Firefox. Tap its visible hit target as a touch user would.
+  const linkBox=await el('summaryLink').boundingBox();
+  await page.touchscreen.tap(linkBox.x+linkBox.width/2,linkBox.y+linkBox.height/2);
+  await page.waitForFunction(()=>document.activeElement.id==='budget');
   assert.ok(await el('budget').evaluate(e=>e.getBoundingClientRect().top>=0));
   await page.locator('#quick summary').tap();
   await page.locator('[value=dark]').tap();
@@ -179,8 +183,7 @@ async function verify(page) {
   await el('calRecording').setInputFiles('examples/holdout.json');
   await el('calReport').waitFor();
   await el('calProfile').setInputFiles({name:'profile.json',mimeType:'application/json',buffer:fs.readFileSync(profileFile)});
-  await el('calReport').waitFor();
-  assert.equal(await el('calMode').innerText(),'Held-out workload');
+  await el('calMode').filter({hasText:'Held-out workload'}).waitFor();
   await el('calRecording').setInputFiles({name:'private.json',mimeType:'application/json',buffer:Buffer.from('{"prompt":"private"}')});
   await page.waitForFunction(()=>document.querySelector('#calMessage').textContent.includes('No new data'));
   for (const width of [320,390,768,1024,1440]){

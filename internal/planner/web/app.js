@@ -461,7 +461,7 @@ async function init() {
   $('help').onclick = () => $('guide').showModal();
   $('close').onclick = () => $('guide').close();
   setupTransfer();
-  new ResizeObserver(() => chart()).observe($('graph'));
+  new ResizeObserver(() => requestAnimationFrame(() => chart())).observe($('graph'));
   analysis = initial;
   const isTeam=response.headers.get('X-Kvgate-Team')==='1';
   if (isTeam) window.setupTeam();
