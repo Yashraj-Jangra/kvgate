@@ -464,7 +464,18 @@ async function init() {
   new ResizeObserver(() => requestAnimationFrame(() => chart())).observe($('graph'));
   analysis = initial;
   const isTeam=response.headers.get('X-Kvgate-Team')==='1';
-  if (isTeam) window.setupTeam();
+  if (isTeam) {
+    const styles = new Promise((resolve,reject) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = '/team.css';
+      link.onload = resolve;
+      link.onerror = () => reject(Error('Could not load project styles.'));
+      document.head.append(link);
+    });
+    await Promise.all([styles, import('/team.js')]);
+    window.setupTeam();
+  }
   setupWorkspace();
   document.body.classList.remove('starting');
   $('sessionLabel').textContent = isTeam?'Team session':['localhost','127.0.0.1','[::1]'].includes(location.hostname) ? 'Local session' : 'Planner online';

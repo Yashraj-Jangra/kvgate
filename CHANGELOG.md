@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Load project scripts and styles only for team sessions.
+
 - Illustrate weights, KV blocks and overhead in Help. Keep Byte visible in compact navigation, loading, recovery and empty states.
 
 - Show excess GiB directly in the full-screen terminal and keep the memory key readable down to 32 columns.

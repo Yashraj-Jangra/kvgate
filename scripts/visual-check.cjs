@@ -31,6 +31,8 @@ async function verify(page) {
   await page.waitForFunction(()=>document.querySelector('#total').textContent==='33.46');
   console.log('Startup ms',Date.now()-start,'decoded bytes',await page.evaluate(()=>performance.getEntriesByType('resource').filter(x=>!x.name.includes('/api')).reduce((a,x)=>a+x.decodedBodySize,0)));
   assert.equal(await el('model').locator('option').count(),18);
+  assert.deepEqual(await page.evaluate(()=>performance.getEntriesByType('resource')
+    .filter(r=>/\/team\.(js|css)$/.test(r.name)).map(r=>r.name)),[]);
   await shot('docs/planner');
   await run('help');
   await el('guide').waitFor();
