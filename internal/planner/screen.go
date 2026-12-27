@@ -204,7 +204,11 @@ func (u *screen) frame(width, height int, color bool) string {
 		gate, tone = "FAIL", "1;91"
 	}
 	if width < 32 || height < 10 {
-		return clip(fmt.Sprintf("%s q:quit %.2f GiB | resize", gate, r.PeakVRAMGiB), w)
+		status := fmt.Sprintf("%s q:quit %.2f GiB | resize", gate, r.PeakVRAMGiB)
+		if len(status) > w {
+			status = gate + " q:quit"
+		}
+		return clip(status, w)
 	}
 	wide := height >= 24 && w >= 76
 	if wide {
@@ -228,15 +232,35 @@ func (u *screen) frame(width, height int, color bool) string {
 	if wide {
 		line("90", "%s", strings.Repeat("-", w))
 	}
-	line(tone, "%s  %.2f / %.2f GiB   %.1f%% used   %+.2f GiB free", gate, r.PeakVRAMGiB, r.TotalVRAMGiB, r.VRAMUsedPct, r.HeadroomGiB)
+	margin, state := r.HeadroomGiB, "free"
+	if margin < 0 {
+		margin, state = -margin, "over"
+	}
+	used := fmt.Sprintf("%.2f / %.2f GiB", r.PeakVRAMGiB, r.TotalVRAMGiB)
+	space := fmt.Sprintf("%.2f GiB %s", margin, state)
+	status := fmt.Sprintf("%s  %s   %.1f%% used   %s", gate, used, r.VRAMUsedPct, space)
+	if len(status) > w {
+		status = gate + "  " + used + "  " + space
+	}
+	if len(status) > w {
+		status = fmt.Sprintf("%s %.2f GiB  %s", gate, r.PeakVRAMGiB, space)
+	}
+	if len(status) > w {
+		status = gate + "  " + space
+	}
+	line(tone, "%s", status)
 	n := w
 	scale := float64(n) / max(r.TotalVRAMGiB, r.PeakVRAMGiB)
 	a := min(n, int(scale*r.WeightGiB+.5))
 	b := min(n-a, int(scale*r.KVTotalGiB+.5))
 	c := min(n-a-b, int(scale*r.OverheadGiB+.5))
-	lines = append(lines, paint("92", strings.Repeat("#", a))+paint("96", strings.Repeat("=", b))+paint("93", strings.Repeat("+", c))+paint("90", strings.Repeat(".", n-a-b-c)))
+	lines = append(lines, paint("94", strings.Repeat("#", a))+paint("96", strings.Repeat("=", b))+paint("93", strings.Repeat("+", c))+paint("90", strings.Repeat(".", n-a-b-c)))
 	if height >= 15 {
-		line("37", "# Weights %.2f  = KV %.2f  + Buffer %.2f GiB", r.WeightGiB, r.KVTotalGiB, r.OverheadGiB)
+		legend := fmt.Sprintf("# Weights %.2f  = KV %.2f  + Buffer %.2f GiB", r.WeightGiB, r.KVTotalGiB, r.OverheadGiB)
+		if len(legend) > w {
+			legend = "# Weights  = KV  + Buffer"
+		}
+		line("37", "%s", legend)
 	}
 	if d := u.a.Diff; d != nil {
 		line("1;96", "PIN  %+.2f GiB  %+.1f%%   %d max requests change", d.DeltaPeakGiB, d.DeltaPeakPct, d.DeltaMaxConcurrency)

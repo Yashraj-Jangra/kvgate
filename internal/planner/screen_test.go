@@ -6,6 +6,31 @@ import (
 	"testing"
 )
 
+func TestScreenMemorySummary(t *testing.T) {
+	s, err := New("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	u, err := newScreen(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ cmd, gate, peak, space string }{
+		{"requests 16", "PASS", "33.46", "46.54 GiB free"},
+		{"requests 80", "FAIL", "97.46", "17.46 GiB over"},
+	} {
+		u.edit(tc.cmd)
+		for _, width := range []int{32, 42, 55, 80} {
+			frame := u.frame(width, 16, false)
+			for _, word := range []string{tc.gate, tc.peak, tc.space, "# Weights", "= KV", "+ Buffer", "q Quit"} {
+				if !strings.Contains(frame, word) {
+					t.Fatalf("missing %q at %d columns:\n%s", word, width, frame)
+				}
+			}
+		}
+	}
+}
+
 func TestScreenKeysAndSize(t *testing.T) {
 	s, err := New("")
 	if err != nil {

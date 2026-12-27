@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Show excess GiB directly in the full-screen terminal and keep the memory key readable down to 32 columns.
+
 - Browse saved plans and history as a grid, confirm removal from the tab, and use larger project actions on small screens.
 
 - Step through replay and calibration samples using touch buttons or the keyboard. Keep row labels visible when scrolling wide results.
