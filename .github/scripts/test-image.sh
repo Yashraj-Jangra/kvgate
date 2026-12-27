@@ -42,6 +42,9 @@ curl -fsS "$base/healthz"
 docker exec "$cid" /kvgate web --healthcheck
 headers=(-H 'Host: planner.example' -H 'Origin: https://planner.example')
 curl -fsS "${headers[@]}" "$base/" | grep 'Memory planner' >/dev/null
+for asset in favicon stack poses memory-guide kvgate kvgate-dark; do
+  curl -fsS "${headers[@]}" "$base/$asset.svg" | grep '<svg' >/dev/null
+done
 curl -fsS "${headers[@]}" "$base/api/session" | jq '{Scenario:.Initial}' |
   curl -fsS "${headers[@]}" -H 'Content-Type: application/json' --data-binary @- "$base/api/analyze" |
   jq -e '.Result.passed and .Result.peak_vram_gib > 0'
