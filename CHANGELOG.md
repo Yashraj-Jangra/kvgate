@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Mark the memory capacity boundary on overflow and distinguish device limits, policy failures and stale estimates. Follow the compact budget link while editing a long mobile form.
+
 - Keep the verdict and primary device controls together on phones. Tablets pair inputs below the result, with the full editor alongside results when space allows.
 
 - Refresh light and dark palettes. Collapse the desktop sidebar or open the compact actions menu on small screens for appearance, undo, reset, pin and save.

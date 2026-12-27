@@ -128,6 +128,7 @@ async function post(path,extra={}) {
 
 async function update() {
   const rev = ++pending;
+  $('summaryLink').textContent='Checking…';
   beginActivity('Updating estimates…');
   $('export').disabled = $('save').disabled = $('pin').disabled = true;
   $('results').setAttribute('aria-busy','true');
@@ -148,7 +149,11 @@ async function update() {
       $('results').inert=true;
       $('baseline').hidden = true;
       $('architecture').textContent = '';
-      message(e.message);
+      $('summaryLink').textContent='Check inputs';
+      $('summaryLink').href='#error';
+      $('verdict').className='badge fail';
+      $('verdict').textContent='Out of date';
+      message(e.message+' Previous results are out of date.');
     }
   } finally {
     if (rev === pending) {
@@ -167,6 +172,9 @@ function render({Result:r, Diff:d, Fit}) {
   $('capacity').textContent = '/ '+fmt(cap)+' GiB';
   $('verdict').className = 'badge'+(passed ? '' : ' fail');
   $('verdict').innerHTML = passed ? icon('pass')+'Within budget' : icon('fail')+'Gate failed';
+  $('summaryLink').href='#budget';
+  $('summaryLink').textContent=(passed?'Pass':'Fail')+' · '+r.peak_vram_gib.toFixed(2)+' GiB';
+  $('summaryLink').classList.toggle('reason',!passed);
   $('max').textContent = fmt(r.max_safe_concurrency);
   $('perSeq').textContent = fmt(r.kv_per_seq_gib >= 1 ? r.kv_per_seq_gib : r.kv_per_seq_mib);
   $('perUnit').textContent = r.kv_per_seq_gib >= 1 ? 'GiB' : 'MiB';
@@ -179,6 +187,8 @@ function render({Result:r, Diff:d, Fit}) {
   $('margin').textContent = fmt(Math.abs(r.headroom_gib))+' GiB '+(r.headroom_gib<0?'over budget':'free');
   const parts = [r.weight_gib,r.kv_total_gib,r.overhead_gib,r.headroom_gib];
   const labels = ['Weights','KV cache','Overhead',r.headroom_gib<0?'Over budget':'Headroom'];
+  $('ring').classList.toggle('over',r.headroom_gib<0);
+  $('ring').style.setProperty('--limit',100*cap/Math.max(cap,r.peak_vram_gib)+'%');
   $('ring').innerHTML = parts.map((n,i) => n<=0?'':
     `<i data-i="${i}" style="width:${100*n/Math.max(cap,r.peak_vram_gib)}%;background:var(--s${i+1})"></i>`).join('');
   $('legend').innerHTML = parts.map((n,i) =>
@@ -197,6 +207,12 @@ function render({Result:r, Diff:d, Fit}) {
   const findings = (d || r).findings || [];
   $('violations').hidden = !findings.length;
   $('violations').replaceChildren();
+  if (findings.length) {
+    const title=document.createElement('strong');
+    title.textContent=r.headroom_gib<0 ? fmt(-r.headroom_gib)+' GiB over total capacity'
+      : findings.some(f=>f.rule_id==='KVG001') ? 'Device memory exceeded' : 'Plan constraints failed';
+    $('violations').append(title);
+  }
   for (const f of findings) {
     const line = document.createElement('div');
     line.textContent = f.rule_id+' · '+f.message;
@@ -388,6 +404,15 @@ async function init() {
     if (key) { $(key).value=e.target.value; change(key); }
   };
   setupNavigation();
+  $('summaryLink').onclick=e=>{
+    e.preventDefault();
+    const target=document.querySelector(e.currentTarget.hash);
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center'});
+  };
+  new IntersectionObserver(([entry])=>{
+    $('summaryLink').hidden=entry.boundingClientRect.bottom>0 || $('dashboard').hidden;
+  }).observe(document.querySelector('.hero'));
   $('menu').onclick = () => menu(true);
   $('scrim').onclick = () => menu(false);
   document.addEventListener('keydown',e => {

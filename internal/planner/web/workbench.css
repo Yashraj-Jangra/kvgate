@@ -39,7 +39,7 @@ dialog .tools{margin-top:16px;justify-content:flex-end}
 @container (max-width:500px){.plans{display:grid;grid-template-columns:minmax(0,1fr)}.plans .snapshot{max-width:none}}
 @container (min-width:501px){.plans:has(.snapshot:nth-child(3)) .snapshot:first-child{position:sticky;left:0;z-index:1}}
 #setup{position:relative}
-#import{position:absolute;right:11px;top:14px;color:var(--blue);gap:5px;font-size:12px}
+#import{margin-right:-8px;color:var(--blue);gap:5px;font-size:12px}
 .dropHint,#paper{display:none}
 .drop{outline:3px dashed var(--blue)}
 .drop .dropHint{display:block;color:var(--blue)}
@@ -137,7 +137,7 @@ kbd{font:11px system-ui;border:1px solid var(--edge);padding:2px 5px;border-radi
  select,input:not([type=checkbox],[type=range]),.control input[type=number]{height:44px;font-size:16px}
  input[type=range]{height:40px;margin-top:2px}
  input[type=range]::-webkit-slider-thumb{width:20px;height:20px}
- #import{top:7px}
+ #import{min-width:44px}
 }
 @media(max-width:370px){
  .bar{padding-inline:6px;gap:2px}
@@ -162,7 +162,7 @@ kbd{font:11px system-ui;border:1px solid var(--edge);padding:2px 5px;border-radi
  .stats .icon{display:none}
  .filters>select{margin-left:0}
  .switch button{padding:0 7px}
- #setup h2{padding-bottom:12px}
+ #setup .editorHead{margin-top:-8px;padding-bottom:4px}
  form label,.control{margin-top:12px}
  #architecture,.ends{margin-top:4px;font-size:12px}
 }
@@ -207,6 +207,7 @@ kbd{font:11px system-ui;border:1px solid var(--edge);padding:2px 5px;border-radi
  .summary{padding:13px 14px 5px}
  .alloc{padding:5px 14px 11px}
  #setup{padding:13px}
+ #setup .editorHead{margin-top:-10px;padding-bottom:2px}
  #setup label{margin-top:9px}
  #setup .control label{margin:0}
  #setup select,#setup .row input{margin-top:4px}
