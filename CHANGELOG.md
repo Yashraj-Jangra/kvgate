@@ -6,28 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Planner and terminal
+
 - Sort comparison results by peak, capacity or maximum requests with keyboard-accessible headers and a phone selector.
-
 - Keep slider tracks and the capacity boundary visible with forced system colors.
-
 - Load project scripts and styles only for team sessions.
-
 - Illustrate weights, KV blocks and overhead in Help. Keep Byte visible in compact navigation, loading, recovery and empty states.
-
 - Show excess GiB directly in the full-screen terminal and keep the memory key readable down to 32 columns.
-
 - Browse saved plans and history as a grid, confirm removal from the tab, and use larger project actions on small screens.
-
 - Step through replay and calibration samples using touch buttons or the keyboard. Keep row labels visible when scrolling wide results.
-
 - Read the workload map as a table with token counts, requests, peak GiB and decision reasons. Each focused cell also reports those coordinates.
-
 - Read per-option peak changes from the current plan in Compare and Hardware. Narrow panels group device, limits, decision and action together.
-
 - Mark the memory capacity boundary on overflow and distinguish device limits, policy failures and stale estimates. Follow the compact budget link while editing a long mobile form.
-
 - Keep the verdict and primary device controls together on phones. Tablets pair inputs below the result, with the full editor alongside results when space allows.
-
 - Refresh light and dark palettes. Collapse the desktop sidebar or open the compact actions menu on small screens for appearance, undo, reset, pin and save.
 
 ## [0.9.0] - 2026-12-26

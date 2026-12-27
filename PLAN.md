@@ -29,7 +29,8 @@ Work in order within a dependency chain. Independent design and documentation wo
 
 **v0.10 · Responsive design in progress** · [Responsive redesign plan](docs/ui-redesign.md) · [Local interactive concept](docs/planner-concept.html)
 
-- [ ] Redesign the web workspaces for phones, tablets and desktops. Preserve Byte, refresh both palettes and the SVG artwork, and check the terminal companion. Track the individual steps and acceptance tests in the redesign plan. The existing design checks below describe the previous release.
+- [x] Implement the responsive workspaces, both palettes, local Byte illustrations and compact terminal summary. [View the mobile planner](docs/planner-mobile.png) and [the over-budget state](docs/planner-overflow.png).
+- [ ] Complete the remaining real-device and assistive technology checks in the [verification record](docs/ui-redesign.md#verification-record) before closing v0.10. The older design checks below describe previous releases.
 
 Keep Byte's white pixel guardian, cobalt blue and lime antenna. Use dark navy surfaces, restrained borders, legible secondary text and tabular numerals. Reserve lime for the primary action or active location. Label pass, fail and unknown with words and distinct icons. A busy dashboard should still make the decision, peak GiB and limiting factor obvious.
 
