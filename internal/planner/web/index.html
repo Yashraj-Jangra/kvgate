@@ -305,7 +305,12 @@
   <article class="card" id="_explorer" data-panel hidden><div id="dimensions"></div></article>
   <section id="_overview" data-panel hidden>
    <article class="card"><h2 data-icon="grid">Workload map</h2><p>Peak GiB at each context length and request count →</p>
-    <div id="matrix"></div><p id="detail" role="status"></p></article>
+    <div id="matrix"></div><p id="detail" role="status"></p>
+    <details id="gridList"><summary>Workload values and constraints</summary>
+     <div class="table" tabindex="0" role="region" aria-label="Workload values">
+      <table><thead><tr><th>Tokens</th><th>Requests</th><th>Peak GiB</th><th>Decision</th></tr></thead><tbody id="gridRows"></tbody></table>
+     </div>
+    </details></article>
    <article class="card"><h2 data-icon="chip">Device allocation</h2><div id="allocation"></div></article>
   </section>
   <details class="card notes"><summary data-icon="info">Assumptions and calculations</summary><ul id="assumptions"></ul></details>

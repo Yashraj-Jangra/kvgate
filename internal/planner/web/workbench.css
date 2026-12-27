@@ -274,6 +274,17 @@ kbd{font:11px system-ui;border:1px solid var(--edge);padding:2px 5px;border-radi
  #tables .switch{width:100%}
  #tables .switch button{font-size:13px;flex:auto;padding-inline:4px}
 }
+#gridList{border-top:1px solid var(--edge);margin-top:14px;padding-top:6px}
+#gridList summary{color:var(--blue)}
+#gridList .table{max-height:22rem}
+#gridList th{position:sticky;top:0}
+#gridList td:last-child{min-width:11rem;text-align:left;overflow-wrap:anywhere}
+#detail{background:var(--well);color:var(--fg);border-radius:10px;padding:12px}
+#matrix button:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+#dimensions section,#allocation section{border:1px solid var(--edge);border-radius:14px;background:var(--well);padding:16px;margin:12px 0}
+#dimensions h3{margin-bottom:6px}
+#dimensions .diagram{height:12px}
+#allocation .head{flex-wrap:wrap}
 @media(forced-colors:active){
  button,.hero,#ring i,.badge{border:1px solid ButtonText}
  .active,[aria-pressed=true]{outline:2px solid Highlight}

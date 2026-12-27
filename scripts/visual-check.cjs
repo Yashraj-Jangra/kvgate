@@ -231,6 +231,11 @@ async function verify(page) {
   }
   await run('overview');
   await page.locator('#matrix .miss').first().waitFor();
+  const cells=page.locator('#matrix button');
+  await cells.first().focus();
+  assert.match(await el('detail').innerText(),/tokens × .* requests/);
+  await page.locator('#gridList summary').click();
+  assert.equal(await page.locator('#gridRows tr').count(),await cells.count());
   await run('optimize');
   await page.locator('[data-choice]').first().press('Enter');
   await settle();
