@@ -38,13 +38,6 @@ dialog .tools{margin-top:16px;justify-content:flex-end}
 #library{container-type:inline-size}
 @container (max-width:500px){.plans{display:grid;grid-template-columns:minmax(0,1fr)}.plans .snapshot{max-width:none}}
 @container (min-width:501px){.plans:has(.snapshot:nth-child(3)) .snapshot:first-child{position:sticky;left:0;z-index:1}}
-@media(max-width:760px){
- #library,#tables{order:-2}
- .tools{flex-wrap:wrap}
- .tools button{font-size:12px}
- #pin,#save{padding:0 6px}
-}
-
 #setup{position:relative}
 #import{position:absolute;right:11px;top:14px;color:var(--blue);gap:5px;font-size:12px}
 .dropHint,#paper{display:none}
@@ -71,19 +64,12 @@ dialog .tools{margin-top:16px;justify-content:flex-end}
 .meter{background:#47577a}
 .diagram i{background:repeating-linear-gradient(90deg,var(--blue) 0 11px,transparent 11px 13px)}
 td details{max-width:230px;min-width:82px;text-align:left}
-@media(max-width:760px){[data-panel]{order:-2}#matrix{gap:4px;font-size:11px}#matrix button,#matrix small{font-size:11px}}
 .snapshot .delta{display:block}
 .snapshot .head{align-items:flex-start;flex-wrap:wrap}
 .snapshot h3{min-width:0}
 #violations{padding-left:80px;background-image:url(/poses.svg#error);background-position:8px 12px;background-repeat:no-repeat;background-size:64px auto;min-height:66px}
 #library .head{flex-wrap:wrap}
 #violations button{white-space:normal;text-align:left}
-@media(min-width:761px) and (max-width:900px){
- .layout{grid-template-columns:270px minmax(0,1fr)}
- #setup{padding:16px}
- .eyebrow{font-size:13px;gap:7px}
- .art{top:4%;height:90%}
-}
 @media(max-width:370px){#import{font-size:0;gap:0}#import .icon{width:18px}}
 .candidate{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:16px 0;overflow-wrap:anywhere}
 .candidate button{flex:none;color:var(--blue)}
@@ -158,49 +144,100 @@ kbd{font:11px system-ui;border:1px solid var(--edge);padding:2px 5px;border-radi
  .actions{gap:4px}
  #export{font-size:0;gap:0;width:44px}
 }
-@media(min-width:761px) and (max-width:930px){
- .layout{grid-template-columns:284px minmax(0,1fr)}
- .art{width:33%}
- .stats small{display:block}
- .stats .icon{display:none}
-}
+/* Reflow the workspace before the editor gets squeezed. */
 @media(max-width:930px){
- .head{flex-wrap:wrap}
- .stats strong{display:block;font-size:21px}
- #legend{grid-template-columns:1fr 1fr}
- .crumb span,.crumb{display:none}
-}
-@media(max-width:760px){
- :root{--gap:14px;--inset:14px;--radius:14px}
+ :root{--gap:14px;--inset:clamp(12px,3vw,24px);--radius:16px}
+ .head,.baseline,.tools{flex-wrap:wrap}
+ #delta{flex-basis:100%}
  .layout{display:flex;flex-direction:column;align-items:stretch}
  #dashboard,#results{display:contents}
  #violations{order:-4}
  .hero{order:-3}
- #setup{order:-1;padding:17px}
+ #library,#tables,[data-panel]{order:-2}
+ #setup{order:-1;padding:16px}
  .card{padding:16px}
  .stats{padding:16px 0}
  .stats small{display:block}
+ .stats strong{display:block;font-size:21px}
  .stats .icon{display:none}
- .summary{padding:18px 17px 10px}
- .art{width:33%;right:0;top:2%;height:96%}
- .heroText{position:relative}
- .eyebrow{gap:8px;font-size:13px}
- .big strong{font-size:39px}
- .hero p{font-size:12px}
- .alloc{padding:5px 17px 16px}
- #legend{margin-top:10px}
  .filters>select{margin-left:0}
  .switch button{padding:0 7px}
- .baseline{flex-wrap:wrap}
- #delta{flex-basis:100%}
- .actions{gap:6px}
+ #setup h2{padding-bottom:12px}
+ form label,.control{margin-top:12px}
+ #architecture,.ends{margin-top:4px;font-size:12px}
+}
+@media(min-width:650px) and (max-width:930px){
+ #config{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+ #config>hr,#config>#custom,#advanced,#config>.explain,#config>.precision{grid-column:1/-1}
+ #config>.gpu{align-items:start}
+}
+@media(max-width:649px){
+ .intro{margin-bottom:12px}
+ main{padding-top:12px}
+ .bar{height:56px}
+ .summary{padding:16px 16px 8px}
+ .art{width:31%;top:6%;right:1%;height:86%}
+ .eyebrow{gap:8px;font-size:13px}
+ .big strong{font-size:39px}
+ .big{margin:3px 0}
+ .hero p{font-size:13px}
+ .alloc{padding:5px 16px 14px}
+ #legend{margin-top:8px;gap:3px;grid-template-columns:1fr 1fr}
+ #legend>div{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;padding:3px 5px}
+ #legend b{font-size:13px}
+ #legend i{margin-right:1px}
+ #legend>div>span{flex:1}
+ #matrix{gap:4px;font-size:12px}
+ #matrix button,#matrix small{font-size:12px}
+ #setup h2{font-size:17px}
+}
+@media(max-width:479px){
+ #legend{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #legend>div:last-child{display:none}
+ #legend>div{display:grid;grid-template-columns:7px 1fr;gap:1px 5px}
+ #legend b{grid-column:1/-1}
+ #legend i{width:7px;height:7px}
+ .stats>div{padding:0 8px}
+ .stats strong{font-size:19px}
+ .stats small{font-size:12px}
+ .switch button{font-size:12px}
 }
 @media(max-width:370px){
  .art{display:none}
- .stats>div{padding:0 7px}
- .stats small{font-size:11px}
- .stats strong{font-size:18px}
- .switch button{font-size:12px}
+ .summary{padding:13px 14px 5px}
+ .alloc{padding:5px 14px 11px}
+ #setup{padding:13px}
+ #setup label{margin-top:9px}
+ #setup .control label{margin:0}
+ #setup select,#setup .row input{margin-top:4px}
+ #legend>div{padding-inline:4px}
+ #legend b{font-size:12px}
+ .eyebrow{font-size:12px}
+}
+@media(max-height:420px) and (max-width:930px){
+ .intro{margin:0 0 8px}
+ main{padding-top:8px}
+ .art{display:none}
+ .summary{padding:10px 16px 4px}
+ .big strong{font-size:28px}
+ .heroText{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+ .alloc{padding:4px 16px 10px}
+ #legend{margin-top:6px}
+}
+@media(min-width:931px){
+ #setup{padding:20px}
+ .intro{gap:16px}
+ .intro .tools{flex-wrap:wrap}
+ .art{max-width:340px}
+}
+@media(min-width:931px) and (max-width:1300px){
+ .art{width:37%}
+ .stats .icon{display:none}
+}
+@media(max-width:420px){
+ .row{gap:9px}
+ .art{max-height:64px;top:10px}
+ #violations{padding:14px;background-image:none}
 }
 @media(forced-colors:active){
  button,.hero,#ring i,.badge{border:1px solid ButtonText}

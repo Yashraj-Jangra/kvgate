@@ -178,11 +178,11 @@ function render({Result:r, Diff:d, Fit}) {
   $('architecture').textContent = info.join('  ·  ');
   $('margin').textContent = fmt(Math.abs(r.headroom_gib))+' GiB '+(r.headroom_gib<0?'over budget':'free');
   const parts = [r.weight_gib,r.kv_total_gib,r.overhead_gib,r.headroom_gib];
-  const labels = ['Model weights','KV cache','Overhead',r.headroom_gib<0?'Over budget':'Headroom'];
+  const labels = ['Weights','KV cache','Overhead',r.headroom_gib<0?'Over budget':'Headroom'];
   $('ring').innerHTML = parts.map((n,i) => n<=0?'':
     `<i data-i="${i}" style="width:${100*n/Math.max(cap,r.peak_vram_gib)}%;background:var(--s${i+1})"></i>`).join('');
   $('legend').innerHTML = parts.map((n,i) =>
-    `<div tabindex="0"><i style="background:var(--${n<0?'red':'s'+(i+1)})"></i>${labels[i]}<b>${Math.abs(n).toFixed(2)} GiB</b></div>`).join('');
+    `<div tabindex="0"><i style="background:var(--${n<0?'red':'s'+(i+1)})"></i><span>${labels[i]}</span><b>${Math.abs(n).toFixed(2)} GiB</b></div>`).join('');
   [...$('legend').children].forEach((el,i) => {
     const highlight = on => {
       for (const bar of $('ring').children) bar.classList.toggle('dim',on && parts[i]>0 && +bar.dataset.i!==i);

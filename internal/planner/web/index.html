@@ -99,19 +99,25 @@
   <input hidden type="file" accept=".json,application/json" id="file">
   <p class="dropHint">Drop a model config.json to send it to this planner server. Maximum 48 KiB.</p>
   <form id="config" autocomplete="off">
-   <label>Model<select id="model"></select></label>
-   <div id="architecture"></div>
+   <div class="modelChoice">
+    <label>Model<select id="model"></select></label>
+    <div id="architecture"></div>
+   </div>
    <div class="row gpu"><label>GPU<select id="GPU"></select></label><label>Count<input type="number" id="GPUCount" min="1" required></label></div>
    <label id="custom" hidden>VRAM per GPU (GiB)<input id="VRAMGB" type="number" min="0.001" step="any"></label>
-   <div class="row"><label>Weight precision<select id="WeightDtype"></select></label><label>KV precision<select id="KVDtype"></select></label></div>
-   <details class="explain"><summary>How does precision affect memory?</summary><p>Weights hold the model once. KV stores tokens for each request. Lower precision can save memory but requires runtime support and may affect quality.</p></details>
-   <hr>
-   <div class="control"><label for="MaxModelLen">Context length</label><input type="number" id="MaxModelLen" min="1" required></div>
-   <input type="range" min="512" max="32768" step="512" id="context" aria-label="Context length slider">
-   <div class="ends"><span>512</span><span id="contextEnd">32,768 tokens</span></div>
+   <div class="tuning">
    <div class="control"><label for="Concurrency">Concurrent requests</label><input type="number" id="Concurrency" min="1" required></div>
    <input type="range" min="1" max="128" id="requests" aria-label="Concurrent requests slider">
    <div class="ends"><span>1</span><span id="requestsEnd">128</span></div>
+   </div>
+   <div class="tuning">
+   <div class="control"><label for="MaxModelLen">Context length</label><input type="number" id="MaxModelLen" min="1" required></div>
+   <input type="range" min="512" max="32768" step="512" id="context" aria-label="Context length slider">
+   <div class="ends"><span>512</span><span id="contextEnd">32,768 tokens</span></div>
+   </div>
+   <hr>
+   <div class="row precision"><label>Weight precision<select id="WeightDtype"></select></label><label>KV precision<select id="KVDtype"></select></label></div>
+   <details class="explain"><summary>How does precision affect memory?</summary><p>Weights hold the model once. KV stores tokens for each request. Lower precision can save memory but requires runtime support and may affect quality.</p></details>
    <details id="advanced"><summary data-icon="gear">Advanced settings</summary>
     <label>Multi-device layout<select id="TensorParallel"><option value="false">Ideal pooling</option><option value="true">Tensor parallel</option></select></label>
     <label>KV allocation<select id="FullKVCache"><option value="false">Respect sliding windows</option><option value="true">Full context on all layers</option></select></label>

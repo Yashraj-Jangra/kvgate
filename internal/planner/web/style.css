@@ -1,5 +1,6 @@
 /* Shared palette, geometry and interaction tokens. */
 :root {
+ --safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);
  color-scheme:light;
  --bg:#f5f7fc;--panel:white;--well:#f5f7fc;--fg:#16243b;--sub:#53647d;--line:#e2e7f0;--edge:#d6deeb;
  --blue:#2349d8;--tint:#ebf0ff;--capacity:#925200;--red:#b52642;--rose:#fff1f2;
@@ -54,7 +55,7 @@ nav small:first-child{margin-top:0}
 .online{display:flex;align-items:center;gap:8px;padding:17px 10px 0;border-top:1px solid #263350;margin-top:15px;font-size:12px}
 .online i{width:7px;height:7px;background:#bbfd54;border-radius:50%;box-shadow:0 0 0 4px #baff6012}
 #version{margin-left:auto;font-size:10px;color:#aab8dc}
-.stage{margin-left:var(--rail)}
+.stage{margin-left:var(--rail);padding-inline:var(--safe-left) var(--safe-right);padding-bottom:env(safe-area-inset-bottom,0px)}
 .bar,.actions,.tools,.head,.crumb,.crumb span,.intro,.appearance,.switch,.row,.control,.ends,.baseline,.chartkey,.filters{display:flex;align-items:center;gap:10px}
 .bar,.head,.intro,.control,.ends{justify-content:space-between}
 .bar{border-bottom:1px solid var(--line);padding:0 var(--inset);background:var(--panel)}
@@ -71,7 +72,7 @@ main{max-width:1480px;margin:0 auto;padding:26px var(--inset) 40px}
 .intro{margin-bottom:22px;flex-wrap:wrap}
 .intro p{margin-top:5px}
 .tools{gap:8px}
-.layout{display:grid;grid-template-columns:clamp(306px,25vw,362px) minmax(0,1fr);align-items:start;gap:var(--gap)}
+.layout{display:grid;grid-template-columns:clamp(362px,28vw,392px) minmax(0,1fr);align-items:start;gap:var(--gap)}
 .layout>*,#dashboard>*{min-width:0}
 .card{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:21px;box-shadow:var(--shadow)}
 .card>.head+p,.card>h2+p{margin-top:10px}
@@ -101,14 +102,14 @@ details[open]>summary:after{transform:rotate(225deg)}
 #advanced summary{color:var(--blue)}
 #results,#dashboard,#tables{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
 #results.invalid{opacity:.42;pointer-events:none}
-.hero{overflow:hidden;isolation:isolate;border-radius:var(--radius);color:white;position:relative;background:radial-gradient(ellipse at 83% 19%,#466eff 0%,transparent 52%),linear-gradient(118deg,#152dba,#204cee 62%,#183bbc);box-shadow:0 6px 16px #233fca12;--focus:white;--red:#ff9a97}
+.hero{container-type:inline-size;overflow:hidden;isolation:isolate;border-radius:var(--radius);color:white;position:relative;background:radial-gradient(ellipse at 83% 19%,#3156df 0%,transparent 65%),linear-gradient(120deg,#122a85,#193bb7);box-shadow:0 6px 16px #233fca12;--focus:white;--red:#ff9a97}
 .hero:before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(#fff2 1px,transparent 1.2px);background-size:14px 14px;mask-image:linear-gradient(90deg,transparent 20%,black)}
 .summary{position:relative;padding:24px 26px 20px}
-.art{height:113%;width:48%;object-fit:contain;position:absolute;right:1%;top:-3%;pointer-events:none}
+.art{height:100%;width:43%;object-fit:contain;position:absolute;right:1%;top:1%;pointer-events:none}
 .eyebrow{display:flex;align-items:center;gap:14px;font-weight:600;font-size:15px}
 .badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:var(--mint);color:var(--green);font-size:12px;font-weight:650;white-space:nowrap;border-radius:20px}
 .badge.fail{background:var(--rose);color:var(--red)}
-#verdict{background:#c3ff80;color:#133921}
+#verdict{background:#b5f568;color:#0b1425}
 #verdict.fail{background:#ffe0e5;color:#8d1630}
 .badge .icon{width:14px;height:14px;stroke-width:2.25}
 .big{font-size:clamp(19px,1.7vw,27px);color:#dbe5ff;letter-spacing:-.04em;font-weight:500;margin:6px 0 4px;line-height:1.24;overflow-wrap:anywhere}
@@ -123,6 +124,7 @@ details[open]>summary:after{transform:rotate(225deg)}
 #legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:15px -5px -3px}
 #legend>div{padding:3px 5px;font-size:12px;display:grid;grid-template-columns:8px auto;align-items:center;gap:3px 7px;border-radius:7px;color:#edf1ff}
 #legend>div:hover,#legend>div:focus{background:#ffffff1a}
+@container(max-width:555px){#legend{grid-template-columns:1fr 1fr}.art{width:36%}.big strong{font-size:42px}}
 #legend i{width:8px;height:8px;border-radius:2px}
 #legend b{grid-column:2;font-size:15px;color:white;overflow-wrap:anywhere}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:18px 0}

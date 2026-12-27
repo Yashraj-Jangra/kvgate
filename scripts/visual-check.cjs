@@ -41,6 +41,9 @@ async function verify(page) {
     });
     assert.equal(metrics.width,width);
     assert.ok(metrics.peak<height && metrics.model>=220,JSON.stringify(metrics));
+    if(width===320) assert.ok(metrics.gpu<=height,'GPU must be visible without scrolling');
+    if(width===390) assert.ok(metrics.requests<=height,'Workload control below fold');
+    if(width>=650) assert.ok(metrics.model>=320,JSON.stringify(metrics));
     if(process.env.BOUNDS) console.log(width,metrics);
   }
   await resize({width:1440,height:980});
