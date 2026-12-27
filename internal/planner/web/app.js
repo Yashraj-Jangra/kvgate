@@ -250,7 +250,7 @@ function showOptions() {
   const shown = $('passing').checked ? passing : gpu ? [...passing, ...rows.filter(row => !row.Passed)] : rows;
   let note = passing.length+' of '+rows.length+' pass. ';
   if (gpu && passing.length) note += 'Smallest passing budget per device is '+fmt(passing[0].Capacity/result.gpu_count)+' GiB. ';
-  note += 'Memory estimates only. Verify precision support in your serving engine.';
+  note += 'Peak changes are relative to the current plan. Check precision support in your engine.';
   $('options').innerHTML = gpu
     ? comparison('Device comparison','GPU',shown,state.Config.GPU,note)
     : comparison('Weight precision','Weights',shown,result.weight_dtype,note);
@@ -261,9 +261,18 @@ function comparison(title, label, rows, active, note) {
   const body = rows.map(row => {
     const selected = row.Name === active;
     const name = gpu ? row.Label+' · '+fmt(row.Capacity/result.gpu_count)+' GiB' : row.Name.toUpperCase();
-    return `<tr class="${selected?'selected':''}"><td>${name}</td><td>${row.Peak.toFixed(2)}</td><td>${fmt(row.Capacity)}</td><td>${fmt(row.Max)}</td><td><span class="badge ${row.Passed?'':'fail'}">${row.Passed?'Pass':'Fail'}</span>${row.Reason?'<details><summary>Why?</summary><p>'+escapeText(row.Reason)+'</p></details>':''}</td><td><button data-key="${gpu?'GPU':'WeightDtype'}" value="${row.Name}" ${selected?'disabled':''}>${selected?'Active':'Apply'}</button></td></tr>`;
+    const delta = row.Peak-result.peak_vram_gib;
+    const reason = row.Reason ? '<details><summary>Why?</summary><p>'+escapeText(row.Reason)+'</p></details>' : '';
+    return `<tr class="${selected?'selected':''}">
+      <td>${escapeText(name)}</td>
+      <td><span class="field" aria-hidden="true">Peak GiB</span>${row.Peak.toFixed(2)}<small>${signed(delta)} GiB</small></td>
+      <td><span class="field" aria-hidden="true">Total GiB</span>${fmt(row.Capacity)}</td>
+      <td><span class="field" aria-hidden="true">Max requests</span>${fmt(row.Max)}</td>
+      <td><span class="badge ${row.Passed?'':'fail'}">${row.Passed?'Pass':'Fail'}</span>${reason}</td>
+      <td><button data-key="${gpu?'GPU':'WeightDtype'}" value="${row.Name}" ${selected?'disabled':''}>${selected?'Active':'Apply'}<span class="sr"> ${escapeText(name)}</span></button></td>
+    </tr>`;
   }).join('') || '<tr><td class="empty" colspan="6">No passing options. Change the workload or clear the filter.</td></tr>';
-  return `<article class="card"><div class="head"><h2>${icon(gpu?'chip':'layers')}${title}</h2></div><p>${note}</p><div class="table"><table><thead><tr><th>${label}</th><th>Peak GiB</th><th>Total GiB</th><th>Max req.</th><th>Gate</th><th></th></tr></thead><tbody>${body}</tbody></table></div></article>`;
+  return `<article class="card"><div class="head"><h2>${icon(gpu?'chip':'layers')}${title}</h2></div><p>${note}</p><div class="table options"><table><caption class="sr">${title}. Peak differences are relative to the current plan.</caption><thead><tr><th>${label}</th><th>Peak GiB</th><th>Total GiB</th><th>Max req.</th><th>Gate</th><th>Plan</th></tr></thead><tbody>${body}</tbody></table></div></article>`;
 }
 
 function chart(hover) {

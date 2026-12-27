@@ -240,6 +240,40 @@ kbd{font:11px system-ui;border:1px solid var(--edge);padding:2px 5px;border-radi
  .art{max-height:64px;top:10px}
  #violations{padding:14px;background-image:none}
 }
+/* A result stays together at narrow panel widths, even beside a wide editor. */
+#tables,#_optimize{container-type:inline-size}
+.options td:first-child{font-weight:600;overflow-wrap:anywhere}
+.options td small{display:block;color:var(--sub);white-space:nowrap}
+.options td .field{display:none}
+.options button,.candidate button{min-height:42px}
+.options details summary{color:var(--blue)}
+.options td p{font-size:13px;overflow-wrap:anywhere}
+#tables .switch{max-width:100%}
+#tables .filters{gap:12px}
+.filters .passing{min-height:42px;cursor:pointer}
+.passing input{width:17px;height:17px;accent-color:var(--blue);flex:none}
+@container (max-width:680px){
+ .options table,.options tbody{display:block}
+ .options thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .options tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 8px;border:1px solid var(--edge);padding:14px;border-radius:12px;margin-bottom:10px}
+ .options td{display:block;border:none;padding:0;text-align:left;min-width:0;overflow-wrap:anywhere;font-weight:600}
+ .options td:first-child,.options td:nth-child(5){grid-column:1/-1}
+ .options td:first-child{font-size:15px}
+ .options td .field{display:block;font-size:12px;color:var(--sub);font-weight:500}
+ .options td:nth-child(5){grid-row:2}
+ .options td details{display:inline-block;vertical-align:middle;max-width:100%;font-weight:400}
+ .options td button{width:100%;min-height:44px;background:var(--panel);border:1px solid var(--edge)}
+ .options td button:disabled{opacity:1;color:var(--sub)}
+ .filters>select{flex:1 1 150px;max-width:100%;margin:0}
+ .candidate{align-items:flex-start;flex-wrap:wrap}
+ .candidate button{width:100%;min-height:44px}
+ #_optimize .filters{padding-inline:0}
+}
+@container (max-width:370px){
+ #tables .filters{padding:10px}
+ #tables .switch{width:100%}
+ #tables .switch button{font-size:13px;flex:auto;padding-inline:4px}
+}
 @media(forced-colors:active){
  button,.hero,#ring i,.badge{border:1px solid ButtonText}
  .active,[aria-pressed=true]{outline:2px solid Highlight}

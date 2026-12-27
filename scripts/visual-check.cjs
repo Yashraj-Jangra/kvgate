@@ -118,6 +118,14 @@ async function verify(page) {
   await settle();
   assert.equal(await el('Concurrency').inputValue(),'62');
   await shot('docs/compare');
+  for(const id of ['precision','hardware']){
+    await run(id);
+    await resize({width:320,height:750});
+    const options=page.locator('.options');
+    assert.ok(await options.evaluate(e=>e.scrollWidth<=e.clientWidth));
+    assert.match(await options.locator('tbody tr').first().innerText(),/Peak GiB/);
+    await resize({width:1440,height:980});
+  }
 
   await run('export');
   const link=await el('link').inputValue();
