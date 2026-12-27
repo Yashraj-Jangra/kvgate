@@ -50,7 +50,10 @@ async function verify(page) {
     assert.equal(metrics.width,width);
     assert.ok(metrics.peak<height && metrics.model>=220,JSON.stringify(metrics));
     if(width===320) assert.ok(metrics.gpu<=height,'GPU must be visible without scrolling');
-    if(width===390) assert.ok(metrics.requests<=height,'Workload control below fold');
+    if(width===390) {
+      assert.ok(metrics.requests<=height,'Workload control below fold');
+      await shot('docs/planner-mobile');
+    }
     if(width>=650) assert.ok(metrics.model>=320,JSON.stringify(metrics));
     if(process.env.BOUNDS) console.log(width,metrics);
   }
@@ -108,8 +111,28 @@ async function verify(page) {
   await run('reset');
   await settle();
   await page.locator('#advanced summary').click();
+  if (process.argv.includes('--capture')) {
+    await resize({width:390,height:844});
+    await el('Concurrency').fill('80');
+    await settle();
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await shot('docs/planner-overflow');
+    await resize({width:1440,height:980});
+    await run('reset');
+    await settle();
+  }
   await run('pin');
   await settle();
+  await el('Concurrency').fill('80');
+  await settle();
+  await resize({width:390,height:844});
+  assert.equal(await el('total').textContent(),'97.46');
+  assert.equal(await el('Concurrency').inputValue(),'80');
+  await run('restore');
+  await settle();
+  assert.equal(await el('total').textContent(),'33.46');
+  assert.equal(await el('Concurrency').inputValue(),'16');
+  await resize({width:1440,height:980});
   await run('save');
   await page.keyboard.type('Before scaling');
   await press('Enter');
@@ -147,13 +170,24 @@ async function verify(page) {
   const link=await el('link').inputValue();
   assert.ok(link.startsWith(url+'#plan='));
   assert.doesNotMatch(decodeURIComponent(link),/prompt|tokenizer|filename|password|\.json/i);
+  const archive=page.waitForEvent('download');
+  await run('zip');
+  const bundle=await archive;
+  assert.equal(bundle.suggestedFilename(),'kvgate.zip');
+  assert.equal(fs.readFileSync(await bundle.path()).subarray(0,2).toString(),'PK');
+  await run('export');
   const download=page.waitForEvent('download');
   await run('csv');
   assert.equal((await download).suggestedFilename(),'check.csv');
   await run('export');
   await page.evaluate(()=>{window.print=()=>{};});
   await run('print');
+  await page.emulateMedia({media:'print'});
+  assert.ok(await el('paper').isVisible());
+  assert.equal(await el('budget').isVisible(),false);
   assert.match(await el('paper').textContent(),/1024\^3 bytes/);
+  assert.match(await el('paper').textContent(),/79\.46 \/ 80 GiB/);
+  await page.emulateMedia({media:'screen'});
   await page.goto('about:blank');
   await page.goto(link);
   await page.waitForFunction(()=>document.querySelector('#total').textContent==='79.46');
