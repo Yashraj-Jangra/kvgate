@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 380 200" fill="none">
-<style>@media(max-width:160px){.scene{transform:translate(-73px,-42px) scale(1.4)}}</style>
+<style>@media(max-width:160px){.scene{transform:translate(-30px,-9px) scale(1.08)}}</style>
 <defs>
  <linearGradient id="top" x2=".85" y2="1"><stop stop-color="#c2e3ff"/><stop offset=".4" stop-color="#769dff"/><stop offset="1" stop-color="#4577ff"/></linearGradient>
  <linearGradient id="side" x2="0" y2="1"><stop stop-color="#527cff"/><stop offset="1" stop-color="#2546d6"/></linearGradient>
