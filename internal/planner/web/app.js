@@ -413,6 +413,14 @@ async function init() {
     if (key) { $(key).value=e.target.value; change(key); }
   };
   setupNavigation();
+  for (const button of document.querySelectorAll('.stepper button')) {
+    button.onclick=()=>{
+      const slider=$(button.getAttribute('aria-controls'));
+      if (button.value==='next') slider.stepUp();
+      else slider.stepDown();
+      slider.dispatchEvent(new Event('input'));
+    };
+  }
   $('summaryLink').onclick=e=>{
     e.preventDefault();
     const target=document.querySelector(e.currentTarget.hash);

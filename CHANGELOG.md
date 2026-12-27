@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Step through replay and calibration samples using touch buttons or the keyboard. Keep row labels visible when scrolling wide results.
+
 - Read the workload map as a table with token counts, requests, peak GiB and decision reasons. Each focused cell also reports those coordinates.
 
 - Read per-option peak changes from the current plan in Compare and Hardware. Narrow panels group device, limits, decision and action together.

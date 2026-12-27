@@ -148,6 +148,9 @@ async function verify(page) {
   await el('calReport').waitFor();
   assert.match(await el('calStats').innerText(),/3 \/ 4/);
   assert.match(await el('calMetrics').innerText(),/0\.25/);
+  await el('pairStep').press('Home');
+  await page.locator('button[aria-controls="pairStep"][value=next]').tap();
+  assert.equal(await el('pairStep').inputValue(),'1');
   await el('pairStep').press('End');
   assert.match(await el('calPoint').innerText(),/Observed 39/);
   const profileDownload=page.waitForEvent('download');
@@ -193,6 +196,8 @@ async function verify(page) {
   await el('simStep').focus();
   await press('Home');
   assert.match(await el('inspectStep').innerText(),/Step 0\b/);
+  await page.locator('button[aria-controls="simStep"][value=next]').tap();
+  assert.match(await el('inspectStep').innerText(),/Step 1\b/);
   const report=async()=>{
     const download=page.waitForEvent('download');
     await run('simExport');

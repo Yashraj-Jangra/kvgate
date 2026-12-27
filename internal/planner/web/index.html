@@ -188,7 +188,7 @@
     <div class="head"><h2 data-icon="folder" id="teamTitle">Shared items</h2><button class="border" id="teamBack" hidden>All items</button></div>
     <div id="teamItems"></div>
    </article>
-   <article class="card" id="teamLog" hidden><details><summary>Admin · Recent changes across projects</summary><div id="teamEvents" class="table"></div></details></article>
+   <article class="card" id="teamLog" hidden><details><summary>Admin · Recent changes across projects</summary><div id="teamEvents" role="region" aria-label="Recent project changes" tabindex="0" class="table"></div></details></article>
   </section>
   <section id="_calibration" data-panel hidden>
    <article class="card">
@@ -222,14 +222,18 @@
      <div class="calKey"><span>Predicted</span><span>Observed</span><span>Adjusted</span></div>
      <div id="calPlot"></div>
      <label class="sr" for="pairStep">Inspect paired sample</label>
-     <input type="range" id="pairStep" min="0" step="1">
+     <div class="stepper">
+       <button aria-label="Previous sample" aria-controls="pairStep" value="previous">‹</button>
+       <input type="range" id="pairStep" min="0" step="1">
+       <button aria-label="Next sample" aria-controls="pairStep" value="next">›</button>
+     </div>
      <div id="calPoint" role="status"></div>
      <p>Residual = measured − predicted. Positive values mean the estimate was low. Observations are ordered by time and spaced by sample.</p>
-     <details><summary>All residuals</summary><div class="table" id="calPairs"></div></details>
+     <details><summary>All residuals</summary><div class="table" id="calPairs" role="region" aria-label="Residual samples" tabindex="0"></div></details>
     </article>
     <article class="card"><h2 data-icon="wave">Observed service metrics</h2>
      <p>TTFT is time to first token. Deltas stop at resets. A dash marks missing data.</p>
-     <div class="table" id="calMetrics"></div></article>
+     <div class="table" id="calMetrics" role="region" aria-label="Service metrics" tabindex="0"></div></article>
    </div>
   </section>
   <section id="_simulator" data-panel hidden>
@@ -276,15 +280,19 @@
       <div class="head"><h2>Workload timeline</h2><button id="simExport" data-icon="download">Report JSON</button></div>
       <p>One step is one scheduling round. No elapsed time or throughput is inferred.</p>
       <div id="scrub" role="group" aria-label="Simulation timeline"></div>
-      <label class="sr" for="simStep">Inspect step</label><input id="simStep" type="range" min="0" step="1" value="0">
+      <label class="sr" for="simStep">Inspect step</label><div class="stepper">
+       <button aria-label="Previous step" aria-controls="simStep" value="previous">‹</button>
+       <input id="simStep" type="range" min="0" step="1" value="0">
+       <button aria-label="Next step" aria-controls="simStep" value="next">›</button>
+     </div>
       <div id="inspectStep" role="status"></div>
-      <details><summary>All steps</summary><div id="simRows" class="table"></div></details>
+      <details><summary>All steps</summary><div id="simRows" role="region" aria-label="Replay steps" tabindex="0" class="table"></div></details>
      </div>
     </article>
     <article class="card"><div class="head"><h2 id="moneyTitle">Monthly costs</h2><button class="border" id="editCosts">Edit rates</button></div>
-     <p id="moneyBasis"></p><div id="rentalRows" class="table"></div><div id="costBands"></div>
+     <p id="moneyBasis"></p><div id="rentalRows" role="region" aria-label="Rental costs" tabindex="0" class="table"></div><div id="costBands"></div>
     </article>
-    <article class="card"><h2 data-icon="compare">Same workload, different settings</h2><p id="simWeights"></p><div id="simAlternatives" class="table"></div></article>
+    <article class="card"><h2 data-icon="compare">Same workload, different settings</h2><p id="simWeights"></p><div id="simAlternatives" role="region" aria-label="Alternative workloads" tabindex="0" class="table"></div></article>
     <details class="card notes"><summary data-icon="info">Simulation assumptions</summary><ul id="simNotes"></ul></details>
    </div>
   </section>

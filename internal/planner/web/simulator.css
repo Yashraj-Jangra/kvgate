@@ -5,7 +5,7 @@
 #_simulator summary{color:var(--blue);padding:0}
 #_simulator .simFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(122px,100%),1fr));gap:0 12px;align-items:end}
 #_simulator .simFields label{min-width:0}
-#_simulator input,#_simulator select{font-size:13px}
+@media(pointer:fine) and (min-width:1151px){#_simulator input,#_simulator select{font-size:14px}}
 #_simulator .simFields input{color:var(--fg)}
 .simChecks{display:flex;gap:4px 20px;margin-bottom:10px}
 .simChecks input{vertical-align:middle;accent-color:var(--blue)}
@@ -19,8 +19,8 @@
 #simMessage{color:var(--sub);overflow-wrap:anywhere}
 #simMessage:empty{display:none}
 #simMessage.problem{background:var(--rose);color:var(--red);padding:14px;border-radius:12px}
-.simChart{padding:0;overflow:hidden}
-.simBanner{background:radial-gradient(ellipse at right top,#416cff,transparent 60%),linear-gradient(116deg,#172eae,#204beb);padding:20px 24px;color:white}
+#simResults .simChart{padding:0;overflow:hidden}
+.simBanner{background:radial-gradient(ellipse at right top,#3156df,transparent 60%),linear-gradient(116deg,#122a85,#193bb7);padding:20px 24px;color:white}
 .simBanner strong{font-size:40px;letter-spacing:-.045em;overflow-wrap:anywhere}
 #simStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-top:12px;border-top:1px solid #ffffff38;margin-top:10px;gap:10px}
 #simCause{color:white;background:#122790;border-radius:8px;padding:10px;margin-top:12px}
@@ -44,4 +44,11 @@
  .simBanner,.simPlot{padding:14px}
  #_simulator .simFields{grid-template-columns:1fr 1fr}
 }
-@media(max-width:760px){#_simulator{order:-2}}
+#simResults .simPlot .head{align-items:center}
+#simStats div{overflow-wrap:anywhere}
+#_simulator #simStep{margin:0}
+@container(max-width:420px){
+ #coreFields label:last-child{grid-column:1/-1}
+ #_simulator .tools{gap:6px}
+ .simBanner strong{font-size:34px}
+}

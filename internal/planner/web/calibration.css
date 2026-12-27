@@ -10,7 +10,7 @@
 #calStats{margin:16px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #calStats div{border:1px solid var(--line);background:var(--well);border-radius:10px;padding:12px}
 #calStats strong{display:block;font-size:21px;letter-spacing:-.035em;overflow-wrap:anywhere}
-#calStats div:first-child{background:#244bea;color:white;border-color:transparent}
+#calStats div:first-child{background:#2349d8;color:white;border-color:transparent}
 #calStats div:first-child small{color:#f0f4ff}
 #calAge{font-weight:600}
 #calWarnings p{margin-top:5px}
@@ -27,4 +27,8 @@
 #_calibration th,#_calibration td{white-space:nowrap}
 #_calibration summary{margin-top:8px;color:var(--blue)}
 @container (max-width:610px){#calStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){#_calibration{order:-2}}
+@container(max-width:430px){
+ #_calibration .tools{gap:6px}
+ #_calibration .tools button{flex:1 1 105px;padding:0 8px}
+ #calStats div{padding:10px;overflow-wrap:anywhere}
+}
