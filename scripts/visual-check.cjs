@@ -106,6 +106,10 @@ async function verify(page) {
   await page.keyboard.type('Before scaling');
   await press('Enter');
   await el('library').waitFor();
+  assert.equal(await el('setup').isVisible(),false);
+  page.once('dialog',d=>d.dismiss());
+  await page.locator('[data-remove]').first().click();
+  assert.equal(await page.locator('.snapshot').count(),1);
   await run('plan');
   await el('Concurrency').fill('80');
   await settle();

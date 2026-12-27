@@ -2,7 +2,18 @@
 #_team .card{min-width:0;overflow-wrap:anywhere}
 .teamRow,.teamItem{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
 .teamRow label{flex:1 1 150px;min-width:0}
-.teamRow button{min-height:40px}
+.teamRow button,.teamItem button{min-height:44px}
+#teamShelf .head,#_team .head{flex-wrap:wrap}
+.teamItem .tools{align-items:center}
+#teamItems:empty{display:none}
+#teamDrop,.removeTeam{border:1px solid var(--edge)}
+#teamDrop:hover,.removeTeam:hover{background:var(--rose);color:var(--red)}
+#teamStatus.problem{background:var(--rose);padding:12px;border-radius:10px}
+@media(max-width:620px){
+ .teamItem .tools{width:100%}
+ .teamItem .tools button{flex:1 1 auto}
+ #teamCreate,#teamDrop,#teamSubmit{flex:1 1 auto}
+}
 #teamSave{border-top:1px solid var(--edge);margin-top:18px;padding-top:16px}
 #teamIdentity,#teamHint,.teamItem small,#teamStatus{font-size:13px;line-height:1.6;color:var(--sub)}
 #teamIdentity{margin:0 0 15px}

@@ -21,6 +21,7 @@ const headings = {
 
 function navigate(id) {
   section = id;
+  document.body.dataset.workspace=id;
   if (id==='team') window.refreshTeam();
   if (!$('scrim').hidden) menu(false);
   for (const button of document.querySelectorAll('nav button')) {
@@ -94,9 +95,9 @@ function drawLibrary() {
       ${(r.findings||[]).map(f=>'<p>'+escapeText(f.message)+'</p>').join('')}
       <div>${actions}</div></section>`;
   });
-  $('library').innerHTML=`<div class="head"><h2>${past?'Recent edits':'Plan comparison'}</h2><button data-save>Save plan</button></div>
+  $('library').innerHTML=`<div class="head"><h2>${past?'Recent edits':compare?'Plan comparison':'Saved plans'}</h2><button data-save>Save plan</button></div>
     <p>Individual gates · Differences from ${baseline?'pinned':'current'} plan. Baseline growth is checked separately above.</p>
-    <div class="plans">${rows.join('') || '<p><img src="/poses.svg#empty" width="90" alt=""><br>No saved plans yet. Save a plan to compare it here.</p>'}</div>`;
+    <div class="plans">${rows.join('') || '<div class="emptyPlans"><img src="/poses.svg#empty" width="132" alt=""><h3>No plans saved yet</h3><p>Save the current workload here to compare it later in this tab.</p><button class="border" data-save>Save current plan</button></div>'}</div>`;
 }
 
 function setupWorkspace() {
@@ -122,7 +123,11 @@ function setupWorkspace() {
   $('library').onclick=e=>{
     const d=e.target.dataset;
     if (d.save!=null) $('save').click();
-    if (d.remove!=null) { saved.splice(+d.remove,1); drawLibrary(); $('library').querySelector('button').focus(); }
+    if (d.remove!=null && confirm('Delete “'+saved[+d.remove].name+'” from this tab?')) {
+      saved.splice(+d.remove,1);
+      drawLibrary();
+      $('library').querySelector('button').focus();
+    }
     if (d.pin!=null) { baseline=structuredClone(saved[+d.pin].scenario); update(); navigate('compare'); }
     if (d.load!=null) {
       if (section==='history') jump(+d.load);
