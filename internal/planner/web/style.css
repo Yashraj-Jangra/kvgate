@@ -57,7 +57,7 @@ nav small:first-child{margin-top:0}
 #version{margin-left:auto;font-size:10px;color:#aab8dc}
 .stage{margin-left:var(--rail);padding-inline:var(--safe-left) var(--safe-right);padding-bottom:env(safe-area-inset-bottom,0px)}
 .bar,.actions,.tools,.head,.crumb,.crumb span,.intro,.appearance,.switch,.row,.control,.ends,.baseline,.chartkey,.filters{display:flex;align-items:center;gap:10px}
-.bar,.head,.intro,.control,.ends{justify-content:space-between}
+.head,.intro,.control,.ends{justify-content:space-between}
 .bar{border-bottom:1px solid var(--line);padding:0 var(--inset);background:var(--panel)}
 .crumb{font-size:13px;color:var(--sub);gap:15px}
 .crumb b{color:var(--fg)}
