@@ -55,7 +55,7 @@ The planner follows your system theme by default. Use the sun, moon or monitor i
   <img src="docs/planner.png" alt="Memory planner showing estimated VRAM use and the concurrency forecast for the bundled Llama 3 example">
 </picture>
 
-The bundled Llama 3 example starts at **33.46 GiB of 80 GiB** for 16 simultaneous requests. [Light preview](docs/planner.png) · [Dark preview](docs/planner-dark.png) · [Pinned comparison](docs/compare.png) · [Design and browser checks](docs/interface.md)
+The bundled Llama 3 example starts at **33.46 GiB of 80 GiB** for 16 simultaneous requests. [Light preview](docs/planner.png) · [Dark preview](docs/planner-dark.png) · [Phone](docs/planner-mobile.png) · [Phone over budget](docs/planner-overflow.png) · [Pinned comparison](docs/compare.png) · [Design and browser checks](docs/interface.md)
 
 - **Search commands** with `Ctrl K`, `⌘ K` or `/`. Find a model, GPU or action with the arrow keys and Enter. Escape closes the dialog.
 - **Import** accepts a Hugging Face model config up to 48 KiB by file picker or drop. The planner sends the JSON to the server for analysis. Use a trusted server. Select a bundled model to leave the import.

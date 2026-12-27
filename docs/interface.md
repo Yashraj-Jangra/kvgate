@@ -29,7 +29,7 @@ Start with the bundled Llama 3 8B plan at 8,192 tokens and 16 requests on an H10
                       |               | Physical limits
                       |               | Forecast, grid and devices
 
-320–768    Menu / brand / commands / export
+320–930    Menu / Byte / search / more actions / export
            Title and tools
            Verdict, peak, breakdown
            Configuration
@@ -37,6 +37,24 @@ Start with the bundled Llama 3 8B plan at 8,192 tokens and 16 requests on an H10
 ```
 
 Keyboard flow starts with the command launcher. Pick a model, open Compare, apply a device, adjust the request count and export. The same sequence must be possible with no mouse. A reduced motion preference should leave every verdict and data point available.
+
+## Using the redesigned planner
+
+- In the narrow layout, open **•••** for appearance, undo, reset, pin and save. While editing below the estimate, follow the compact result link to return to the budget. Short landscape windows leave the full height available for the form.
+- On desktop, collapse the sidebar with the button beside Workspace. In Compare and Hardware, select Peak GiB, Total GiB or Max requests to sort. Select the same heading again to reverse the order, then once more to restore the default. On a narrow panel use the sort menu.
+- In Overview, use the workload table for exact coordinates. In Simulator and Calibration, use the step buttons or focus the time or sample slider and press the arrow keys.
+- Saved plans live in the current tab. Deleting one asks for confirmation. A failed analysis marks the last result out of date and blocks export until the input is valid.
+
+### Terminal example
+
+Run `kvgate tui --fullscreen` in an interactive terminal. This excerpt shows the memory line for the bundled demo before and after typing `:requests 80` and pressing Enter. Press `f` to try the evaluated limit of 62 requests, or `r` to reset.
+
+```text
+PASS  33.46 / 80.00 GiB   41.8% used   46.54 GiB free
+FAIL  97.46 / 80.00 GiB   121.8% used   17.46 GiB over
+```
+
+The model parameter count is estimated and the prompt count is heuristic. Both examples include a 2.50 GiB fixed buffer. One GiB is 1024³ bytes. Piped input uses the plain line interface.
 
 ## Original artwork
 
@@ -52,7 +70,7 @@ In a local headless Chromium sample, v0.3 rendered the sample in 476 ms and resp
 
 ## Visual system
 
-The two-column desktop layout uses an 18 px gap, 16 px cards, soft elevation, a system font and tabular numerals. At 760 CSS pixels and below, peak memory moves above configuration. System follows the OS until you choose a palette. Cobalt and navy anchor the interface. Lime, cyan, orange and hatching separate the four memory components. Text labels remain available in forced colors. The focus ring is 3 px with a 3 px offset. Light and dark text use separate foreground, secondary, border, focus and semantic colors in `style.css`.
+The two-column desktop layout uses an 18 px gap, 18 px card corners, soft elevation, a system font and tabular numerals. At 930 CSS pixels and below, peak memory moves above configuration. System follows the OS until you choose a palette. Cobalt and navy anchor the interface. Periwinkle, cyan and amber mark weights, KV cache and overhead. Hatching marks unused capacity or the part beyond a labeled limit. Text labels remain available in forced colors. The focus ring is 3 px with a 3 px offset. Light and dark text use separate foreground, secondary, border, focus and semantic colors in `style.css`.
 
 Panels enter over 160 ms with opacity and 3 px of movement. The loading indicator waits 180 ms. Reduced motion removes animation and transitions. The terminal respects `KVGATE_REDUCED_MOTION=1` during startup. Full-screen draws static results on changes and resize.
 
@@ -64,6 +82,6 @@ Start `kvgate web` with the bundled demo and no private data. With Node, Playwri
 node scripts/visual-check.cjs http://127.0.0.1:8787/
 ```
 
-Append `--capture` to refresh the planner, comparison, simulator and calibration images and collect failure, narrow and waiting states in the ignored `dist` directory. Only do this with public fixtures. The test exercises keyboard navigation, the accessibility tree for alerts and live status, touch input, both palettes, reduced motion, long labels and widths from 320 to 1440 CSS pixels. A 720 px viewport at scale factor two models 200% zoom on a 1440 px display. Native screen-reader speech and browser zoom controls require separate manual checks.
+Set `ENGINE=firefox` or `ENGINE=webkit` to test those Playwright engines after installing their matching binaries. Use Chromium to record the reference images. Append `--capture` to refresh the planner, comparison, simulator and calibration images and collect failure, narrow and waiting states in the ignored `dist` directory. Only do this with public fixtures. The test exercises keyboard navigation, the accessibility tree for alerts and live status, touch input, both palettes, reduced motion, long labels and widths from 320 to 1920 CSS pixels. A 720 px viewport at scale factor two models 200% zoom on a 1440 px display. Native screen-reader speech and browser zoom controls require separate manual checks.
 
 A repeat local v0.4 sample measured 340 ms to the first result and 40 ms for the same edit. Subresources were 65,600 decoded bytes. A slower run took 1,256 ms and 93 ms. These observations are for regression triage, not a performance guarantee.
