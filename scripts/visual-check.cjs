@@ -32,6 +32,12 @@ async function verify(page) {
   console.log('Startup ms',Date.now()-start,'decoded bytes',await page.evaluate(()=>performance.getEntriesByType('resource').filter(x=>!x.name.includes('/api')).reduce((a,x)=>a+x.decodedBodySize,0)));
   assert.equal(await el('model').locator('option').count(),18);
   await shot('docs/planner');
+  await run('help');
+  await el('guide').waitFor();
+  await resize({width:320,height:568});
+  await page.waitForFunction(()=>document.querySelector('.memoryGuide img').naturalWidth===480);
+  assert.ok(await el('guide').evaluate(e=>e.scrollWidth<=e.clientWidth));
+  await press('Escape');
   for (const [width,height] of [[320,568],[390,844],[568,320],[760,900],[761,900],[820,1024],[1024,768],[1151,768],[1440,900],[1920,1080]]) {
     await resize({width,height});
     const metrics=await page.evaluate(()=>{

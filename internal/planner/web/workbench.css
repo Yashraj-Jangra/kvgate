@@ -7,10 +7,10 @@
 #activity strong{font-size:16px;font-weight:600}
 .byte-scene{width:min(288px,85vw);position:relative;color:var(--blue)}
 .byte-scene svg{display:block;width:100%}
-.byte-scene img{position:absolute;left:39%;width:22%;height:auto;top:6%}
+.byte-scene img{position:absolute;left:28%;width:44%;height:auto;top:5%}
 body:not(.starting) #activity{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:5;flex-direction:row;gap:10px;padding:10px 16px 10px 10px;border-radius:12px;border:1px solid var(--edge);box-shadow:0 8px 26px #040b2226;background:var(--panel);pointer-events:none}
 body:not(.starting) #activity strong{font-size:13px;white-space:nowrap}
-body:not(.starting) .byte-scene{width:28px}
+body:not(.starting) .byte-scene{width:44px}
 body:not(.starting) .byte-scene svg{display:none}
 body:not(.starting) .byte-scene img{position:static;width:100%;display:block}
 @media(prefers-reduced-motion:no-preference){

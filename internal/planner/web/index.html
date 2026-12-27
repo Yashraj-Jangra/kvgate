@@ -79,12 +79,13 @@
     <path fill="#bbfd54" d="M110 90h5v5h-5zm9 0h5v5h-5zm9 0h5v5h-5z"/>
     <path fill="#0d1c62" d="M158 90h20v5h-20z"/>
    </svg>
-   <img src="/favicon.svg" alt="" width="64" height="64">
+   <img src="/poses.svg#loading" alt="" width="152" height="90">
   </div>
   <strong id="activityLabel"></strong>
  </div>
  <noscript>Enable JavaScript for the interactive planner, or run <code>kvgate tui</code> in a terminal.</noscript>
  <div id="startupError" class="card" role="alert" hidden>
+  <img src="/poses.svg#error" width="120" height="71" alt="">
   <h2>Couldn’t load the planner</h2>
   <p id="startupDetail"></p><button class="primary" id="retry">Try again</button>
  </div>
@@ -137,7 +138,7 @@
   <div id="dashboard">
    <article class="hero" id="budget" tabindex="-1" aria-label="GPU memory allocation">
     <div class="summary">
-     <img class="art" src="/stack.svg" alt="">
+     <img class="art" src="/stack.svg" width="380" height="200" alt="">
      <div class="heroText">
       <div class="eyebrow">Peak VRAM <span id="verdict" class="badge" role="status"></span></div>
       <div class="big"><strong id="total"></strong> <span id="capacity"></span></div>
@@ -341,6 +342,11 @@
 <p>Available in this tab until reload. Export a ZIP for a permanent copy.</p>
 <div class="tools"><button type="button" data-dismiss>Cancel</button><button class="primary">Save plan</button></div></form></dialog>
 <dialog id="guide" aria-label="Using the planner"><div class="head"><h2>Using the planner</h2><button id="close" data-icon="close" aria-label="Close"></button></div>
+<figure class="memoryGuide">
+ <img width="480" height="124" loading="lazy" src="/memory-guide.svg" alt="">
+ <figcaption><b>Weights</b><b>KV cache</b><b>Overhead</b><small>Illustration only · See the planner for actual sizes.</small></figcaption>
+</figure>
+<p>Weights hold the model. KV cache stores tokens for each active request. Overhead reserves space for the runtime.</p>
 <p>Press <kbd>/</kbd> or <kbd>Ctrl K</kbd> to find a model, device or action. Use arrows and Enter to choose. Escape closes a dialog. Ctrl Z and Ctrl Shift Z undo and redo outside form fields.</p>
 <p>Choose a model and GPU, then vary context length or simultaneous requests. The estimate reserves the full context for every request. Select a point on the chart to try that load.</p>
 <p><b>Compare</b> tests other GPUs and weight formats. Pin a baseline to measure changes. The budget badge checks the current settings. The baseline also checks the optional peak growth limit.</p>

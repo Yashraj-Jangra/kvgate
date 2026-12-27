@@ -40,7 +40,7 @@ Keyboard flow starts with the command launcher. Pick a model, open Compare, appl
 
 ## Original artwork
 
-The kvgate project’s Byte mark is the source for `internal/planner/web/stack.svg` (isometric server, memory chips and Byte), `poses.svg` (success, scan, empty folder and error) and the terminal glyph. These original vectors were drawn in this repository for this interface and carry its Apache-2.0 license. Charts and attention diagrams are generated from evaluated dimensions. No downloaded artwork, external fonts or third-party analytics are used.
+The kvgate project’s Byte mark is the source for `internal/planner/web/stack.svg` (Byte on three floating memory layers), `poses.svg` (success, scan, empty folder and error) and the terminal glyph. The Help panel uses `memory-guide.svg`, a schematic of model weights, KV blocks and a runtime reserve. Text labels remain in HTML and only the live planner bar represents quantities. These original vectors were drawn in this repository for this interface and carry its Apache-2.0 license. Charts and attention diagrams are generated from evaluated dimensions. No downloaded artwork, external fonts or third-party analytics are used.
 
 ## Data boundaries
 
